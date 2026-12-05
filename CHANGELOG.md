@@ -38,6 +38,20 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
   an unknown command, an unknown flag (they were ignored before), an unknown
   `info` section, a file that is not there.
 
+### Changed — types are checked when reading (#13)
+* A value must have the type its header declares, at every level: a number
+  under `number`, a string under `string` / `binary`, `%true` / `%false` under
+  `bool`, a record under a record header, a list under a list type. `%null`
+  fits every type; `any` and fields without a type take anything; a value with
+  its own type (`<string> "12"`, `<any> (…)`, `@Type(…)`) is not checked.
+* A mismatch is a decode error in all three libraries — `Type mismatch at
+  o[1].t: header says number, value is string "x"` with its position —
+  so `loads` raises and `ak-data` exits 1; `decode` / `--lenient` keep the
+  value as written. Encoders never write one (they tag such values with
+  `<type>`); a 5 000-document fuzz decodes every encoder output without errors.
+* `python/data/*.ak-data` samples rebuilt from their JSON: their hand-written
+  text did not match their headers (and read back as other data).
+
 ### Changed — encoders
 * Lists of records: one header with every field, in the order the fields are
   first seen (not by frequency); a value out of header order is written with

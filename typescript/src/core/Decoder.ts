@@ -409,6 +409,7 @@ export class Decoder {
     }
 
     const ch = this.peek();
+    const start = this.i;
     let node: Node;
 
     if (ch === '@') node = this.parseNodeWithSchemaRef();
@@ -435,8 +436,67 @@ export class Decoder {
       node = this.createNode(null);
     }
 
+    // Where the value starts, and whether it states its own type (<type>
+    // value, @Type value): used by the type check.
+    this.spans.set(node, { start, end: this.i, typed: ch === '<' || ch === '@' });
     this.applyMeta(node);
     return node;
+  }
+
+  // --- type check -----------------------------------------------------------
+
+  private spans = new WeakMap<Node, { start: number; end: number; typed: boolean }>();
+  private path: string[] = []; // where the parser is (a.b[2]): for messages
+
+  private pathText(): string {
+    let out = '';
+    for (const seg of this.path) out += seg.startsWith('[') || !out ? seg : `.${seg}`;
+    return out || 'the value';
+  }
+
+  /** The type a header declares, or null when it declares none (any). */
+  private static expectedLabel(schema: Schema | null | undefined): string | null {
+    if (!schema || schema.kind === SchemaKind.ANY) return null;
+    if (schema.kind === SchemaKind.PRIMITIVE) {
+      const t = schema.typeName || 'any';
+      return t === 'any' ? null : t;
+    }
+    if (schema.kind === SchemaKind.RECORD) return 'record';
+    if (schema.kind === SchemaKind.LIST) return 'list';
+    return null;
+  }
+
+  /**
+   * A value must have the type its header declares. %null fits every type; a
+   * value with its own type (<string> "12", <any> (…), @Type(…)) is not
+   * checked; binary takes a string. A mismatch is an error; the value is kept
+   * as written.
+   */
+  private checkType(expected: Schema | null | undefined, node: Node): void {
+    const span = this.spans.get(node);
+    if (span?.typed) return;
+    const want = Decoder.expectedLabel(expected);
+    if (want === null) return;
+    const got = node.schema;
+    let what: string;
+    if (got.kind === SchemaKind.PRIMITIVE) {
+      const have = got.typeName || 'any';
+      if (have === 'null' || have === 'any') return;
+      if (have === want || (want === 'binary' && have === 'string')) return;
+      let raw = span ? this.text.slice(span.start, span.end).trim() : '';
+      if ([...raw].length > 24) raw = `${[...raw].slice(0, 23).join('')}…`;
+      what = `${have} ${raw}`;
+    } else if (got.kind === SchemaKind.RECORD) {
+      if (want === 'record') return;
+      what = 'a record';
+    } else if (got.kind === SchemaKind.LIST) {
+      if (want === 'list') return;
+      what = 'a list';
+    } else return;
+    this.addError(
+      `Type mismatch at ${this.pathText()}: header says ${want}, value is ${what}`,
+      span?.start,
+    );
   }
 
   private parseNodeWithSchemaRef(): Node {
@@ -543,7 +603,10 @@ export class Decoder {
         continue;
       }
 
+      this.path.push(`[${node.elements.length}]`);
       childNode = this.parseNode(node);
+      this.checkType(childSchema, childNode);
+      this.path.pop();
       node.elements.push(childNode);
 
       if (parentSchema.element?.isAny && childNode.schema) {
@@ -673,11 +736,14 @@ export class Decoder {
       // 3. The value
       const pushed = Decoder.fork(fieldSchema);
       this.pushSchema(pushed);
+      this.path.push(key);
       if (constant) {
         valNode = this.constantNode(name !== null ? null : Decoder.CONSTANTS[word]);
       } else {
         valNode = this.parseNode();
+        if (p !== undefined) this.checkType(predefined[p], valNode);
       }
+      this.path.pop();
 
       // 4. Schema bookkeeping
       if (p !== undefined) {

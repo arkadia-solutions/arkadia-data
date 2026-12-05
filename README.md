@@ -317,6 +317,10 @@ exist in `@arkadia/data` and in `arkadia_data::diff` as well.
 | `(id:1,name:"Ada")` | record with names (no header needed) |
 | `%true` `%false` `%null` | constants (a bare word is a name, never a value) |
 | `<any> (…)` | a value whose shape differs from the header |
+
+Types are checked when reading: a value of another type than its field is an
+error (`Type mismatch at a: header says number, value is string "x"`) unless it
+states its own type (`<string> "x"`); `%null` fits every type.
 | `<string> "12"` | a value whose type differs from the header |
 | `` `x y` `` | a name with spaces or symbols |
 | `/* note */`, `$attr=1`, `#tag` | comments and metadata for the reader, not data |

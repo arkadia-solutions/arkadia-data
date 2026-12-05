@@ -154,6 +154,7 @@ class Decoder:
         self.node_stack: list[Node] = []
         self.schema_stack: list[Schema] = []
         self.errors: list[DecodeError] = []
+        self._path: list[str] = []  # where the parser is (a.b[2]): for messages
         self.warnings: list[DecodeWarning] = []
         self.named_schemas: Dict[str, Schema] = {}
 
@@ -533,6 +534,7 @@ class Decoder:
             return self._create_node(None)
 
         ch = self._peek()
+        start = self.i
         # self._dbg(f"_parse_node dispatch on '{ch}'") # Optional: Very verbose
 
         node: Node
@@ -578,8 +580,73 @@ class Decoder:
             self._advance(1)
             node = self._create_node(None)
 
+        # Where the value starts, and whether it states its own type
+        # (<type> value, @Type value): used by the type check.
+        node._start = start
+        node._end = self.i
+        node._typed = ch in ("<", "@")
         self._apply_meta(node)
         return node
+
+    # --- type check ---------------------------------------------------------
+
+    def _path_text(self) -> str:
+        out = ""
+        for seg in self._path:
+            out += seg if seg.startswith("[") or not out else "." + seg
+        return out or "the value"
+
+    @staticmethod
+    def _expected_label(schema: Schema) -> Optional[str]:
+        """The type a header declares, or None when it declares none (any)."""
+        if schema is None or schema.kind == SchemaKind.ANY:
+            return None
+        if schema.kind == SchemaKind.PRIMITIVE:
+            t = schema.type_name or "any"
+            return None if t == "any" else t
+        if schema.kind == SchemaKind.RECORD:
+            return "record"
+        if schema.kind == SchemaKind.LIST:
+            return "list"
+        return None
+
+    def _check_type(self, expected: Schema, node: Node) -> None:
+        """
+        A value must have the type its header declares. %null fits every type;
+        a value with its own type (<string> "12", <any> (…), @Type(…)) is not
+        checked; binary takes a string. A mismatch is an error; the value is
+        kept as written.
+        """
+        if getattr(node, "_typed", False):
+            return
+        want = self._expected_label(expected)
+        if want is None:
+            return
+        got = node.schema
+        if got.kind == SchemaKind.PRIMITIVE:
+            have = got.type_name or "any"
+            if have in ("null", "any"):
+                return
+            if have == want or (want == "binary" and have == "string"):
+                return
+            raw = self.text[node._start : node._end].strip()
+            if len(raw) > 24:
+                raw = raw[:23] + "…"
+            what = f"{have} {raw}"
+        elif got.kind == SchemaKind.RECORD:
+            if want == "record":
+                return
+            what = "a record"
+        elif got.kind == SchemaKind.LIST:
+            if want == "list":
+                return
+            what = "a list"
+        else:
+            return
+        self._add_error(
+            f"Type mismatch at {self._path_text()}: header says {want}, value is {what}",
+            getattr(node, "_start", None),
+        )
 
     def _parse_node_with_schema_ref(self) -> Node:
         """
@@ -697,7 +764,10 @@ class Decoder:
                 continue
 
             # Parse Child
+            self._path.append(f"[{len(node.elements)}]")
             child_node = self._parse_node()
+            self._check_type(child_schema, child_node)
+            self._path.pop()
             node.elements.append(child_node)
 
             if parent_schema.element and parent_schema.element.is_any:
@@ -831,12 +901,16 @@ class Decoder:
             # 3. The value
             pushed = self._fork(field_schema)
             self._push_schema(pushed)
+            self._path.append(key)
             if constant:
                 val_node = self._constant_node(
                     None if name is not None else self.CONSTANTS[word]
                 )
             else:
                 val_node = self._parse_node()
+                if p is not None:
+                    self._check_type(predefined[p], val_node)
+            self._path.pop()
 
             # 4. Schema bookkeeping
             if p is not None:

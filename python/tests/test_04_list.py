@@ -186,7 +186,11 @@ def test_schema_crash_fix_override_logic():
     result = ak.data.decode(akd_text)
     node = result.node
     errors = result.errors
-    assert len(errors) == 0
+    # A list where the header says string: a type mismatch (reported), the
+    # value is kept as written and the encoder states its type.
+    assert [e.message for e in errors] == [
+        "Type mismatch at test: header says string, value is a list"
+    ]
 
     excepted = '<test:string>(<[string]> ["a","b"])'
     assert_roundtrip(node, excepted, True)

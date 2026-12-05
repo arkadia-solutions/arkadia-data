@@ -351,6 +351,13 @@ fn header(d: &mut Doc) {
             ("binary", "a string (e.g. base64); kept as is"),
         ],
     );
+    d.sub("What a type guarantees");
+    d.p("Types are checked when reading: a value must have the type of its field — a number under ``number``, a string under ``string`` or ``binary``, ``%true``/``%false`` under ``bool``, a record ``( )`` under a record header, a list ``[ ]`` under a list type, at every level. ``%null`` fits every type (a field may always be empty), ``any`` and a field without a type take anything, and a value with its own type — ``<string> \"12\"``, ``<any> (k:1)``, ``@Type(…)`` — is not checked against the header.");
+    d.p("Anything else is a type mismatch, a decode error like any other: ``Type mismatch at items[1].qty: header says number, value is string \"2\"``. ``loads`` raises it, ``ak-data`` exits 1; ``decode`` (and ``--lenient``) returns the value as it was written. Encoders never produce a mismatch: they write ``<type>`` where a value differs from its column.");
+    d.ex(
+        "<[sku:string,qty:number]>[(\"KB-01\",2),(\"MS-02\",<string> \"two\"),(\"HD-10\",%null)]",
+        "a different type, stated, and an empty value: valid",
+    );
     d.sub("Field names");
     d.p("A name is an identifier — letters, digits and ``_``, not starting with a digit. Anything else goes in backticks: ``<`user id`:number,`e-mail`:string,`2fa`:bool>``; inside backticks ``\\``` is a backtick and ``\\\\`` a backslash. Names are never written in double quotes.");
     d.ex(

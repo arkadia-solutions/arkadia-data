@@ -1,6 +1,6 @@
 {
   "format": "0.4",
-  "description": "Shared vectors for the Rust, Python and npm packages. cases: JSON values that must round-trip (with their key order). decode: AK-DATA text and the JSON it means (key order compared). errors: invalid text and its first error (message and position). migrate: AK-DATA 0.3 text and its 0.4 form.",
+  "description": "Shared vectors for the Rust, Python and npm packages. cases: JSON values that must round-trip (with their key order). decode: AK-DATA text and the JSON it means (key order compared). errors: invalid text and its first error (message and position), type mismatches included. migrate: AK-DATA 0.3 text and its 0.4 form.",
   "cases": [
     null,
     true,
@@ -468,6 +468,59 @@
         "n": 3
       },
       "note": "metadata values: 0.3 constants still read"
+    },
+    {
+      "akd": "<a:number,b:string,c:bool,d:null,e:<x:number>,f:[number]>(%null,%null,%null,%null,%null,%null)",
+      "json": {
+        "a": null,
+        "b": null,
+        "c": null,
+        "d": null,
+        "e": null,
+        "f": null
+      },
+      "note": "%null fits every type"
+    },
+    {
+      "akd": "<a:number,b:string>(<string> \"12\",<number> 3001)",
+      "json": {
+        "a": "12",
+        "b": 3001
+      },
+      "note": "a value with its own type is not checked"
+    },
+    {
+      "akd": "<a:number>(<any> (k:1))",
+      "json": {
+        "a": {
+          "k": 1
+        }
+      }
+    },
+    {
+      "akd": "<a:binary>(\"QQ==\")",
+      "json": {
+        "a": "QQ=="
+      },
+      "note": "binary takes a string"
+    },
+    {
+      "akd": "<a,b:any>(\"x\",(y:1))",
+      "json": {
+        "a": "x",
+        "b": {
+          "y": 1
+        }
+      },
+      "note": "a field without a type (any) takes anything"
+    },
+    {
+      "akd": "<a:int,b:float>(1,2.5)",
+      "json": {
+        "a": 1,
+        "b": 2.5
+      },
+      "note": "int and float are number"
     }
   ],
   "errors": [
@@ -525,6 +578,81 @@
       "akd": "(1,2",
       "error": "Unexpected EOF: Record not closed, expected ')'",
       "position": 4
+    },
+    {
+      "akd": "<a:number,b:number>(\"x\",3)",
+      "error": "Type mismatch at a: header says number, value is string \"x\"",
+      "position": 20
+    },
+    {
+      "akd": "<a:string>(5)",
+      "error": "Type mismatch at a: header says string, value is number 5",
+      "position": 11
+    },
+    {
+      "akd": "<a:bool>(1)",
+      "error": "Type mismatch at a: header says bool, value is number 1",
+      "position": 9
+    },
+    {
+      "akd": "<a:number>(%true)",
+      "error": "Type mismatch at a: header says number, value is bool %true",
+      "position": 11
+    },
+    {
+      "akd": "<a:null>(1)",
+      "error": "Type mismatch at a: header says null, value is number 1",
+      "position": 9
+    },
+    {
+      "akd": "<a:binary>(5)",
+      "error": "Type mismatch at a: header says binary, value is number 5",
+      "position": 11
+    },
+    {
+      "akd": "<a:<x:number>>([1])",
+      "error": "Type mismatch at a: header says record, value is a list",
+      "position": 15
+    },
+    {
+      "akd": "<a:<x:number>>(5)",
+      "error": "Type mismatch at a: header says record, value is number 5",
+      "position": 15
+    },
+    {
+      "akd": "<a:[number]>((x:1))",
+      "error": "Type mismatch at a: header says list, value is a record",
+      "position": 13
+    },
+    {
+      "akd": "<a:[number]>([1,\"x\"])",
+      "error": "Type mismatch at a[1]: header says number, value is string \"x\"",
+      "position": 16
+    },
+    {
+      "akd": "<[number]>[1,\"two\"]",
+      "error": "Type mismatch at [1]: header says number, value is string \"two\"",
+      "position": 13
+    },
+    {
+      "akd": "<o:<[t:number]>>([(1),(\"x\")])",
+      "error": "Type mismatch at o[1].t: header says number, value is string \"x\"",
+      "position": 23
+    },
+    {
+      "akd": "<a:number,b:number>(b:\"y\")",
+      "error": "Type mismatch at b: header says number, value is string \"y\"",
+      "position": 22
+    },
+    {
+      "akd": "@P<x:number>\n@P(\"q\")",
+      "error": "Type mismatch at x: header says number, value is string \"q\"",
+      "position": 16
+    },
+    {
+      "akd": "<a:number>(\"abcdefghijklmnopqrstuvwxyz0123\")",
+      "error": "Type mismatch at a: header says number, value is string \"abcdefghijklmnopqrstuv…",
+      "position": 11
     }
   ],
   "migrate": [

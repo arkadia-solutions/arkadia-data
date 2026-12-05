@@ -217,13 +217,16 @@ Before sending, check every point:
    `[ ]` lists. There are no `{ }`.
 4. Every string is in double quotes; numbers have no quotes, units or
    separators; constants are `%true`, `%false`, `%null`; no field twice.
-5. Nothing outside the AK-DATA when "only" was asked.
+5. Every value has its field's type, or states its own (`<string> "n/a"` in a
+   number column) — a mismatch is a decode error. `%null` fits every type.
+6. Nothing outside the AK-DATA when "only" was asked.
 
 | ✗ wrong | ✓ right | why |
 |---|---|---|
 | `<result:[a:string]>` | `<result:<[a:string]>>` | a list of records is `<[…]>` inside the field |
 | `<[a:string,n:number]>[(Ada,3)]` | `[("Ada",3)]` | strings are quoted — a bare word in `( )` is a field name |
 | `(1,"Ada",true)` | `(1,"Ada",%true)` | constants start with `%` |
+| `<[id:number]>[("12")]` | `[(12)]` or `[(<string> "12")]` | a value has its field's type, or states its own |
 | `("Ada","1 234 zł")` | `("Ada",1234)` | plain numbers |
 | `(1,"x")` meant as `{"id":1,"email":"x"}` under `<[id,name,email]>` | `(1,,"x")` or `(1,email:"x")` | skip a field with an empty slot or a name |
 | `[{name:"Ada",total:3}]` | `[("Ada",3)]` | `{ }` is not AK-DATA; with a header, write values by position |

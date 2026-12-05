@@ -142,6 +142,24 @@ by the reference decoder; the line after `→` is the JSON it means.
       any      anything; the value decides
       binary   a string (e.g. base64); kept as is
 
+    What a type guarantees
+    Types are checked when reading: a value must have the type of its field
+    — a number under number, a string under string or binary, %true /
+    %false under bool, a record ( ) under a record header, a list [ ] under
+    a list type, at every level. %null fits every type (a field may always
+    be empty), any and a field without a type take anything, and a value
+    with its own type — <string> "12", <any> (k:1), @Type(…) — is not
+    checked against the header.
+    Anything else is a type mismatch, a decode error like any other:
+    Type mismatch at items[1].qty: header says number, value is string "2".
+    loads raises it, ak-data exits 1; decode (and --lenient) returns the
+    value as it was written. Encoders never produce a mismatch: they write
+    <type> where a value differs from its column.
+
+      # a different type, stated, and an empty value: valid
+      <[sku:string,qty:number]>[("KB-01",2),("MS-02",<string> "two"),("HD-10",%null)]
+      → [{"sku":"KB-01","qty":2},{"sku":"MS-02","qty":"two"},{"sku":"HD-10","qty":null}]
+
     Field names
     A name is an identifier — letters, digits and _, not starting with a
     digit. Anything else goes in backticks:

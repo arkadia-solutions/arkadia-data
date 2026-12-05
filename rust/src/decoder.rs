@@ -164,6 +164,16 @@ struct DNode {
     value: Value,
     fields: Vec<(String, DNode)>,
     elements: Vec<DNode>,
+    span: Span,
+}
+
+/// Where a value was written, and whether it states its own type (`<type>
+/// value`, `@Type value`): used by the type check.
+#[derive(Debug, Clone, Copy, Default)]
+struct Span {
+    start: usize,
+    end: usize,
+    typed: bool,
 }
 
 impl DNode {
@@ -196,6 +206,8 @@ pub(crate) struct Decoder {
     schemas: Vec<SRef>,
     errors: Vec<DecodeError>,
     named: Vec<(String, SRef)>,
+    /// Where the parser is (`a.b[2]`): for messages.
+    path: Vec<String>,
 }
 
 /// Removes ANSI colour codes (`ESC [ … m`).
@@ -229,6 +241,7 @@ pub fn decode(text: &str) -> Decoded {
         schemas: Vec::new(),
         errors: Vec::new(),
         named: Vec::new(),
+        path: Vec::new(),
     };
     let value = d.run();
     Decoded {
@@ -570,6 +583,7 @@ impl Decoder {
             value: value.unwrap_or(Value::Null),
             fields: Vec::new(),
             elements: Vec::new(),
+            span: Span::default(),
         }
     }
 
@@ -582,7 +596,8 @@ impl Decoder {
                 return self.create_node(None);
             }
         };
-        match ch {
+        let start = self.i;
+        let mut node = match ch {
             '@' => self.parse_node_with_ref(),
             '<' => self.parse_node_with_inline_schema(),
             '[' => self.parse_list(),
@@ -613,7 +628,83 @@ impl Decoder {
                 self.advance(1);
                 self.create_node(None)
             }
+        };
+        node.span = Span {
+            start,
+            end: self.i,
+            typed: matches!(ch, '<' | '@'),
+        };
+        node
+    }
+
+    // --- type check ----------------------------------------------------------
+
+    fn path_text(&self) -> String {
+        let mut out = String::new();
+        for seg in &self.path {
+            if !seg.starts_with('[') && !out.is_empty() {
+                out.push('.');
+            }
+            out.push_str(seg);
         }
+        if out.is_empty() {
+            "the value".to_string()
+        } else {
+            out
+        }
+    }
+
+    /// A value must have the type its header declares. `%null` fits every
+    /// type; a value with its own type (`<string> "12"`, `<any> (…)`,
+    /// `@Type(…)`) is not checked; `binary` takes a string. A mismatch is an
+    /// error; the value is kept as written.
+    fn check_type(&mut self, expected: &SRef, node: &DNode) {
+        if node.span.typed {
+            return;
+        }
+        let want = {
+            let e = expected.borrow();
+            match e.kind {
+                K::Any => return,
+                K::Prim if e.type_name == "any" || e.type_name.is_empty() => return,
+                K::Prim => e.type_name.clone(),
+                K::Record => "record".to_string(),
+                K::List => "list".to_string(),
+            }
+        };
+        let what = {
+            let g = node.schema.borrow();
+            match g.kind {
+                K::Prim => {
+                    let have = g.type_name.as_str();
+                    if have == "null" || have == "any" {
+                        return;
+                    }
+                    if have == want || (want == "binary" && have == "string") {
+                        return;
+                    }
+                    let end = node.span.end.min(self.text.len());
+                    let raw: String = self.text[node.span.start.min(end)..end].iter().collect();
+                    let raw = raw.trim();
+                    let raw = if raw.chars().count() > 24 {
+                        format!("{}…", raw.chars().take(23).collect::<String>())
+                    } else {
+                        raw.to_string()
+                    };
+                    format!("{have} {raw}")
+                }
+                K::Record if want == "record" => return,
+                K::Record => "a record".to_string(),
+                K::List if want == "list" => return,
+                K::List => "a list".to_string(),
+                K::Any => return,
+            }
+        };
+        let message = format!(
+            "Type mismatch at {}: header says {want}, value is {what}",
+            self.path_text()
+        );
+        self.error_at(message, node.span.start);
     }
 
     fn parse_node_with_ref(&mut self) -> DNode {
@@ -678,7 +769,10 @@ impl Decoder {
                 }
                 _ => {}
             }
+            self.path.push(format!("[{}]", node.elements.len()));
             let child = self.parse_node();
+            self.check_type(&child_schema, &child);
+            self.path.pop();
             let replace = parent.borrow().element.as_ref().is_some_and(is_any);
             if replace {
                 parent.borrow_mut().element = Some(child.schema.clone());
@@ -799,10 +893,18 @@ impl Decoder {
                 .unwrap_or_else(|| schema(K::Any, ""));
             let pushed = fork(&field_schema);
             self.push(pushed.clone());
+            self.path.push(key.clone());
             let val = match constant {
                 Some(v) => self.constant_node(v),
-                None => self.parse_node(),
+                None => {
+                    let val = self.parse_node();
+                    if let Some(p) = p {
+                        self.check_type(&predefined[p], &val);
+                    }
+                    val
+                }
             };
+            self.path.pop();
 
             // 4. Schema bookkeeping
             if p.is_some() {
@@ -869,6 +971,7 @@ impl Decoder {
                 value: Value::Null,
                 fields: Vec::new(),
                 elements: Vec::new(),
+                span: Span::default(),
             },
             other => self.create_node(Some(other)),
         }

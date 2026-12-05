@@ -264,8 +264,19 @@ fn check_errors(parsed: &input::Parsed, name: &str, args: &Args) -> Result<()> {
         ));
         return Ok(());
     }
+    // Text in the 0.3 form ({…}, bare true / null, unquoted strings).
+    let old = parsed.errors.iter().any(|e| {
+        e.message.contains("write the constant as")
+            || e.message.starts_with("'{'")
+            || e.message.starts_with("Bare word")
+    });
+    let hint = if old {
+        "; AK-DATA 0.3 text: ak-data migrate"
+    } else {
+        ""
+    };
     Err(format!(
-        "{prefix}{n} decode error(s): no output (--lenient prints the partial result; AK-DATA 0.3: ak-data migrate)"
+        "{prefix}{n} decode error(s): no output (--lenient prints the partial result{hint})"
     ))
 }
 
