@@ -55,7 +55,82 @@ const WITH_VALUE: &[&str] = &[
 struct Args {
     positional: Vec<String>,
     flags: HashMap<String, String>,
+    /// Flags no command knows, as written (`--colour`, `-x`): wrong usage.
+    unknown: Vec<String>,
 }
+
+/// Every flag of every command (long names; short ones are mapped to these).
+const KNOWN_FLAGS: &[&str] = &[
+    "akd",
+    "all",
+    "all-formats",
+    "answer",
+    "answer-name",
+    "attributes",
+    "author",
+    "change",
+    "changes",
+    "color",
+    "comments",
+    "compact",
+    "context",
+    "data",
+    "date",
+    "description",
+    "dry-run",
+    "example",
+    "exit-code",
+    "expected",
+    "features",
+    "fields",
+    "force",
+    "format",
+    "full",
+    "help",
+    "id",
+    "indent",
+    "info",
+    "input",
+    "json",
+    "latest",
+    "lenient",
+    "limit",
+    "list",
+    "max",
+    "meta",
+    "name",
+    "no-attributes",
+    "no-color",
+    "no-comments",
+    "no-definition",
+    "no-history",
+    "no-schema",
+    "no-types",
+    "notes",
+    "oneline",
+    "op",
+    "output",
+    "patch",
+    "path",
+    "paths",
+    "plain",
+    "prompt",
+    "prompt-output",
+    "question",
+    "quiet",
+    "raw",
+    "reverse",
+    "seed",
+    "sizes",
+    "stdout",
+    "strict",
+    "tags",
+    "title",
+    "to",
+    "version",
+    "width",
+    "write",
+];
 
 impl Args {
     fn parse(argv: &[String]) -> Args {
@@ -66,6 +141,10 @@ impl Args {
             if a == "-" {
                 out.positional.push(a.clone());
             } else if let Some(rest) = a.strip_prefix("--") {
+                let name = rest.split_once('=').map_or(rest, |(k, _)| k);
+                if !KNOWN_FLAGS.contains(&name) {
+                    out.unknown.push(format!("--{name}"));
+                }
                 if let Some((k, v)) = rest.split_once('=') {
                     out.flags.insert(k.to_string(), v.to_string());
                 } else if WITH_VALUE.contains(&rest) {
@@ -97,6 +176,9 @@ impl Args {
                     other => other,
                 }
                 .to_string();
+                if !KNOWN_FLAGS.contains(&k.as_str()) {
+                    out.unknown.push(a.clone());
+                }
                 if WITH_VALUE.contains(&k.as_str()) {
                     i += 1;
                     out.flags
@@ -454,7 +536,7 @@ fn cmd_migrate(args: &Args) -> Result<()> {
         let mut failed = 0;
         for f in &files {
             if !std::path::Path::new(f).is_file() {
-                return Err(format!("cannot read {f}: no such file"));
+                return Err(input::usage(format!("cannot read {f}: no such file")));
             }
             let raw = std::fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))?;
             let out = akd::migrate(&raw);
@@ -507,6 +589,10 @@ fn main() -> ExitCode {
         args.has("no-color") || args.get("color") == Some("never"),
         args.has("color") && args.get("color") != Some("never"),
     );
+    if let Some(flag) = args.unknown.first() {
+        ui::error(&format!("unknown flag '{flag}' (ak-data --help)"));
+        return ExitCode::from(2);
+    }
     if args.has("version") {
         println!(
             "{} {} {}",
@@ -544,6 +630,7 @@ fn main() -> ExitCode {
             let shifted = Args {
                 positional,
                 flags: args.flags.clone(),
+                unknown: Vec::new(),
             };
             return finish(cmd_read(&shifted));
         }
@@ -558,6 +645,10 @@ fn main() -> ExitCode {
         Some("apply") => cmd_diff::run_apply,
         Some("history" | "log") => cmd_diff::run_history,
         Some("migrate") => cmd_migrate,
+        // A path that is not there: the same message as for any input.
+        Some(other) if other.contains(['.', '/', '\\']) => {
+            return finish(input::source(Some(other)).map(|_| ()));
+        }
         Some(other) => {
             ui::error(&format!(
                 "unknown command '{other}'. Commands: read, diff, merge, apply, history, migrate, prompt, example, info (ak-data --help)."
@@ -574,12 +665,20 @@ const COMMANDS: &[&str] = &[
     "examples", "ex", "info", "spec", "help",
 ];
 
+/// Exit codes: 0 ok, 1 invalid input or a failed command, 2 wrong usage
+/// (unknown command or flag, a file that is not there).
 fn finish(result: Result<()>) -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
-        Err(e) => {
-            ui::error(&e);
-            ExitCode::FAILURE
-        }
+        Err(e) => match e.strip_prefix(input::USAGE) {
+            Some(msg) => {
+                ui::error(msg);
+                ExitCode::from(2)
+            }
+            None => {
+                ui::error(&e);
+                ExitCode::FAILURE
+            }
+        },
     }
 }

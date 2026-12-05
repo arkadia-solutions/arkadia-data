@@ -265,8 +265,13 @@ Every command has `--help` with small examples and their output.
 
 Invalid AK-DATA is an error: each problem is shown with its line, column and a
 caret, nothing goes to stdout, and the exit code is 1 (`--lenient` prints the
-partial result instead). Exit codes: `0` ok, `1` invalid input or a failed
-command, `2` an unknown command.
+partial result instead; `--strict` is still accepted and does nothing).
+
+| exit code | |
+|---|---|
+| `0` | ok |
+| `1` | invalid input (AK-DATA or JSON) or a failed command |
+| `2` | wrong usage: an unknown command, flag or `info` section, a file that is not there |
 
 ## Changes and History
 

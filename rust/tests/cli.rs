@@ -14,12 +14,8 @@ fn run(args: &[&str], stdin: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .expect("ak-data");
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(stdin.as_bytes())
-        .unwrap();
+    // A command that stops early (wrong usage) does not read stdin.
+    let _ = child.stdin.take().unwrap().write_all(stdin.as_bytes());
     child.wait_with_output().unwrap()
 }
 
@@ -36,6 +32,8 @@ fn invalid_input_is_an_error_without_output() {
         for args in [
             vec!["-t", "json-min"],
             vec!["-c"],
+            vec!["-t", "toon"],
+            vec!["-o", "cli-test-never-written.akd"],
             vec!["history"],
             vec!["diff", "-", "<a:number>(1)"],
             vec!["merge", "-", "<a:number>(1)"],
@@ -85,6 +83,29 @@ fn migrate_rewrites_0_3_text() {
 }
 
 #[test]
+fn strict_is_still_accepted() {
+    let out = run(&["-t", "json-min", "--strict"], "<a:number>(1");
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+    let out = run(&["-t", "json-min", "--strict"], "<a:number>(1)");
+    assert_eq!(out.status.code(), Some(0));
+}
+
+/// Exit code 2: an unknown command or flag, a file that is not there.
+#[test]
 fn wrong_usage_is_exit_2() {
-    assert_eq!(run(&["frobnicate"], "").status.code(), Some(2));
+    for args in [
+        vec!["frobnicate"],
+        vec!["-t", "json", "--colour"],
+        vec!["-x"],
+        vec!["no-such-file.akd"],
+        vec!["read", "no-such-file.akd"],
+        vec!["diff", "no-such-file.akd", "(a:1)"],
+        vec!["migrate", "no-such-file.akd", "-w"],
+        vec!["info", "no-such-section"],
+    ] {
+        let out = run(&args, "<a:number>(1)");
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(out.stdout.is_empty(), "{args:?}");
+    }
 }

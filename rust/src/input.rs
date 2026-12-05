@@ -57,6 +57,13 @@ fn stdin() -> Result<String> {
 }
 
 /// The text of one source and a name for messages.
+/// Marks an error as wrong usage (exit code 2), e.g. a file that is not there.
+pub const USAGE: &str = "\u{1}";
+
+pub fn usage(message: String) -> String {
+    format!("{USAGE}{message}")
+}
+
 pub fn source(arg: Option<&str>) -> Result<(String, String)> {
     let (name, raw) = match arg {
         None | Some("-") => ("stdin".to_string(), stdin()?),
@@ -66,9 +73,9 @@ pub fn source(arg: Option<&str>) -> Result<(String, String)> {
         ),
         Some(a) if looks_like_data(a) => ("text".to_string(), a.to_string()),
         Some(a) => {
-            return Err(format!(
+            return Err(usage(format!(
                 "cannot read {a}: no such file (text works too: ak-data '{{\"a\":1}}')"
-            ))
+            )))
         }
     };
     Ok((name, raw.trim_start_matches('\u{feff}').to_string()))

@@ -722,10 +722,10 @@ pub fn text(topic: Option<&str>) -> Result<(String, usize), String> {
     };
     let chosen = match topic {
         Some(t) => Some(find(t).ok_or_else(|| {
-            format!(
+            crate::input::usage(format!(
                 "No section '{t}'. Sections: {}",
                 SECTIONS.iter().map(|s| s.0).collect::<Vec<_>>().join(", ")
-            )
+            ))
         })?),
         None => None,
     };

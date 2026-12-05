@@ -138,7 +138,7 @@ fn main(out: &mut String) {
     );
     ui::note(
         out,
-        "Invalid AK-DATA: each problem with a caret, nothing on stdout, exit code 1 (--lenient: the partial result). Exit codes: 0 ok, 1 invalid input or a failed command, 2 unknown command.",
+        "Invalid AK-DATA: each problem with a caret, nothing on stdout, exit code 1 (--lenient: the partial result). Exit codes: 0 ok, 1 invalid input or a failed command, 2 wrong usage (unknown command or flag, a file that is not there).",
     );
     ui::note(
         out,

@@ -28,6 +28,16 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
 * `%null` (and `null` of 0.3) under a record or list type decodes to null; it
   gave `{}` / `[]` before.
 
+### Changed — `ak-data` exit codes (behaviour change, #10)
+* A decode error is an error by default in every command that reads AK-DATA
+  (conversion with `-c`, `-t`, `-o`; `diff`, `merge`, `apply`, `history`):
+  the problems on stderr, each with a caret, **nothing on stdout, exit 1**.
+  Scripts that relied on exit 0 with best-effort output: add `--lenient`.
+  `--strict` is accepted and does nothing (it is the default) — it goes in 0.5.
+* Exit codes: `0` ok, `1` invalid input or a failed command, `2` wrong usage —
+  an unknown command, an unknown flag (they were ignored before), an unknown
+  `info` section, a file that is not there.
+
 ### Changed — encoders
 * Lists of records: one header with every field, in the order the fields are
   first seen (not by frequency); a value out of header order is written with
@@ -59,9 +69,7 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
   exited 0 (#10, #11). Invalid AK-DATA is now an error in every command that
   reads it (read, diff, merge, apply, history): every problem with its line,
   column and a caret, exit code 1, nothing on stdout. `--lenient` prints the
-  partial result and says so (#14); `--strict` is still accepted (it is the
-  default now). Exit codes: 0 ok, 1 invalid input or a failed command, 2 an
-  unknown command.
+  partial result and says so (#14). See "exit codes" above.
 
 ## [0.3.1] - 2026-11-03
 
