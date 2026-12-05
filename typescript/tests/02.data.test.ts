@@ -47,7 +47,8 @@ describe('AK Data Encoding', () => {
       { id: 2, active: false, tags: ['c'] },
     ];
 
-    const expected = '<[id:number,active:bool,tags:[string]]>[(1,true,["a","b"]),(2,false,["c"])]';
+    const expected =
+      '<[id:number,active:bool,tags:[string]]>[(1,%true,["a","b"]),(2,%false,["c"])]';
 
     // 1. Encode
     // Note: converted snake_case config keys to camelCase for TS

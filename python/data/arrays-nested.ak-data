@@ -7,7 +7,7 @@
   - [2]: a,b
   - [2]: c,d" /* Some comments /* some comment inside */ */ , "7.3" /* Some comments /* some comment inside */ */)
   ("quotes strings containing delimiters in nested arrays", ([
-    ["a", "b"]asd
+    ["a", "b"]"asd"
     ["c,d", "e:f", "true"]
   ]), "pairs[2]:
   - [2]: a,b
@@ -24,7 +24,7 @@
   ]), "pairs[2]:
   - [1]: 1
   - [2]: 2,3", "7.3")
-  ("encodes root-level primitive array", ["x", "y", "true", true, 10], "[5]: x,y,\"true\",true,10", "7")
+  ("encodes root-level primitive array", ["x", "y", "true", %true, 10], "[5]: x,y,\"true\",true,10", "7")
   ("encodes root-level array of uniform objects in tabular format", [
     (1)
     (2)
@@ -45,7 +45,7 @@
   ], "[2]:
   - [2]: 1,2
   - [0]:", "7.3")
-  ("encodes complex nested structure", ((123, "Ada", ["reading", "gaming"], true, [])), "user:
+  ("encodes complex nested structure", ((123, "Ada", ["reading", "gaming"], %true, [])), "user:
   id: 123
   name: Ada
   tags[2]: reading,gaming

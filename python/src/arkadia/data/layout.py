@@ -69,7 +69,7 @@ class _Parser:
             c = self.t[self.i]
             out.append(c)
             self.i += 1
-            if c == "\\" and q == '"':
+            if c == "\\":  # \" in strings, \` in names
                 if self.i < len(self.t):
                     out.append(self.t[self.i])
                     self.i += 1

@@ -138,6 +138,16 @@ fn fork(s: &SRef) -> SRef {
     own
 }
 
+/// The constants — `%true`, `%false`, `%null` — by their word.
+fn constant_value(word: &str) -> Option<Value> {
+    match word {
+        "true" => Some(Value::Bool(true)),
+        "false" => Some(Value::Bool(false)),
+        "null" => Some(Value::Null),
+        _ => None,
+    }
+}
+
 fn primitive_type(name: &str) -> Option<&'static str> {
     Some(match name {
         "string" => "string",
@@ -261,11 +271,12 @@ impl Decoder {
         true
     }
     fn error(&mut self, message: String) {
+        let at = self.i;
+        self.error_at(message, at);
+    }
+    fn error_at(&mut self, message: String, position: usize) {
         if self.errors.len() < MAX_ERRORS {
-            self.errors.push(DecodeError {
-                message,
-                position: self.i,
-            });
+            self.errors.push(DecodeError { message, position });
         }
     }
 
@@ -309,7 +320,7 @@ impl Decoder {
                     root_schema = Some(self.parse_schema_body(""));
                     self.parse_meta();
                     if matches!(self.peek(), Some('(' | '{' | '[')) {
-                        break;
+                        break; // '{': 0.3, reported
                     }
                 }
                 Some('@') => {
@@ -431,6 +442,8 @@ impl Decoder {
                 self.advance(1);
                 continue;
             }
+            // A field name, or a type name (`null` in backticks: a name).
+            let quoted = self.peek() == Some('`');
             let name = self.parse_ident();
             if name.is_empty() {
                 self.error("Expected identifier".to_string());
@@ -438,7 +451,7 @@ impl Decoder {
                 continue;
             }
             self.skip_ws();
-            if let Some(t) = primitive_type(&name) {
+            if let Some(t) = primitive_type(&name).filter(|_| !quoted) {
                 if self.peek() != Some(':') {
                     let mut b = s.borrow_mut();
                     b.kind = K::Prim;
@@ -446,7 +459,7 @@ impl Decoder {
                     continue;
                 }
             }
-            if name == "any" && end == ']' && self.peek() != Some(':') {
+            if !quoted && name == "any" && end == ']' && self.peek() != Some(':') {
                 let mut b = s.borrow_mut();
                 b.kind = K::Prim;
                 b.type_name = "any".to_string();
@@ -573,8 +586,19 @@ impl Decoder {
             '@' => self.parse_node_with_ref(),
             '<' => self.parse_node_with_inline_schema(),
             '[' => self.parse_list(),
-            '(' => self.parse_positional_record(),
-            '{' => self.parse_named_record(),
+            '(' => self.parse_record(')'),
+            '{' => {
+                // 0.3 named record: reported, still read (the same as ( ) with names).
+                self.error(
+                    "'{' is not part of AK-DATA: write a record with names as (key:value)"
+                        .to_string(),
+                );
+                self.parse_record('}')
+            }
+            '%' => {
+                let v = self.read_constant();
+                self.constant_node(v)
+            }
             '"' => {
                 let s = self.read_quoted_string();
                 self.create_node(Some(Value::String(s)))
@@ -583,15 +607,7 @@ impl Decoder {
                 let n = self.read_number();
                 self.create_node(Some(n))
             }
-            c if c.is_ascii_alphabetic() || c == '_' => {
-                let raw = self.parse_ident();
-                match raw.as_str() {
-                    "true" => self.create_node(Some(Value::Bool(true))),
-                    "false" => self.create_node(Some(Value::Bool(false))),
-                    "null" => self.create_node(None),
-                    _ => self.create_node(Some(Value::String(raw))),
-                }
-            }
+            c if c.is_ascii_alphabetic() || c == '_' || c == '`' => self.parse_bare_word(),
             c => {
                 self.error(format!("Unexpected character '{c}'"));
                 self.advance(1);
@@ -613,7 +629,7 @@ impl Decoder {
         let s = self.parse_schema_body("");
         if is_bare_any(&s) {
             self.skip_ws();
-            if matches!(self.peek(), Some('{' | '[')) {
+            if matches!(self.peek(), Some('(' | '{' | '[')) {
                 self.push(schema(K::Any, ""));
                 let node = self.parse_node();
                 self.pop();
@@ -674,8 +690,18 @@ impl Decoder {
         node
     }
 
-    fn parse_positional_record(&mut self) -> DNode {
-        self.advance(1); // (
+    /// Parses a record `( … )`: slots separated by commas. A slot is
+    ///
+    /// * `value` — the next field of the header (positional);
+    /// * `name:value` — the field `name`; positional values continue after it;
+    /// * `name` — the field `name` with null;
+    /// * nothing — an empty slot: that field is absent (`(,3)` skips one).
+    ///
+    /// A slot starts with a name when its first character is a letter, `_` or
+    /// a backtick; a value never does (strings are quoted, constants are
+    /// `%true`, `%false`, `%null`). Fields beyond the header are named `_N`.
+    fn parse_record(&mut self, close: char) -> DNode {
+        self.advance(1); // ( (or { of 0.3)
         let mut node = self.create_node(None);
         {
             let mut b = node.schema.borrow_mut();
@@ -684,135 +710,198 @@ impl Decoder {
                 b.type_name = "any".to_string();
             }
         }
+        // Header fields, frozen before inferred ones are added.
         let predefined: Vec<SRef> = node.schema.borrow().fields.clone();
-        let mut index = 0;
+        let names: Vec<String> = predefined.iter().map(|f| f.borrow().name.clone()).collect();
+        let mut cursor = 0usize; // the header field the next positional value belongs to
+        let mut filled = false; // the current slot already has its value
         let mut closed = false;
         while !self.eof() {
             self.parse_meta();
-            match self.peek() {
-                Some(')') => {
-                    self.advance(1);
-                    closed = true;
-                    break;
-                }
-                Some(',') => {
-                    self.advance(1);
-                    continue;
-                }
-                _ => {}
+            let ch = match self.peek() {
+                Some(c) => c,
+                None => break,
+            };
+            if ch == close {
+                self.advance(1);
+                closed = true;
+                break;
             }
-            let field_schema = predefined
-                .get(index)
-                .cloned()
+            if ch == ',' {
+                self.advance(1);
+                if !filled {
+                    cursor += 1; // an empty slot: that field is absent
+                }
+                filled = false;
+                continue;
+            }
+            if filled {
+                self.error(format!("Expected ',' or '{close}' after a value"));
+            }
+
+            // 1. The slot: a name (name:value / name) or a value
+            let slot_start = self.i;
+            let mut name: Option<String> = None;
+            let mut constant: Option<Value> = None;
+            if ch.is_ascii_alphabetic() || ch == '_' || ch == '`' {
+                let backtick = ch == '`';
+                let word = self.parse_ident();
+                self.skip_ws();
+                let after = self.peek();
+                let meta_next = matches!(after, Some('$' | '#'))
+                    || (after == Some('/') && matches!(self.peek_next(), Some('*' | '/')));
+                if after == Some(':') {
+                    self.advance(1);
+                    name = Some(word);
+                } else if !backtick && constant_value(&word).is_some() {
+                    self.error_at(
+                        format!("'{word}' is a name, not a value: write the constant as %{word}"),
+                        slot_start,
+                    );
+                    constant = constant_value(&word);
+                } else if after.is_none() || after == Some(',') || after == Some(close) || meta_next
+                {
+                    name = Some(word);
+                    constant = Some(Value::Null); // name alone: null
+                } else {
+                    self.error_at(format!("Expected ':' after the name '{word}'"), slot_start);
+                    name = Some(word);
+                }
+            }
+
+            // 2. The field it fills
+            let (p, key, next_cursor) = match &name {
+                Some(n) => {
+                    let p = if n.is_empty() {
+                        None
+                    } else {
+                        names.iter().position(|f| f == n)
+                    };
+                    let next = p.map_or(cursor, |p| p + 1);
+                    (p, n.clone(), next)
+                }
+                None => {
+                    let p = (cursor < predefined.len()).then_some(cursor);
+                    let key = match p {
+                        Some(p) => names[p].clone(),
+                        None => format!("_{cursor}"),
+                    };
+                    (p, key, cursor + 1)
+                }
+            };
+            if node.fields.iter().any(|(k, _)| *k == key) {
+                self.error_at(format!("Field '{key}' is given twice"), slot_start);
+            }
+
+            // 3. The value
+            let field_schema = p
+                .map(|p| predefined[p].clone())
                 .unwrap_or_else(|| schema(K::Any, ""));
             let pushed = fork(&field_schema);
             self.push(pushed.clone());
-            let val = self.parse_node();
-            if let Some(def) = predefined.get(index) {
-                let name = def.borrow().name.clone();
+            let val = match constant {
+                Some(v) => self.constant_node(v),
+                None => self.parse_node(),
+            };
+
+            // 4. Schema bookkeeping
+            if p.is_some() {
                 if Rc::ptr_eq(&val.schema, &pushed) {
+                    // The value refined its (copied) field schema, e.g. [any] -> [string].
                     replace_field(&node.schema, pushed.clone());
+                } else if let Some(existing) = get_field(&node.schema, &key) {
+                    let is_null = {
+                        let b = val.schema.borrow();
+                        b.kind == K::Prim && b.type_name == "null"
+                    };
+                    if is_any(&existing) && !is_any(&val.schema) && !is_null {
+                        // <ab>(ab:[…]): a field without a type takes the value's.
+                        val.schema.borrow_mut().name = key.clone();
+                        replace_field(&node.schema, val.schema.clone());
+                    }
                 }
-                node.set_field(name, val);
-            } else {
-                let name = format!("_{index}");
+            } else if !key.is_empty() && get_field(&node.schema, &key).is_none() {
+                // A field the header does not have: add it, inferred.
                 let (kind, type_name) = {
                     let b = val.schema.borrow();
                     (b.kind, b.type_name.clone())
                 };
                 let inferred = schema(kind, &type_name);
-                inferred.borrow_mut().name = name.clone();
+                inferred.borrow_mut().name = key.clone();
                 add_field(&node.schema, inferred);
-                node.set_field(name, val);
             }
+            node.set_field(key, val);
             self.pop();
-            index += 1;
+            cursor = next_cursor;
+            filled = true;
         }
         if !closed {
-            self.error("Unexpected EOF: Record not closed, expected ')'".to_string());
+            self.error(format!(
+                "Unexpected EOF: Record not closed, expected '{close}'"
+            ));
         }
         node
     }
 
-    fn parse_named_record(&mut self) -> DNode {
-        self.advance(1); // {
-        let mut node = self.create_node(None);
-        {
-            let mut b = node.schema.borrow_mut();
-            if b.kind != K::Record {
-                b.kind = K::Record;
-                b.type_name = "any".to_string();
+    /// Reads `%true`, `%false` or `%null` (the cursor is on `%`).
+    fn read_constant(&mut self) -> Value {
+        let start = self.i;
+        self.advance(1); // %
+        let word = self.parse_ident();
+        match constant_value(&word) {
+            Some(v) => v,
+            None => {
+                self.error_at(
+                    format!("Unknown constant '%{word}': use %true, %false or %null"),
+                    start,
+                );
+                Value::Null
             }
         }
-        let current = node.schema.clone();
-        let mut closed = false;
-        while !self.eof() {
-            self.parse_meta();
-            match self.peek() {
-                Some('}') => {
-                    self.advance(1);
-                    closed = true;
-                    break;
-                }
-                Some(',') => {
-                    self.advance(1);
-                    continue;
-                }
-                _ => {}
-            }
-            let mut key = self.parse_ident();
-            if key.is_empty() {
-                if self.peek() == Some('"') {
-                    key = self.read_quoted_string();
-                } else {
-                    self.error("Expected key in record".to_string());
-                    self.advance(1);
-                    continue;
-                }
-            }
-            self.skip_ws();
-            self.expect(':');
-            // An empty key has no header field (headers name every field).
-            let is_record = current.borrow().kind == K::Record && !key.is_empty();
-            let field_schema = if is_record {
-                get_field(&current, &key)
-            } else {
-                None
-            }
-            .unwrap_or_else(|| schema(K::Any, ""));
-            let pushed = fork(&field_schema);
-            self.push(pushed.clone());
-            let val = self.parse_node();
-            if is_record && Rc::ptr_eq(&val.schema, &pushed) && get_field(&current, &key).is_some()
-            {
-                replace_field(&current, pushed.clone());
-            }
-            if is_record {
-                match get_field(&current, &key) {
-                    Some(existing) => {
-                        if is_any(&existing) && !is_any(&val.schema) {
-                            val.schema.borrow_mut().name = key.clone();
-                            replace_field(&current, val.schema.clone());
-                        }
-                    }
-                    None => {
-                        let (kind, type_name) = {
-                            let b = val.schema.borrow();
-                            (b.kind, b.type_name.clone())
-                        };
-                        let inferred = schema(kind, &type_name);
-                        inferred.borrow_mut().name = key.clone();
-                        add_field(&node.schema, inferred);
-                    }
-                }
-            }
-            node.set_field(key, val);
-            self.pop();
+    }
+
+    /// A node for a constant; `%null` is null under every type (it never takes
+    /// the record / list shape of its header).
+    fn constant_node(&mut self, v: Value) -> DNode {
+        match v {
+            Value::Null => DNode {
+                schema: schema(K::Prim, "null"),
+                value: Value::Null,
+                fields: Vec::new(),
+                elements: Vec::new(),
+            },
+            other => self.create_node(Some(other)),
         }
-        if !closed {
-            self.error("Unexpected EOF: Record not closed, expected '}'".to_string());
+    }
+
+    /// A bare word where a value is expected (a list element, the root value,
+    /// the value after `name:`). Not AK-DATA: reported, then read the 0.3 way
+    /// (true / false / null as constants, other words as strings).
+    fn parse_bare_word(&mut self) -> DNode {
+        let start = self.i;
+        let backtick = self.peek() == Some('`');
+        let raw = self.parse_ident();
+        if !backtick {
+            if let Some(v) = constant_value(&raw) {
+                self.error_at(
+                    format!("'{raw}' is a name, not a value: write the constant as %{raw}"),
+                    start,
+                );
+                return self.constant_node(v);
+            }
         }
-        node
+        if backtick {
+            self.error_at(
+                format!("Name '{raw}' is not a value: names are written inside ( ) as name:value"),
+                start,
+            );
+        } else {
+            self.error_at(
+                format!("Bare word '{raw}' is not a value: quote strings (\"{raw}\")"),
+                start,
+            );
+        }
+        self.create_node(Some(Value::String(raw)))
     }
 
     // --- metadata (skipped) ----------------------------------------------
@@ -863,7 +952,7 @@ impl Decoder {
         if self.peek() == Some('=') {
             self.advance(1);
             self.skip_ws();
-            if matches!(self.peek(), Some('<' | '[' | '(' | '{' | '@')) {
+            if matches!(self.peek(), Some('<' | '[' | '(' | '@')) {
                 // A structured value (`$changes=[…]`): metadata, not data.
                 self.skip_value();
             } else {
@@ -890,7 +979,7 @@ impl Decoder {
                 }
                 self.skip_value();
             }
-            Some('[' | '(' | '{') => self.skip_group(),
+            Some('[' | '(') => self.skip_group(),
             _ => {
                 self.parse_primitive_value();
             }
@@ -915,8 +1004,8 @@ impl Decoder {
                     self.parse_comment();
                     continue;
                 }
-                '<' | '[' | '(' | '{' => depth += 1,
-                '>' | ']' | ')' | '}' => {
+                '<' | '[' | '(' => depth += 1,
+                '>' | ']' | ')' => {
                     depth = depth.saturating_sub(1);
                     if depth == 0 {
                         self.advance(1);
@@ -975,16 +1064,22 @@ impl Decoder {
         }
         if self.peek() == Some('`') {
             self.advance(1);
-            let start = self.i;
-            while !self.eof() {
-                if self.peek() == Some('`') {
-                    let ident: String = self.text[start..self.i].iter().collect();
-                    self.advance(1);
-                    return ident;
+            let mut ident = String::new();
+            while let Some(c) = self.peek() {
+                if c == '\\' && matches!(self.peek_next(), Some('`' | '\\')) {
+                    // \` and \\ inside backticks: a name with a backtick.
+                    ident.push(self.peek_next().unwrap_or_default());
+                    self.advance(2);
+                    continue;
                 }
                 self.advance(1);
+                if c == '`' {
+                    return ident;
+                }
+                ident.push(c);
             }
-            return self.text[start..self.i].iter().collect();
+            self.error("Unterminated name: expected '`'".to_string());
+            return ident;
         }
         let start = self.i;
         match self.peek() {
@@ -1006,6 +1101,8 @@ impl Decoder {
             None => Value::Null,
             Some('"') => Value::String(self.read_quoted_string()),
             Some(c) if c.is_ascii_digit() || c == '-' => self.read_number(),
+            Some('%') => self.read_constant(),
+            // Metadata only: a bare word, or true / false / null of 0.3
             _ => {
                 let raw = self.parse_ident();
                 match raw.as_str() {

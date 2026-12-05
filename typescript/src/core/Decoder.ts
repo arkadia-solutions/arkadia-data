@@ -149,7 +149,7 @@ export class Decoder {
 
         // Check lookahead for data start
         const next = this.peek();
-        if (next === '(' || next === '{' || next === '[') break;
+        if (next === '(' || next === '{' || next === '[') break; // '{': 0.3, reported
         continue;
       }
 
@@ -298,6 +298,8 @@ export class Decoder {
         continue;
       }
 
+      // A field name, or a type name (`null` in backticks: a name).
+      const quoted = this.peek() === '`';
       const name = this.parseIdent();
       if (!name) {
         this.addError('Expected identifier');
@@ -308,12 +310,12 @@ export class Decoder {
       this.skipWhitespace();
 
       // Detect Primitive List Definition [ int ]
-      if (Decoder.PRIMITIVES.has(name) && this.peek() !== ':') {
+      if (!quoted && Decoder.PRIMITIVES.has(name) && this.peek() !== ':') {
         schema.kind = SchemaKind.PRIMITIVE;
         schema.typeName = Decoder.PRIMITIVES_MAPPING[name];
         continue;
       }
-      if (name === 'any' && endChar === ']' && this.peek() !== ':') {
+      if (!quoted && name === 'any' && endChar === ']' && this.peek() !== ':') {
         // [any]: elements of any type
         schema.kind = SchemaKind.PRIMITIVE;
         schema.typeName = 'any';
@@ -412,15 +414,19 @@ export class Decoder {
     if (ch === '@') node = this.parseNodeWithSchemaRef();
     else if (ch === '<') node = this.parseNodeWithInlineSchema();
     else if (ch === '[') node = this.parseList();
-    else if (ch === '(') node = this.parsePositionalRecord();
-    else if (ch === '{') node = this.parseNamedRecord();
+    else if (ch === '(') node = this.parseRecord(')');
+    else if (ch === '{') {
+      // 0.3 named record: reported, still read (the same as ( ) with names).
+      this.addError("'{' is not part of AK-DATA: write a record with names as (key:value)");
+      node = this.parseRecord('}');
+    } else if (ch === '%') node = this.parseConstant();
     else if (ch === '"') {
       this._dbg('Dispatch: String');
       node = this.parseString();
     } else if ((ch && /\d/.test(ch)) || ch === '-') {
       this._dbg('Dispatch: Number');
       node = this.parseNumber();
-    } else if (ch && /[a-zA-Z_]/.test(ch)) {
+    } else if (ch && /[a-zA-Z_`]/.test(ch)) {
       this._dbg('Dispatch: RawString/Ident');
       node = this.parseRawString();
     } else {
@@ -474,11 +480,11 @@ export class Decoder {
   private parseNodeWithInlineSchema(): Node {
     this._dbg('Start Node with Inline (<)');
     const schema = this.parseSchemaBody();
-    // "<any> {...}" / "<any> [...]": the value describes itself.
+    // "<any> (...)" / "<any> [...]": the value describes itself.
     if (Decoder.isBareAny(schema)) {
       this.skipWhitespace();
       const ch = this.peek();
-      if (ch === '{' || ch === '[') {
+      if (ch === '(' || ch === '{' || ch === '[') {
         this.pushSchema(new Schema(SchemaKind.ANY));
         const n = this.parseNode();
         this.popSchema();
@@ -553,151 +559,159 @@ export class Decoder {
     return node;
   }
 
-  private parsePositionalRecord(): Node {
-    this._dbg('Start RECORD (');
-    this.advance(1); // (
-
-    const node = this.createNode();
-    if (node.schema.kind !== SchemaKind.RECORD) {
-      node.schema.kind = SchemaKind.RECORD;
-      node.schema.typeName = 'any';
-    }
-
-    let closed = false;
-    let index = 0;
-    const predefinedFields = node.schema.fields ? [...node.schema.fields] : [];
-    let valNode: Node | null = null;
-
-    while (!this.eof()) {
-      this.parseMeta(node);
-
-      if (this.peek() === ')') {
-        this.applyMeta(valNode || node);
-        this.advance(1);
-        closed = true;
-        break;
-      }
-      if (this.peek() === ',') {
-        this.applyMeta(valNode || node);
-        this.advance(1);
-        continue;
-      }
-
-      let fieldSchema = new Schema(SchemaKind.ANY);
-      if (index < predefinedFields.length) {
-        fieldSchema = predefinedFields[index];
-      }
-
-      const pushed = Decoder.fork(fieldSchema);
-      this.pushSchema(pushed);
-      valNode = this.parseNode();
-
-      if (index < predefinedFields.length) {
-        const name = predefinedFields[index].name;
-        node.fields[name] = valNode;
-        // The value refined its (copied) field schema, e.g. [any] -> [string].
-        if (valNode.schema === pushed) node.schema.replaceField(pushed);
-      } else {
-        const name = `_${index}`;
-        const inferred = new Schema(valNode.schema.kind, {
-          typeName: valNode.schema.typeName || 'any',
-        });
-        inferred.name = name;
-        node.schema.addField(inferred);
-        node.fields[name] = valNode;
-      }
-
-      this.applyMeta(valNode || node);
-      this.popNode();
-      this.popSchema();
-      index++;
-    }
-    if (!closed) this.addError("Unexpected EOF: Record not closed, expected ')'");
-    this._dbg('End RECORD )');
-    return node;
+  private static isNameStart(ch: string | null): boolean {
+    return ch !== null && /[a-zA-Z_`]/.test(ch);
   }
 
-  private parseNamedRecord(): Node {
-    this._dbg('Start NAMED RECORD {');
-    this.advance(1); // {
+  /**
+   * Parses a record ( … ): slots separated by commas. A slot is
+   *
+   *   value        the next field of the header (positional)
+   *   name:value   the field `name`; positional values continue after it
+   *   name         the field `name` with null
+   *   (nothing)    an empty slot: that field is absent — (,3) skips one
+   *
+   * A slot starts with a name when its first character is a letter, _ or a
+   * backtick; a value never does (strings are quoted, constants are %true,
+   * %false, %null). Fields beyond the header are named _N (N = position).
+   */
+  private parseRecord(close: string = ')'): Node {
+    this._dbg('Start RECORD (');
+    this.advance(1); // ( (or { of 0.3)
 
     const node = this.createNode();
     node.fields = Object.create(null);
-
     if (node.schema.kind !== SchemaKind.RECORD) {
       node.schema.kind = SchemaKind.RECORD;
       node.schema.typeName = 'any';
     }
 
-    const currentSchema = node.schema;
+    // Header fields, frozen before inferred ones are added.
+    const predefined = node.schema.fields ? [...node.schema.fields] : [];
+    const positions = new Map<string, number>();
+    predefined.forEach((f, i) => {
+      if (!positions.has(f.name)) positions.set(f.name, i);
+    });
+    let cursor = 0; // the header field the next positional value belongs to
+    let filled = false; // the current slot already has its value
     let valNode: Node | null = null;
     let closed = false;
 
     while (!this.eof()) {
       this.parseMeta(node);
+      const ch = this.peek();
 
-      if (this.peek() === '}') {
+      if (ch === close) {
         this.applyMeta(valNode || node);
         this.advance(1);
         closed = true;
         break;
       }
-      if (this.peek() === ',') {
+      if (ch === ',') {
         this.applyMeta(valNode || node);
         this.advance(1);
+        if (!filled) cursor++; // an empty slot: that field is absent
+        filled = false;
         continue;
       }
+      if (ch === null) break;
 
-      let keyName = this.parseIdent();
-      if (!keyName) {
-        if (this.peek() === '"') {
-          keyName = this.readQuotedString();
-        } else {
-          this.addError('Expected key in record');
+      if (filled) this.addError(`Expected ',' or '${close}' after a value`);
+
+      // 1. The slot: a name (name:value / name) or a value
+      const slotStart = this.i;
+      let name: string | null = null;
+      let constant = false;
+      let word = '';
+      if (Decoder.isNameStart(ch)) {
+        const backtick = ch === '`';
+        word = this.parseIdent();
+        this.skipWhitespace();
+        const after = this.peek();
+        if (after === ':') {
           this.advance(1);
-          continue;
+          name = word;
+        } else if (!backtick && word in Decoder.CONSTANTS) {
+          this.addError(
+            `'${word}' is a name, not a value: write the constant as %${word}`,
+            slotStart,
+          );
+          constant = true;
+        } else if (
+          after === ',' ||
+          after === close ||
+          after === null ||
+          after === '$' ||
+          after === '#' ||
+          (after === '/' && (this.peekNext() === '*' || this.peekNext() === '/'))
+        ) {
+          name = word;
+          constant = true; // name alone: null
+        } else {
+          this.addError(`Expected ':' after the name '${word}'`, slotStart);
+          name = word;
         }
       }
 
-      this.skipWhitespace();
-      this.expect(':');
-
-      // An empty key has no header field (headers name every field).
-      const tracked = currentSchema.isRecord && keyName !== '';
-      let fieldSchema = new Schema(SchemaKind.ANY);
-      if (tracked) {
-        const existing = currentSchema.getField(keyName);
-        if (existing) fieldSchema = existing;
+      // 2. The field it fills
+      let p: number | undefined;
+      let key: string;
+      let nextCursor: number;
+      if (name !== null) {
+        p = name !== '' ? positions.get(name) : undefined;
+        key = name;
+        nextCursor = p !== undefined ? p + 1 : cursor;
+      } else {
+        p = cursor < predefined.length ? cursor : undefined;
+        key = p !== undefined ? predefined[p].name : `_${cursor}`;
+        nextCursor = cursor + 1;
       }
+      const fieldSchema = p !== undefined ? predefined[p] : new Schema(SchemaKind.ANY);
 
+      if (key in node.fields) this.addError(`Field '${key}' is given twice`, slotStart);
+
+      // 3. The value
       const pushed = Decoder.fork(fieldSchema);
       this.pushSchema(pushed);
-      valNode = this.parseNode();
-      if (tracked && valNode.schema === pushed && currentSchema.getField(keyName)) {
-        currentSchema.replaceField(pushed);
+      if (constant) {
+        valNode = this.constantNode(name !== null ? null : Decoder.CONSTANTS[word]);
+      } else {
+        valNode = this.parseNode();
       }
 
-      if (tracked) {
-        const existing = currentSchema.getField(keyName);
-        if (existing?.isAny && !valNode.schema.isAny) {
-          valNode.schema.name = keyName;
-          currentSchema.replaceField(valNode.schema);
-        } else if (!existing) {
-          const inferred = new Schema(valNode.schema.kind, {
-            typeName: valNode.schema.typeName || 'any',
-          });
-          inferred.name = keyName;
-          node.schema.addField(inferred);
+      // 4. Schema bookkeeping
+      if (p !== undefined) {
+        const existing = node.schema.getField(key);
+        if (valNode.schema === pushed) {
+          // The value refined its (copied) field schema, e.g. [any] -> [string].
+          node.schema.replaceField(pushed);
+        } else if (
+          existing?.isAny &&
+          !valNode.schema.isAny &&
+          !(valNode.schema.isPrimitive && valNode.schema.typeName === 'null')
+        ) {
+          // <ab>(ab:[…]): a field without a type takes the value's.
+          valNode.schema.name = key;
+          node.schema.replaceField(valNode.schema);
         }
+      } else if (key !== '' && !node.schema.getField(key)) {
+        // A field the header does not have: add it, inferred.
+        const inferred = new Schema(valNode.schema.kind, {
+          typeName: valNode.schema.typeName || 'any',
+        });
+        inferred.name = key;
+        node.schema.addField(inferred);
       }
 
-      node.fields[keyName] = valNode;
+      node.fields[key] = valNode;
       this.applyMeta(valNode || node);
       this.popNode();
       this.popSchema();
+      cursor = nextCursor;
+      filled = true;
     }
-    if (!closed) this.addError("Unexpected EOF: Record not closed, expected '}'");
-    this._dbg('End NAMED RECORD }');
+    if (!closed) this.addError(`Unexpected EOF: Record not closed, expected '${close}'`);
+    this._dbg('End RECORD )');
     return node;
   }
 
@@ -859,7 +873,7 @@ export class Decoder {
       this.advance(1);
       this.skipWhitespace();
       const ch = this.peek();
-      if (ch === '<' || ch === '[' || ch === '(' || ch === '{' || ch === '@') {
+      if (ch === '<' || ch === '[' || ch === '(' || ch === '@') {
         val = this.parseStructuredAttribute();
       } else {
         val = this.parsePrimitiveValue();
@@ -901,7 +915,7 @@ export class Decoder {
       this.skipWhitespace();
       if (this.peek() === '<') this.skipGroup();
       this.skipValue();
-    } else if (ch === '[' || ch === '(' || ch === '{') {
+    } else if (ch === '[' || ch === '(') {
       this.skipGroup();
     } else if (ch !== null && ch !== undefined) {
       this.parsePrimitiveValue();
@@ -925,8 +939,8 @@ export class Decoder {
         this.parseCommentBlock();
         continue;
       }
-      if ('<[({'.includes(ch)) depth++;
-      else if ('>])}'.includes(ch)) {
+      if ('<[('.includes(ch)) depth++;
+      else if ('>])'.includes(ch)) {
         depth--;
         if (depth <= 0) {
           this.advance(1);
@@ -962,18 +976,27 @@ export class Decoder {
     // 1. Escaped identifier logic (Backticks)
     if (this.text[this.i] === '`') {
       this.advance(1); // Skip opening backtick
-      const startIdx = this.i;
+      let ident = '';
 
       while (!this.eof()) {
-        if (this.text[this.i] === '`') {
-          const ident = this.text.substring(startIdx, this.i);
+        const ch = this.text[this.i];
+        const next = this.peekNext();
+        if (ch === '\\' && (next === '`' || next === '\\')) {
+          // \` and \\ inside backticks: a name with a backtick.
+          ident += next;
+          this.advance(2);
+          continue;
+        }
+        if (ch === '`') {
           this.advance(1); // Skip closing backtick
           return ident;
         }
+        ident += ch;
         this.advance(1);
       }
       // If EOF is reached without closing backtick, return partial
-      return this.text.substring(startIdx, this.i);
+      this.addError("Unterminated name: expected '`'");
+      return ident;
     }
 
     // 2. Standard identifier logic
@@ -1010,13 +1033,64 @@ export class Decoder {
     return this.createNode(val);
   }
 
+  // Constants: the only bare values. A bare word is a name (inside ( )).
+  private static CONSTANTS: Record<string, Primitive> = Object.assign(Object.create(null), {
+    true: true,
+    false: false,
+    null: null,
+  });
+
+  /** Reads %true, %false or %null (the cursor is on '%'). */
+  private readConstant(): Primitive {
+    const start = this.i;
+    this.advance(1); // %
+    const word = this.parseIdent();
+    if (word in Decoder.CONSTANTS) return Decoder.CONSTANTS[word];
+    this.addError(`Unknown constant '%${word}': use %true, %false or %null`, start);
+    return null;
+  }
+
+  /** A node for a constant; %null is null under every type. */
+  private constantNode(value: Primitive): Node {
+    return value === null ? this.nullNode() : this.createNode(value);
+  }
+
+  /** A null value: never takes the record / list shape of its header. */
+  private nullNode(): Node {
+    const node = new Node(new Schema(SchemaKind.PRIMITIVE, { typeName: 'null' }), {
+      value: null,
+    });
+    this.applyMeta(node);
+    this.pushNode(node);
+    return node;
+  }
+
+  private parseConstant(): Node {
+    return this.constantNode(this.readConstant());
+  }
+
+  /**
+   * A bare word where a value is expected (a list element, the root value, the
+   * value after name:). Not AK-DATA: reported, then read the 0.3 way (true /
+   * false / null as constants, other words as strings).
+   */
   private parseRawString(): Node {
+    const start = this.i;
+    const backtick = this.peek() === '`';
     const raw = this.parseIdent();
-    let val: Primitive = raw;
-    if (raw === 'true') val = true;
-    else if (raw === 'false') val = false;
-    else if (raw === 'null') val = null;
-    return this.createNode(val);
+    if (!backtick && raw in Decoder.CONSTANTS) {
+      this.addError(`'${raw}' is a name, not a value: write the constant as %${raw}`, start);
+      return this.constantNode(Decoder.CONSTANTS[raw]);
+    }
+    if (backtick) {
+      this.addError(
+        `Name '${raw}' is not a value: names are written inside ( ) as name:value`,
+        start,
+      );
+    } else {
+      this.addError(`Bare word '${raw}' is not a value: quote strings ("${raw}")`, start);
+    }
+    return this.createNode(raw);
   }
 
   private parsePrimitiveValue(): Primitive {
@@ -1024,7 +1098,9 @@ export class Decoder {
     if (!ch) return null;
     if (ch === '"') return this.readQuotedString();
     if (/\d/.test(ch) || ch === '-') return this.readNumber();
+    if (ch === '%') return this.readConstant();
 
+    // Metadata only: a bare word, or true / false / null of 0.3
     const raw = this.parseIdent();
     if (raw === 'true') return true;
     if (raw === 'false') return false;
@@ -1248,10 +1324,11 @@ export class Decoder {
     return true;
   }
 
-  private addError(msg: string): void {
+  private addError(msg: string, pos?: number): void {
     if (this.errors.length >= Decoder.MAX_ERRORS) return;
     if (this.debug) this._dbg(`ERROR: ${msg}`);
-    this.errors.push(new DecodeError(msg, this.i, this.currentSchema, this.currentNode));
+    const position = pos === undefined ? this.i : pos;
+    this.errors.push(new DecodeError(msg, position, this.currentSchema, this.currentNode));
   }
 
   private addWarning(msg: string): void {

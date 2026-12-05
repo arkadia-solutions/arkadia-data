@@ -185,9 +185,9 @@ describe('AK List Handling', () => {
   it('should handle primitive list with implicit output', () => {
     const akdText = `
          <ab>
-        {
+        (
             ab:  ["a", "b", "c", 3]
-        }
+        )
         `;
 
     const result = decode(akdText, { debug: false });

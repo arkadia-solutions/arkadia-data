@@ -28,7 +28,7 @@ describe('AK Data Record Handling', () => {
 
   it('should handle simple types', () => {
     // Input is a raw AKD format string representing a dictionary
-    const akdText = '{ a:"a", b:"b", c:"c", d: 3 }';
+    const akdText = '( a:"a", b:"b", c:"c", d: 3 )';
 
     // The parser infers the schema from the keys/values.
     // The encoder then outputs the inferred schema and converts the named record
@@ -51,9 +51,9 @@ describe('AK Data Record Handling', () => {
      */
     const akdText = `
         <tests: string>
-        {
+        (
          tests: 3
-        }
+        )
         `;
 
     const expected = '<tests:string>(<number> 3)';

@@ -7,7 +7,7 @@
   A1,2,9.99
   B2,1,14.5", "7.2")
   ("encodes null values in tabular format", ([
-    (1, null)
+    (1, %null)
     (2, "test")
   ]), "items[2]{id,value}:
   1,null

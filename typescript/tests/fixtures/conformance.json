@@ -1,6 +1,6 @@
 {
-  "format": "0.2",
-  "description": "Synthetic semantic round-trip vectors; numeric range is portable across runtimes.",
+  "format": "0.4",
+  "description": "Shared vectors for the Rust, Python and npm packages. cases: JSON values that must round-trip (with their key order). decode: AK-DATA text and the JSON it means (key order compared). errors: invalid text and its first error (message and position). migrate: AK-DATA 0.3 text and its 0.4 form.",
   "cases": [
     null,
     true,
@@ -139,6 +139,418 @@
       {
         "hasOwnProperty": 2
       }
+    ],
+    [
+      {
+        "a": 1,
+        "b": 2
+      },
+      {
+        "b": 3
+      }
+    ],
+    [
+      {
+        "a": 1,
+        "b": 2
+      },
+      {
+        "b": 3,
+        "a": 4
+      }
+    ],
+    [
+      {
+        "a": 1,
+        "b": 2,
+        "c": 3
+      },
+      {
+        "a": 4,
+        "c": 6
+      },
+      {
+        "c": 7
+      }
+    ],
+    {
+      "o": {
+        "z": 1,
+        "a": 2
+      },
+      "p": [
+        {
+          "z": 1,
+          "a": 2
+        },
+        {
+          "a": 3,
+          "z": 4
+        }
+      ]
+    },
+    [
+      {
+        "x": {
+          "a": 1,
+          "b": 2
+        }
+      },
+      {
+        "x": {
+          "b": 3
+        }
+      }
+    ],
+    {
+      "t": true,
+      "f": false,
+      "n": null,
+      "l": [
+        true,
+        null,
+        false
+      ]
+    },
+    {
+      "a": {
+        "x": 1
+      },
+      "b": null
+    },
+    [
+      {
+        "addr": {
+          "city": "K"
+        }
+      },
+      {
+        "addr": null
+      }
+    ],
+    {
+      "true": 1,
+      "null": 2,
+      "false": 3
+    },
+    {
+      "a\\b": 1,
+      "c`d": 2,
+      "`": 3
+    },
+    [
+      {
+        "": 1,
+        "a": 2
+      },
+      {
+        "a": 3
+      }
+    ],
+    {
+      "null": {},
+      "q": "x"
+    },
+    [
+      {
+        "any": {}
+      },
+      {
+        "any": {}
+      }
+    ],
+    {
+      "string": {}
+    },
+    [
+      {
+        "null": {
+          "a": 1
+        },
+        "q": 1
+      },
+      {
+        "q": 2
+      }
     ]
+  ],
+  "decode": [
+    {
+      "akd": "<a:number,b:number>(,3)",
+      "json": {
+        "b": 3
+      },
+      "note": "an empty slot skips a field"
+    },
+    {
+      "akd": "<a:number,b:number,c:number>(1,,3)",
+      "json": {
+        "a": 1,
+        "c": 3
+      }
+    },
+    {
+      "akd": "<[a:number,b:number]>[(,3),(1,)]",
+      "json": [
+        {
+          "b": 3
+        },
+        {
+          "a": 1
+        }
+      ],
+      "note": "a trailing comma is one empty slot"
+    },
+    {
+      "akd": "<a:number,b:number>(1,)",
+      "json": {
+        "a": 1
+      }
+    },
+    {
+      "akd": "<a:number,b:number>(,)",
+      "json": {}
+    },
+    {
+      "akd": "()",
+      "json": {},
+      "note": "empty object"
+    },
+    {
+      "akd": "<a:number,b:number>(b:3)",
+      "json": {
+        "b": 3
+      },
+      "note": "a value by name"
+    },
+    {
+      "akd": "<a:number,b:number,c:number>(1,c:3)",
+      "json": {
+        "a": 1,
+        "c": 3
+      }
+    },
+    {
+      "akd": "<a:number,b:number,c:number>(b:5,32)",
+      "json": {
+        "b": 5,
+        "c": 32
+      },
+      "note": "positional values continue after a name"
+    },
+    {
+      "akd": "<a:number,b:number,c:number>(a,5,32)",
+      "json": {
+        "a": null,
+        "b": 5,
+        "c": 32
+      },
+      "note": "a name alone is null"
+    },
+    {
+      "akd": "<a:number,b:number>(b:1,a:2)",
+      "json": {
+        "b": 1,
+        "a": 2
+      },
+      "note": "names keep the key order"
+    },
+    {
+      "akd": "<a:number>(z:1,5)",
+      "json": {
+        "z": 1,
+        "a": 5
+      },
+      "note": "a name not in the header adds a field; the cursor stays"
+    },
+    {
+      "akd": "(b:5)",
+      "json": {
+        "b": 5
+      },
+      "note": "no header"
+    },
+    {
+      "akd": "(1,\"x\")",
+      "json": {
+        "_0": 1,
+        "_1": "x"
+      }
+    },
+    {
+      "akd": "(a:1,2)",
+      "json": {
+        "a": 1,
+        "_0": 2
+      }
+    },
+    {
+      "akd": "<a:number>(1,2,3)",
+      "json": {
+        "a": 1,
+        "_1": 2,
+        "_2": 3
+      },
+      "note": "more values than fields: _N by position"
+    },
+    {
+      "akd": "[%true,%false,%null]",
+      "json": [
+        true,
+        false,
+        null
+      ],
+      "note": "constants"
+    },
+    {
+      "akd": "<a:<x:number>,b:[number]>(%null,%null)",
+      "json": {
+        "a": null,
+        "b": null
+      },
+      "note": "%null under a record or list type is null"
+    },
+    {
+      "akd": "<ok:bool>(%true)",
+      "json": {
+        "ok": true
+      }
+    },
+    {
+      "akd": "(`a\\`b`:1,`c\\\\d`:2,``:3)",
+      "json": {
+        "a`b": 1,
+        "c\\d": 2,
+        "": 3
+      },
+      "note": "backtick names with escapes; the empty name"
+    },
+    {
+      "akd": "<[x]>[<any> (a:1),(b:2)]",
+      "json": [
+        {
+          "a": 1
+        },
+        {
+          "b": 2
+        }
+      ],
+      "note": "<any> before a record"
+    },
+    {
+      "akd": "( /* c */ a:1 #t, $k=1 b:2 )",
+      "json": {
+        "a": 1,
+        "b": 2
+      },
+      "note": "metadata around slots"
+    },
+    {
+      "akd": "<a:number,b:number>(\n  b: 3,\n  a: 4\n)",
+      "json": {
+        "b": 3,
+        "a": 4
+      },
+      "note": "readable form"
+    },
+    {
+      "akd": "@P<x:number,y:number>\n<p:@P>((y:2))",
+      "json": {
+        "p": {
+          "y": 2
+        }
+      },
+      "note": "names in a named type"
+    },
+    {
+      "akd": "<n:number>(3) // $c=<[a:bool]>[(%true)] $f=true //",
+      "json": {
+        "n": 3
+      },
+      "note": "metadata values: 0.3 constants still read"
+    }
+  ],
+  "errors": [
+    {
+      "akd": "<a:number>(true)",
+      "error": "'true' is a name, not a value: write the constant as %true",
+      "position": 11
+    },
+    {
+      "akd": "[null]",
+      "error": "'null' is a name, not a value: write the constant as %null",
+      "position": 1
+    },
+    {
+      "akd": "{a:1}",
+      "error": "'{' is not part of AK-DATA: write a record with names as (key:value)",
+      "position": 0
+    },
+    {
+      "akd": "[Ada]",
+      "error": "Bare word 'Ada' is not a value: quote strings (\"Ada\")",
+      "position": 1
+    },
+    {
+      "akd": "[%yes]",
+      "error": "Unknown constant '%yes': use %true, %false or %null",
+      "position": 1
+    },
+    {
+      "akd": "(a:1,a:2)",
+      "error": "Field 'a' is given twice",
+      "position": 5
+    },
+    {
+      "akd": "<a:number,b:number>(b:1,a:2,5)",
+      "error": "Field 'b' is given twice",
+      "position": 28
+    },
+    {
+      "akd": "<a:number>(b 3)",
+      "error": "Expected ':' after the name 'b'",
+      "position": 11
+    },
+    {
+      "akd": "(1 2)",
+      "error": "Expected ',' or ')' after a value",
+      "position": 3
+    },
+    {
+      "akd": "[`x`]",
+      "error": "Name 'x' is not a value: names are written inside ( ) as name:value",
+      "position": 1
+    },
+    {
+      "akd": "(1,2",
+      "error": "Unexpected EOF: Record not closed, expected ')'",
+      "position": 4
+    }
+  ],
+  "migrate": [
+    {
+      "from": "{id:1,ok:true,\"x y\":null,\"\":0}",
+      "to": "(id:1,ok:%true,`x y`:%null,``:0)"
+    },
+    {
+      "from": "<a:number>(Ada, null)",
+      "to": "<a:number>(\"Ada\", %null)"
+    },
+    {
+      "from": "<[x]>[<any> {a:[true,{b:false}]}]",
+      "to": "<[x]>[<any> (a:[%true,(b:%false)])]"
+    },
+    {
+      "from": "<n:number>(3) // $changes=<[a:null]>[(null)] //",
+      "to": "<n:number>(3) // $changes=<[a:null]>[(%null)] //"
+    },
+    {
+      "from": "/* {not data} true */ <a:bool>(true)",
+      "to": "/* {not data} true */ <a:bool>(%true)"
+    },
+    {
+      "from": "<a:number,b:number>(b:3)",
+      "to": "<a:number,b:number>(b:3)"
+    }
   ]
 }

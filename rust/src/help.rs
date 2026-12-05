@@ -39,6 +39,7 @@ pub fn screen(topic: Option<&str>) -> String {
         Some("merge") => merge(&mut out),
         Some("apply") => apply(&mut out),
         Some("history" | "log") => history(&mut out),
+        Some("migrate") => migrate(&mut out),
         _ => main(&mut out),
     }
     out
@@ -77,6 +78,10 @@ fn main(out: &mut String) {
             opt(
                 "history",
                 "[HISTORY] Who changed what and when (like git log)",
+            ),
+            opt(
+                "migrate",
+                "[MIGRATE] AK-DATA 0.3 text → 0.4 (-w: rewrite files)",
             ),
             opt(
                 "prompt",
@@ -130,6 +135,10 @@ fn main(out: &mut String) {
     ui::note(
         out,
         "In the shell, put text in single quotes: ak-data '<a:number>(1)'.",
+    );
+    ui::note(
+        out,
+        "Invalid AK-DATA: each problem with a caret, nothing on stdout, exit code 1 (--lenient: the partial result). Exit codes: 0 ok, 1 invalid input or a failed command, 2 unknown command.",
     );
     ui::note(
         out,
@@ -605,6 +614,42 @@ fn history(out: &mut String) {
 
 /// `QUICK EXAMPLES:` — small commands with text input and their real output
 /// (run with this binary when the help is shown, so they are always right).
+fn migrate(out: &mut String) {
+    ui::banner(
+        out,
+        "Arkadia Data Tool · Migrate",
+        ui::YELLOW,
+        "Rewrites AK-DATA 0.3 text as 0.4: {key:value} becomes (key:value), true / false / null become %true / %false / %null, and unquoted strings get quotes. Headers, comments, metadata and the layout stay as they are; name:value in ( ) is already 0.4 and stays.",
+        &meta()[..1],
+    );
+    ui::usage(out, "ak-data migrate", "", "[flags] [file … | text | -]");
+    live(
+        out,
+        &[
+            r#"ak-data migrate '<[id:number,ok:bool]>[(1,true),(2,null)]'"#,
+            r#"ak-data migrate '{id:1,"e-mail":"a@x",tags:[new]}'"#,
+        ],
+    );
+    ui::options(
+        out,
+        "Options",
+        &[
+            opt(
+                "-w, --write",
+                "Rewrite the files in place (only when the result is valid)",
+            ),
+            opt("-o, --output <file>", "Write the result to a file"),
+        ],
+    );
+    ui::examples(
+        out,
+        &[
+            ("ak-data migrate old.akd", "# the 0.4 text on stdout"),
+            ("ak-data migrate docs/*.akd -w", "# rewrite files in place"),
+        ],
+    );
+}
+
 fn live(out: &mut String, commands: &[&str]) {
     out.push_str(&format!("{}\n", ui::paint(ui::YELLOW, "QUICK EXAMPLES:")));
     for cmd in commands {
@@ -684,7 +729,10 @@ fn read_options(out: &mut String) {
                 "--canonical",
                 "Encode AK-DATA input again (what encoders write)",
             ),
-            opt("--strict", "Fail on any decode error"),
+            opt(
+                "--lenient",
+                "Print the partial result of invalid AK-DATA (default: error, no output)",
+            ),
         ],
     );
     ui::options(

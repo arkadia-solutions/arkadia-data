@@ -17,7 +17,7 @@ describe('AK Data Prompt Output (LLM Blueprints)', () => {
   it('should transform a record into a key-type-comment blueprint', () => {
     /**
      * Validates that promptOutput=true transforms a record into a
-     * key-type-comment blueprint using { } braces instead of ( ) parentheses.
+     * key-type-comment blueprint: ( name: type ) instead of positional values.
      */
     const akdText = `
     @User <
@@ -32,10 +32,10 @@ describe('AK Data Prompt Output (LLM Blueprints)', () => {
     const output = encode(result.node, PROMPT_CONFIG).trim();
 
     const expected = [
-      '{',
+      '(',
       '  id: number /* unique id */,',
       '  name: string /* display name */',
-      '}',
+      ')',
     ].join('\n');
     expect(output).toBe(expected);
   });
@@ -57,14 +57,14 @@ describe('AK Data Prompt Output (LLM Blueprints)', () => {
 
     const expected = [
       '[',
-      '  {',
+      '  (',
       '    id: number /* id */,',
       '    name: string,',
-      '    val: {',
+      '    val: (',
       '      id: string,',
       '      num: number',
-      '    }',
-      '  },',
+      '    )',
+      '  ),',
       '  ... /* repeat pattern for additional items */',
       ']',
     ].join('\n');
@@ -90,12 +90,12 @@ describe('AK Data Prompt Output (LLM Blueprints)', () => {
     const output = encode(result.node, PROMPT_CONFIG).trim();
 
     const expected = [
-      '{',
+      '(',
       '  name: string,',
-      '  meta: {',
+      '  meta: (',
       '    ver: number /* version number */',
-      '  }',
-      '}',
+      '  )',
+      ')',
     ].join('\n');
     expect(output).toBe(expected);
   });
@@ -111,7 +111,7 @@ describe('AK Data Prompt Output (LLM Blueprints)', () => {
 
     const output = encode(result.node, PROMPT_CONFIG).trim();
 
-    const expected = ['{', '  `User ID`: number /* system id */', '}'].join('\n');
+    const expected = ['(', '  `User ID`: number /* system id */', ')'].join('\n');
     expect(output).toBe(expected);
   });
 });

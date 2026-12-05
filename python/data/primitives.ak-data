@@ -13,7 +13,8 @@
   ("escapes newline in string", "line1
 line2", "\"line1\nline2\"", "5")
   ("escapes tab in string", "tab	here", "\"tab\there\"", "5")
-  ("escapes carriage return in string", "returncarriage", "\"return\rcarriage\"", "5")
+  ("escapes carriage return in string", "return
+carriage", "\"return\rcarriage\"", "5")
   ("escapes backslash in string", "C:\Users\path", "\"C:\\Users\\path\"", "5")
   ("quotes string with array-like syntax", "[3]: x,y", "\"[3]: x,y\"", "5", "Looks like array header")
   ("quotes string starting with hyphen-space", "- item", "\"- item\"", "5", "Looks like list item marker")
@@ -33,7 +34,7 @@ line2", "\"line1\nline2\"", "5")
   ("encodes large number", 100000000000000000000, "100000000000000000000", "5", "1e20")
   ("encodes MAX_SAFE_INTEGER", 9007199254740991, "9007199254740991", "5")
   ("encodes repeating decimal with full precision", 0.3333333333333333, "0.3333333333333333", "5", "Result of 1/3 in JavaScript")
-  ("encodes true", true, "true", "5")
-  ("encodes false", false, "false", "5")
-  ("encodes null", null, "null", "5")
+  ("encodes true", %true, "true", "5")
+  ("encodes false", %false, "false", "5")
+  ("encodes null", %null, "null", "5")
 ])

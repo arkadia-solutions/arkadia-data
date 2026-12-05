@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { compact, dumps, loads, pretty } from '../src/index';
 
 const SAMPLE =
-  '<orders:<[id:string,customer:<id:number,name:string>,items:<[sku:string,qty:number]>,total:number]>>([("A1",(7,"Ada"),[("KB-01",2),("MS-02",1)],178.0),("A2",(9,"Alan Turing"),[],0),<any> {id:"A3",note:"no items"}])';
+  '<orders:<[id:string,customer:<id:number,name:string>,items:<[sku:string,qty:number]>,total:number]>>([("A1",(7,"Ada"),[("KB-01",2),("MS-02",1)],178.0),("A2",(9,"Alan Turing"),[],0),<any> (id:"A3",note:"no items")])';
 
 describe('layout', () => {
   it('keeps short text on one line', () => {

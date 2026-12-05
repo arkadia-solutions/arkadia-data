@@ -54,10 +54,11 @@ export function parse(data: unknown): Node {
 /** One-line description of AK-Data for system prompts (~95 tokens). */
 export const HINT =
   'Data is in AK-Data format: <field:type,...> is a header; (v1,v2) is a ' +
-  'record whose values follow the header order; {key:value} is a named ' +
-  'record; [..] is a list; <[...]> describes every record in the list; ' +
-  '<type> before a value overrides its type; a record with fewer values has ' +
-  'only the first fields; //$size=N// is the number of items in a list.';
+  'record whose values follow the header order; name:value inside ( ) gives ' +
+  'a field by name; [..] is a list; <[...]> describes every record in the ' +
+  'list; <type> before a value overrides its type; %true %false %null are ' +
+  'constants; a record with fewer values has only the first fields; ' +
+  '//$size=N// is the number of items in a list.';
 
 export class AKDataError extends Error {
   readonly errors: unknown[];
@@ -135,6 +136,7 @@ export function toPrompt(
 /** diff / merge / apply / history: `diff.diff(a, b)`, `diff.apply(a, changes)`, `diff.commit(text, data, info)`. */
 export * as diff from './diff';
 export { compact, pretty, stripMeta } from './layout';
+export { migrate } from './migrate';
 export type { AnswerShape, PromptFormat, PromptOptions } from './prompt';
 export {
   buildPrompt,

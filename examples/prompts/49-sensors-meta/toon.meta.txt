@@ -19,8 +19,8 @@ Attributes of the data:
 - `readings.temp`: $unit="0.1 C"
 - `readings.hum`: $unit="%"
 - `readings.at`: $tz="UTC"
-- readings sensor="S-3": #calibrating $valid=false
-- readings sensor="S-8": #calibrating $valid=false
+- readings sensor="S-3": #calibrating $valid=%false
+- readings sensor="S-8": #calibrating $valid=%false
 
 <data>
 readings[10]{sensor,room,temp,hum,at}:

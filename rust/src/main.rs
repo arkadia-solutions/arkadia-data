@@ -7,6 +7,7 @@
 //!   ak-data merge old.akd new.json     joined data + the change in its history ($changes)
 //!   ak-data apply data.akd patch.akd   apply a patch / change (with or without history)
 //!   ak-data history data.akd           who changed what and when, like git log
+//!   ak-data migrate old.akd [-w]       AK-DATA 0.3 text → 0.4 (-w: rewrite the files)
 //!   ak-data prompt data.json -q "…"    copy-paste prompt for a chat model
 //!   ak-data example [--prompt]         a random example (with a prompt for AI)
 //!   ak-data info [section]             the complete, coloured definition
@@ -92,6 +93,7 @@ impl Args {
                     "R" => "reverse",
                     "U" => "context",
                     "n" => "max",
+                    "w" => "write",
                     other => other,
                 }
                 .to_string();
@@ -149,16 +151,40 @@ fn read_parsed(args: &Args) -> Result<input::Parsed> {
     parse_checked(&read_input(args)?, args)
 }
 
-/// `raw` read as `-i`; decode problems warned about (`--strict`: an error).
+/// `raw` read as `-i`. Invalid AK-DATA is an error, shown with a caret under
+/// each problem; `--lenient` prints the partial result and marks it so.
 fn parse_checked(raw: &str, args: &Args) -> Result<input::Parsed> {
     let parsed = input::parse(raw, input::Kind::parse(args.get("input"))?)?;
-    if let Some(first) = parsed.errors.first() {
-        ui::warn(&format!("{} decode error(s): {first}", parsed.errors.len()));
-        if args.has("strict") {
-            return Err("invalid AK-DATA".to_string());
-        }
-    }
+    check_errors(&parsed, "", args)?;
     Ok(parsed)
+}
+
+/// Reports decode errors (with a caret) on stderr. Without `--lenient` they
+/// stop the command, so invalid input never becomes data on stdout.
+fn check_errors(parsed: &input::Parsed, name: &str, args: &Args) -> Result<()> {
+    let Some(first) = parsed.errors.first() else {
+        return Ok(());
+    };
+    let n = parsed.errors.len();
+    let prefix = if name.is_empty() {
+        String::new()
+    } else {
+        format!("{name}: ")
+    };
+    eprint!(
+        "{}",
+        ui::paint_err(ui::YELLOW, &input::explain(&parsed.text, &parsed.errors, 3))
+    );
+    if args.has("lenient") && !args.has("strict") {
+        ui::warn(&format!(
+            "{prefix}partial result — {n} error(s), values after pos {} may be wrong",
+            first.position
+        ));
+        return Ok(());
+    }
+    Err(format!(
+        "{prefix}{n} decode error(s): no output (--lenient prints the partial result; AK-DATA 0.3: ak-data migrate)"
+    ))
 }
 
 fn emit(text: &str, args: &Args) -> Result<()> {
@@ -418,6 +444,62 @@ fn cmd_read(args: &Args) -> Result<()> {
     emit(&text, args)
 }
 
+/// `ak-data migrate old.akd [more.akd …] [-w | -o new.akd]`: AK-DATA 0.3 → 0.4.
+fn cmd_migrate(args: &Args) -> Result<()> {
+    let files: Vec<String> = args.positional.iter().skip(1).cloned().collect();
+    if args.has("write") {
+        if files.is_empty() {
+            return Err("migrate -w needs files: ak-data migrate a.akd b.akd -w".to_string());
+        }
+        let mut failed = 0;
+        for f in &files {
+            if !std::path::Path::new(f).is_file() {
+                return Err(format!("cannot read {f}: no such file"));
+            }
+            let raw = std::fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))?;
+            let out = akd::migrate(&raw);
+            let d = akd::decode_lenient(&out);
+            if !d.errors.is_empty() {
+                failed += 1;
+                eprint!(
+                    "{}",
+                    ui::paint_err(ui::YELLOW, &input::explain(&out, &d.errors, 3))
+                );
+                ui::warn(&format!(
+                    "{f}: not written — {} error(s) after migrating",
+                    d.errors.len()
+                ));
+                continue;
+            }
+            if out == raw {
+                ui::info(&format!("{f}: already AK-DATA 0.4"));
+                continue;
+            }
+            std::fs::write(f, &out).map_err(|e| format!("cannot write {f}: {e}"))?;
+            ui::info(&format!("{f}: migrated to AK-DATA 0.4"));
+        }
+        return if failed == 0 {
+            Ok(())
+        } else {
+            Err(format!("{failed} file(s) not migrated"))
+        };
+    }
+    let raw = read_input(args)?;
+    let out = akd::migrate(&raw);
+    let d = akd::decode_lenient(&out);
+    if !d.errors.is_empty() {
+        eprint!(
+            "{}",
+            ui::paint_err(ui::YELLOW, &input::explain(&out, &d.errors, 3))
+        );
+        return Err(format!(
+            "{} error(s) remain after migrating (they were in the 0.3 text too)",
+            d.errors.len()
+        ));
+    }
+    emit(&out, args)
+}
+
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let args = Args::parse(&argv);
@@ -475,9 +557,10 @@ fn main() -> ExitCode {
         Some("merge") => cmd_diff::run_merge,
         Some("apply") => cmd_diff::run_apply,
         Some("history" | "log") => cmd_diff::run_history,
+        Some("migrate") => cmd_migrate,
         Some(other) => {
             ui::error(&format!(
-                "unknown command '{other}'. Commands: read, diff, merge, apply, history, prompt, example, info (ak-data --help)."
+                "unknown command '{other}'. Commands: read, diff, merge, apply, history, migrate, prompt, example, info (ak-data --help)."
             ));
             return ExitCode::from(2);
         }
@@ -487,7 +570,7 @@ fn main() -> ExitCode {
 }
 
 const COMMANDS: &[&str] = &[
-    "read", "r", "cat", "diff", "merge", "apply", "history", "log", "prompt", "example",
+    "read", "r", "cat", "diff", "merge", "apply", "history", "log", "migrate", "prompt", "example",
     "examples", "ex", "info", "spec", "help",
 ];
 

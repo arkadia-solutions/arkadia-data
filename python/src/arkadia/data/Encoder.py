@@ -4,7 +4,7 @@ Encoder for AK-DATA.
 
 Supports:
 - Primitive values
-- Record {key:value}
+- Record (value, …) and (name:value, …)
 - Lists [ ... ]
 - Lists of primitives
 - Inline type headers <a:number b:string c:string[]>
@@ -30,6 +30,11 @@ class Colors:
     SCHEMA = "\033[91m"  # red (for @TypeName)
     TAG = "\033[35m"
     ATTR = "\033[93m"
+
+
+# Words a header reads as a type; a field with such a name and no type after it
+# is written in backticks (`any` only in <[…]>: <any> is a field, <[any]> a type).
+TYPE_WORDS = {"string", "number", "int", "float", "bool", "null", "binary"}
 
 
 class Encoder:
@@ -111,7 +116,7 @@ class Encoder:
             data = self._record(node, base_indent)
 
         else:
-            data = self._c("null", Colors.NULL)
+            data = self._c("%null", Colors.NULL)
 
         # Final Assembly: Meta -> Schema -> Data
         return f"{schema_prefix}{data}"
@@ -159,7 +164,7 @@ class Encoder:
             # Special Case: List of Records < [ ... ] >
             if schema.element and schema.element.is_record:
                 # We reuse the _record_fields logic but wrap in <[ ... ]>
-                inner_fields = self._encode_schema_fields(schema.element)
+                inner_fields = self._encode_schema_fields(schema.element, True)
 
                 # FIX: Use 'pad' variable to remove spaces in compact mode
                 return (
@@ -203,7 +208,7 @@ class Encoder:
         return ind + f"<{meta if include_meta else ''}any>"
 
     # --- Helper to deduplicate field encoding logic ---
-    def _encode_schema_fields(self, schema: Schema) -> str:
+    def _encode_schema_fields(self, schema: Schema, in_list: bool = False) -> str:
         """
         Encodes fields definitions.
         Format: /* comment */ $required $attr=val #tag name: type
@@ -218,14 +223,8 @@ class Encoder:
             if meta_prefix:
                 field_parts.append(meta_prefix)
 
-            # 3. Field Name
-            escaped_field_name = self._escape_ident(field.name)
-            field_parts.append(self._c(escaped_field_name, Colors.KEY))
-
             # 4. Field Type
             field_type = self.encode_schema(field, 0, False).strip()
-
-            last_idx = len(field_parts) - 1
 
             # FIX: Logic to decide when to print the type signature.
             # A. If it's a Structure (List/Record), ALWAYS print the type (e.g. [string]),
@@ -234,8 +233,20 @@ class Encoder:
             # C. Crucial: Ensure field_type is not empty (handles generic empty records).
             is_structure = not field.is_primitive
             is_explicit_primitive = self.include_type and field.type_name != "any"
+            typed = bool(field_type and (is_structure or is_explicit_primitive))
 
-            if field_type and (is_structure or is_explicit_primitive):
+            # 3. Field Name (a type word without a type after it: in backticks,
+            # or it would read as the type: <`null`> is a field, <null> a type)
+            escaped_field_name = self._escape_ident(field.name)
+            if not typed and (
+                field.name in TYPE_WORDS or (in_list and field.name == "any")
+            ):
+                escaped_field_name = f"`{field.name}`"
+            field_parts.append(self._c(escaped_field_name, Colors.KEY))
+
+            last_idx = len(field_parts) - 1
+
+            if typed:
                 field_parts[last_idx] += f":{self._c(field_type, Colors.TYPE)}"
 
             parts.append(" ".join(field_parts))
@@ -402,11 +413,11 @@ class Encoder:
         if isinstance(v, str):
             return self._string(v)
         if v is True:
-            return self._c("true", Colors.BOOL)
+            return self._c("%true", Colors.BOOL)
         if v is False:
-            return self._c("false", Colors.BOOL)
+            return self._c("%false", Colors.BOOL)
         if v is None:
-            return self._c("null", Colors.NULL)
+            return self._c("%null", Colors.NULL)
         return self._c(str(v), Colors.NUMBER)
 
     def _string(self, v: str) -> str:
@@ -430,7 +441,7 @@ class Encoder:
         Regex: [a-zA-Z_][a-zA-Z0-9_]*
         """
         if not name:
-            return '""'  # empty key: only valid in named records {"": value}
+            return "``"  # empty key: only in a record without a header (``:1)
 
         # Standard identifier pattern
         pattern = r"^[a-zA-Z_][a-zA-Z0-9_]*$"
@@ -438,8 +449,9 @@ class Encoder:
         if re.fullmatch(pattern, name):
             return name
 
-        # If it doesn't match, wrap it in backticks
-        return f"`{name}`"
+        # Otherwise in backticks; \ and ` inside are escaped (\\, \`).
+        body = name.replace("\\", "\\\\").replace("`", "\\`")
+        return f"`{body}`"
 
     # -------------------------------------------------------------
     # LOSSLESS ENCODING: positional only when the decoder can map it
@@ -456,18 +468,10 @@ class Encoder:
         if node.schema is None:
             return True
         if node.is_record:
-            if not expected.is_record:
-                return False
-            names = [f.name for f in expected.fields]
-            # Same names as the header, or as its first k fields (the decoder
-            # leaves the missing trailing fields out). Field values that differ
-            # are tagged one by one in _record.
-            k = len(node.fields)
-            return (
-                1 <= k <= len(names)
-                and len(set(names)) == len(names)
-                and set(names[:k]) == set(node.fields.keys())
-            )
+            # Any record can be written under a record header: values in
+            # header order are positional, the others carry their name
+            # (name:value); missing fields are left out. See _record.
+            return expected.is_record
         if node.is_list:
             # Elements that differ are tagged one by one in _list_values.
             return expected.is_list
@@ -482,35 +486,24 @@ class Encoder:
             return not expected.fields
         return expected.is_primitive and expected.type_name == "any"
 
-    def _record_key(self, key: str) -> str:
-        """Key of a named record; a key with a backtick is written quoted."""
-        if "`" not in key:
-            return self._escape_ident(key)
-        body = (
-            key.replace("\\", "\\\\")
-            .replace('"', '\\"')
-            .replace("\n", "\\n")
-            .replace("\r", "\\r")
-            .replace("\t", "\\t")
-        )
-        return f'"{body}"'
-
     def _named(self, node: Node) -> str:
-        """Self-describing form ({key:value}, [..]) that needs no header."""
+        """Self-describing form ((name:value), [..]) that needs no header."""
         sep = "," if self.compact else ", "
         if node.is_record:
-            items = []
-            for key, child in node.fields.items():
-                k = self._c(self._record_key(key), Colors.KEY)
-                items.append(
-                    f"{k}:{'' if self.compact else ' '}{self._value(child, None)}"
-                )
-            return "{" + self._meta_wrapped(node) + sep.join(items) + "}"
+            items = [
+                self._named_slot(key, child, None) for key, child in node.fields.items()
+            ]
+            return "(" + self._meta_wrapped(node) + sep.join(items) + ")"
         if node.is_list:
             return self._value(node, None)
         if node.is_primitive:
             return self._primitive_node(node)
-        return self._c("null", Colors.NULL)
+        return self._c("%null", Colors.NULL)
+
+    def _named_slot(self, key: str, child: Node, expected: Optional[Schema]) -> str:
+        """name:value in a record (name: value in the readable form)."""
+        k = self._c(self._escape_ident(key), Colors.KEY)
+        return f"{k}:{'' if self.compact else ' '}{self._value(child, expected)}"
 
     def _value(self, node: Node, expected: Optional[Schema]) -> str:
         """
@@ -522,7 +515,7 @@ class Encoder:
         any_tag = self._c("<any>", Colors.SCHEMA) + " "
 
         if node.is_record:
-            if not is_open and self._fits(node, expected):
+            if not is_open and expected.is_record:
                 return self._record(node, 0, expected)
             named = self._named(node)
             return named if is_open else any_tag + named
@@ -674,7 +667,7 @@ class Encoder:
         return res
 
     # -------------------------------------------------------------
-    # RECORD: {key:value} -> (val1, val2) OR {key:value}
+    # RECORD: (val1, val2) OR (name:value, …)
     # -------------------------------------------------------------
     def _record(
         self, node: Node, indent: int, expected: Optional[Schema] = None
@@ -689,60 +682,65 @@ class Encoder:
             expected if expected is not None and expected.is_record else node.schema
         )
 
-        if layout and layout.fields:
-            fields = layout.fields
-            if not is_prompt:
-                # A record that has only the first k fields of the header is
-                # written with k values (missing trailing fields stay absent).
-                present = [i for i, f in enumerate(fields) if f.name in node.fields]
-                if present:
-                    fields = fields[: present[-1] + 1]
-            for field_def in fields:
-                if is_prompt:
-                    # --- PROMPT MODE: Type Label or Structural Expansion ---
-                    field_name = self._escape_ident(field_def.name)
+        if is_prompt and layout and layout.fields:
+            for field_def in layout.fields:
+                # --- PROMPT MODE: Type Label or Structural Expansion ---
+                field_name = self._escape_ident(field_def.name)
 
-                    if field_def.is_primitive:
-                        # For primitives, we just want the type name (e.g., "number")
-                        field_val_structure = self._c(
-                            self._get_type_label(field_def), Colors.TYPE
-                        )
-                    else:
-                        # For structures (Records/Lists), we recurse to get the { } or [ ]
-                        from .Node import Node as DummyNode
-
-                        dummy_field = DummyNode(value=None, schema=field_def)
-                        field_val_structure = self.encode(
-                            dummy_field, indent + self.indent, include_schema=False
-                        ).strip()
-
-                    line = f"{self._c(field_name, Colors.KEY)}: {field_val_structure}"
-
-                    if field_def.comments:
-                        line += f" {self._c(f'/* {field_def.comments[0].strip()} */', Colors.NULL)}"
-                    parts.append(line)
+                if field_def.is_primitive:
+                    # For primitives, we just want the type name (e.g., "number")
+                    field_val_structure = self._c(
+                        self._get_type_label(field_def), Colors.TYPE
+                    )
                 else:
-                    # --- STANDARD MODE (Data values) ---
-                    field_node = node.fields.get(field_def.name)
-                    if field_node:
-                        parts.append(self._value(field_node, field_def))
-                    else:
-                        parts.append(self._c("null", Colors.NULL))
-        elif (
-            not is_prompt
-            and not node.fields
-            and not (layout and (layout.comments or layout.attr or layout.tags))
+                    # For structures (Records/Lists), we recurse to get the ( ) or [ ]
+                    from .Node import Node as DummyNode
+
+                    dummy_field = DummyNode(value=None, schema=field_def)
+                    field_val_structure = self.encode(
+                        dummy_field, indent + self.indent, include_schema=False
+                    ).strip()
+
+                line = f"{self._c(field_name, Colors.KEY)}: {field_val_structure}"
+
+                if field_def.comments:
+                    line += f" {self._c(f'/* {field_def.comments[0].strip()} */', Colors.NULL)}"
+                parts.append(line)
+        elif layout and layout.fields:
+            # Values follow the header: one in header order is positional, any
+            # other carries its name and positional values continue after it.
+            # Absent fields are left out. The keys keep the record's own order.
+            fields = layout.fields
+            position: dict = {}
+            for i, f in enumerate(fields):
+                if f.name and f.name not in position:
+                    position[f.name] = i
+            cursor = 0
+            for key, child in node.fields.items():
+                p = position.get(key) if key else None
+                if p is not None and p == cursor:
+                    parts.append(self._value(child, fields[p]))
+                elif p is not None:
+                    parts.append(self._named_slot(key, child, fields[p]))
+                else:
+                    parts.append(self._named_slot(key, child, None))
+                if p is not None:
+                    cursor = p + 1
+        elif not is_prompt and not (
+            layout and (layout.comments or layout.attr or layout.tags)
         ):
-            # An empty JSON object. (A schema carrying meta keeps the legacy
-            # "<// meta // any>(null)" form.)
-            return "{" + inner_meta + "}"
+            # A record without a header: every value carries its name; ()
+            # is an empty object.
+            sep = "," if self.compact else ", "
+            items = [self._named_slot(k, c, None) for k, c in node.fields.items()]
+            return "(" + inner_meta + sep.join(items) + ")"
         else:
-            parts.append(self._c("null", Colors.NULL))
+            parts.append(self._c("%null", Colors.NULL))
 
         if is_prompt:
             body = ",\n".join([child_ind + p for p in parts])
             meta_str = child_ind + inner_meta + "\n" if inner_meta else ""
-            return "{\n" + meta_str + body + "\n" + base_ind + "}"
+            return "(\n" + meta_str + body + "\n" + base_ind + ")"
 
         sep = "," if self.compact else ", "
         return "(" + inner_meta + sep.join(parts) + ")"

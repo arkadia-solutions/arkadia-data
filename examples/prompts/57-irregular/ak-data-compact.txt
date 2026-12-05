@@ -2,12 +2,12 @@ The data below is in AK-DATA (compact, single-line form).
 
 AK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.
 <[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.
-{key:value} is a record with names; <type> or <any> before a value overrides the header type.
-Strings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.
+In ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.
+Strings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.
 A record with fewer values than its header has only the first fields; //$size=N// before list items is their count.
 
 <data>
-<service:string,agents:<[name:string,tools:[string],max_steps:number]>,limits:<tokens:number,retries:[number]>,storage:null>("workspace",[("planner",["search","files","calendar"],12),("writer",["files"],6),<any> {name:"reviewer",tools:["files","search"],temperature:0.2}],(120000,[1,5,30]),null)
+<service:string,agents:<[name:string,tools:[string],max_steps:number,temperature:number]>,limits:<tokens:number,retries:[number]>,storage:null>("workspace",[("planner",["search","files","calendar"],12),("writer",["files"],6),("reviewer",["files","search"],temperature:0.2)],(120000,[1,5,30]),%null)
 </data>
 
 Question: Which agent can use the most tools, and how many?

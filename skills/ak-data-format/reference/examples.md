@@ -16,11 +16,11 @@ A list of records sharing one header: field names are written once, every record
   active:bool
 ]>>
 ([
-  (1, "Ada Lovelace", "ada@example.com", "admin", true),
-  (2, "Alan Turing", "alan@example.com", "user", true),
-  (3, "Grace Hopper", "grace@example.com", "admin", false),
-  (4, "Linus Torvalds", "linus@example.com", "user", true),
-  (5, "Margaret Hamilton", "margaret@example.com", "admin", true)
+  (1, "Ada Lovelace", "ada@example.com", "admin", %true),
+  (2, "Alan Turing", "alan@example.com", "user", %true),
+  (3, "Grace Hopper", "grace@example.com", "admin", %false),
+  (4, "Linus Torvalds", "linus@example.com", "user", %true),
+  (5, "Margaret Hamilton", "margaret@example.com", "admin", %true)
 ])
 ```
 
@@ -171,12 +171,17 @@ Repeated rows are where AK-DATA saves most: the five field names appear once ins
 
 ## 57. Irregular data: a record that does not fit the header
 
-The third agent has temperature instead of max_steps, so it is written as <any> {key:value} with its own keys — still lossless. 
+The third agent has temperature instead of max_steps: the header lists every field, and the record gives temperature by name (temperature:0.2) — still lossless. 
 
 ```akd
 <
   service:string,
-  agents:<[name:string, tools:[string], max_steps:number]>,
+  agents:<[
+    name:string,
+    tools:[string],
+    max_steps:number,
+    temperature:number
+  ]>,
   limits:<tokens:number, retries:[number]>,
   storage:null
 >
@@ -185,10 +190,10 @@ The third agent has temperature instead of max_steps, so it is written as <any> 
   [
     ("planner", ["search", "files", "calendar"], 12),
     ("writer", ["files"], 6),
-    <any> {name:"reviewer", tools:["files", "search"], temperature:0.2}
+    ("reviewer", ["files", "search"], temperature:0.2)
   ],
   (120000, [1, 5, 30]),
-  null
+  %null
 )
 ```
 
@@ -212,7 +217,7 @@ When one value has another type than its column, it is prefixed with <type> — 
 ([
   ("KB-01", "Keyboard", 89.0, 14),
   ("MS-02", "Mouse", 39.5, 0),
-  (<number> 3001, "USB cable", null, 120),
+  (<number> 3001, "USB cable", %null, 120),
   ("HD-10", "Headset", 129.9, <string> "on order")
 ])
 ```
@@ -240,11 +245,11 @@ A field can hold a list of values: topics:[string] in the header, ["llm","rust"]
   archived:bool
 ]>>
 ([
-  ("arkadia-data", 1840, ["llm", "json", "rust", "python"], false),
-  ("ak-workspace", 920, ["agents", "electron"], false),
-  ("toon-python", 310, ["llm", "python"], true),
-  ("star-federation", 75, [], false),
-  ("universal-timer", 210, ["rust", "cli"], false)
+  ("arkadia-data", 1840, ["llm", "json", "rust", "python"], %false),
+  ("ak-workspace", 920, ["agents", "electron"], %false),
+  ("toon-python", 310, ["llm", "python"], %true),
+  ("star-federation", 75, [], %false),
+  ("universal-timer", 210, ["rust", "cli"], %false)
 ])
 ```
 
@@ -302,9 +307,9 @@ A nested record that is missing is <null> null (or null): the header still descr
 ]>>
 ([
   (501, "Invoice is wrong", "normal", (3, "Ola"), ["billing"]),
-  (502, "Cannot log in", "urgent", <null> null, ["auth"]),
+  (502, "Cannot log in", "urgent", <null> %null, ["auth"]),
   (503, "Data export fails", "urgent", (5, "Piotr"), ["export", "bug"]),
-  (504, "App crashes on start", "urgent", <null> null,
+  (504, "App crashes on start", "urgent", <null> %null,
    ["mobile", "bug"])
 ])
 ```
@@ -332,9 +337,9 @@ Field names that are not simple identifiers go in backticks: `user id`, `e-mail`
   `last login`:string
 ]>>
 ([
-  (17, "ada@example.com", true, "2026-10-28"),
-  (18, "alan@example.com", false, "2026-09-02"),
-  (19, "grace@example.com", false, "2026-10-27")
+  (17, "ada@example.com", %true, "2026-10-28"),
+  (18, "alan@example.com", %false, "2026-09-02"),
+  (19, "grace@example.com", %false, "2026-10-27")
 ])
 ```
 

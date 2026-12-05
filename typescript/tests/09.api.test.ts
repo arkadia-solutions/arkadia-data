@@ -12,7 +12,7 @@ describe('json-like API', () => {
 
   test('dumps/loads round-trip', () => {
     const text = dumps(obj);
-    expect(text).toBe('<users:<[id:number,name:string]>,ok:bool>([(1,"Ada"),(2,"Alan")],true)');
+    expect(text).toBe('<users:<[id:number,name:string]>,ok:bool>([(1,"Ada"),(2,"Alan")],%true)');
     expect(loads(text)).toEqual(obj);
     expect(loads(dumps(obj, { indent: 2 }))).toEqual(obj);
     expect(loads(dumps(obj, { types: false }))).toEqual(obj);

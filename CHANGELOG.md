@@ -5,6 +5,64 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
+AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
+0.3 is reported as an error by the 0.4 decoders; `ak-data migrate` (Python
+`arkadia.data.migrate`, npm `migrate`) rewrites it.
+
+### Changed — format
+* **One record form `( … )`.** `{key:value}` is gone. A slot in a record is a
+  value (the next field of the header), `name:value` (that field; positional
+  values continue after it), a name alone (that field is null) or empty (that
+  field is absent): `<a,b,c>(b:5,32)` is b=5, c=32; `(1,,3)` and `(1,c:3)` are
+  a=1, c=3; `(a,5,32)` is a=null, b=5, c=32. A name the header does not have
+  adds a field; a record without a header is `(id:1,name:"Ada")`, `()` is `{}`.
+* **Constants start with `%`**: `%true`, `%false`, `%null`. The first
+  character of a slot decides what it is — `"` string, digit or `-` number,
+  `%` constant, `(` `[` `<` `@` structure, a letter / `_` / backtick a name —
+  so a reader (or a model) never has to guess.
+* Backtick names take escapes (`` \` `` and `\\`), so every key except the empty
+  one can be written in a header; the empty key is ``` `` ```.
+* Bare words are no longer values (0.3 read `(Ada)` as the string "Ada").
+* `%null` (and `null` of 0.3) under a record or list type decodes to null; it
+  gave `{}` / `[]` before.
+
+### Changed — encoders
+* Lists of records: one header with every field, in the order the fields are
+  first seen (not by frequency); a value out of header order is written with
+  its name, a missing field is left out. Records keep their own key order, so
+  a round trip gives the same JSON text, not only equal data (#16):
+  `[{"a":1,"b":2},{"b":3}]` → `<[a:number,b:number]>[(1,2),(b:3)]`.
+* `<any> {…}` for records that did not fit the header is gone: such records
+  are written under the header with names. A list whose records share no field
+  has no record header: `[(a:1),(b:2)]`.
+* Prompt-output templates use `( name: type )`. `HINT` and `FORMAT_DEFINITION`
+  describe 0.4.
+
+### Added
+* `migrate` in all three libraries and `ak-data migrate FILE… [-w]`.
+* Shared conformance vectors for decoding, errors (message and position) and
+  migration (`tests/fixtures/conformance.json`, identical in the three
+  packages); round trips are compared with key order.
+
+### Fixed
+* An empty slot in a positional record shifted the following values: `(,3)`
+  gave `{"a":3}` in all three decoders (#12). Empty slots are counted.
+* A field named like a type (`null`, `string`, `bool` …; `any` in a list
+  header) written without a type was read as that type, so the record lost
+  its fields — e.g. `[{"string":{}}]`. Such names are written in backticks
+  (`` <`null`> ``) and a name in backticks is never a type. Found by a
+  differential fuzz of the three encoders (5 000 random documents: same text
+  in Rust, Python and npm, lossless with key order).
+* `ak-data` printed made-up data (e.g. a field `_2`) for invalid input and
+  exited 0 (#10, #11). Invalid AK-DATA is now an error in every command that
+  reads it (read, diff, merge, apply, history): every problem with its line,
+  column and a caret, exit code 1, nothing on stdout. `--lenient` prints the
+  partial result and says so (#14); `--strict` is still accepted (it is the
+  default now). Exit codes: 0 ok, 1 invalid input or a failed command, 2 an
+  unknown command.
+
 ## [0.3.1] - 2026-11-03
 
 ### Added

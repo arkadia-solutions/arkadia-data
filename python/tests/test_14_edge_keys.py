@@ -23,7 +23,7 @@ def test_round_trip(data):
 
 
 def test_backtick_key_is_written_by_name():
-    assert akd.dumps({"`q`": 1}) == '{"`q`":1}'
+    assert akd.dumps({"`q`": 1}) == "<`\\`q\\``:number>(1)"
     assert (
         akd.dumps({"id": 1, "name": "x"}, indent=2)
         == '< id:number, name:string >\n(1, "x")'

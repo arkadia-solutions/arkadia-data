@@ -13,10 +13,11 @@ from .encode import encode as _encode
 
 HINT = (
     "Data is in AK-Data format: <field:type,...> is a header; (v1,v2) is a "
-    "record whose values follow the header order; {key:value} is a named "
-    "record; [..] is a list; <[...]> describes every record in the list; "
-    "<type> before a value overrides its type; a record with fewer values has "
-    "only the first fields; //$size=N// is the number of items in a list."
+    "record whose values follow the header order; name:value inside ( ) gives "
+    "a field by name; [..] is a list; <[...]> describes every record in the "
+    "list; <type> before a value overrides its type; %true %false %null are "
+    "constants; a record with fewer values has only the first fields; "
+    "//$size=N// is the number of items in a list."
 )
 
 HINT_SHORT = "AK-Data: <header> lists field names; (a,b) records follow header order."
@@ -25,8 +26,8 @@ HINT_SHORT = "AK-Data: <header> lists field names; (a,b) records follow header o
 FORMAT_DEFINITION = """\
 AK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.
 <[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.
-{key:value} is a record with names; <type> or <any> before a value overrides the header type.
-Strings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.
+In ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.
+Strings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.
 A record with fewer values than its header has only the first fields; //$size=N// before list items is their count."""
 
 TOON_DEFINITION = """\
@@ -52,7 +53,7 @@ def to_prompt(
 
         Data is in AK-Data format: ...
         <data>
-        <id:number,name:string>[(1,"Ada"),(2,"Alan")]
+        <[id:number,name:string]>[(1,"Ada"),(2,"Alan")]
         </data>
     """
     body = _encode(data, {"compact": compact, "escape_new_lines": compact})

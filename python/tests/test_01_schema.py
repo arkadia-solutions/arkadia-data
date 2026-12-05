@@ -34,7 +34,7 @@ def test_nested_schema_structure():
     text = """
     @Profile<level:int>
     @User<id:int, profile: @Profile>
-    @User(1, {level: 99})
+    @User(1, (level: 99))
     """
     print(text)
     res = decode(text, debug=True)

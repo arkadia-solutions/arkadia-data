@@ -195,9 +195,9 @@ def test_schema_crash_fix_override_logic():
 def test_primitive_no_outupt():
     akd_text = """
  <ab>
-{
+(
     ab:  ["a", "b", "c", 3]
-}
+)
     """
 
     result = ak.data.decode(akd_text, debug=True)

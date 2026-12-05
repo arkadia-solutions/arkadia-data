@@ -9,16 +9,16 @@
  "question": "Which users do not have 2FA enabled?",
  "tokens": {
   "json": {
-   "none": 190
+   "none": 194
   },
   "toon": {
-   "none": 201
+   "none": 212
   },
   "akd": {
-   "none": 300
+   "none": 330
   },
   "akcd": {
-   "none": 296
+   "none": 319
   }
  },
  "answer": {
@@ -57,24 +57,24 @@
    "none": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\n<data>\nrows[3]{\"user id\",\"e-mail\",\"2fa\",\"last login\"}:\n  17,ada@example.com,true,2026-10-28\n  18,alan@example.com,false,2026-09-02\n  19,grace@example.com,false,2026-10-27\n</data>\n\nQuestion: Which users do not have 2FA enabled?\n\nAnswer in TOON only (no prose, no code fences): no_2fa[N]{user_id,email}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<rows:<[`user id`:number, `e-mail`:string, `2fa`:bool, `last login`:string]>>\n([\n  (17, \"ada@example.com\", true, \"2026-10-28\"),\n  (18, \"alan@example.com\", false, \"2026-09-02\"),\n  (19, \"grace@example.com\", false, \"2026-10-27\")\n])\n</data>\n\nQuestion: Which users do not have 2FA enabled?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<no_2fa:<[user_id:number,email:string]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<rows:<[`user id`:number, `e-mail`:string, `2fa`:bool, `last login`:string]>>\n([\n  (17, \"ada@example.com\", %true, \"2026-10-28\"),\n  (18, \"alan@example.com\", %false, \"2026-09-02\"),\n  (19, \"grace@example.com\", %false, \"2026-10-27\")\n])\n</data>\n\nQuestion: Which users do not have 2FA enabled?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<no_2fa:<[user_id:number,email:string]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<rows:<[`user id`:number,`e-mail`:string,`2fa`:bool,`last login`:string]>>([(17,\"ada@example.com\",true,\"2026-10-28\"),(18,\"alan@example.com\",false,\"2026-09-02\"),(19,\"grace@example.com\",false,\"2026-10-27\")])\n</data>\n\nQuestion: Which users do not have 2FA enabled?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<no_2fa:<[user_id:number,email:string]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<rows:<[`user id`:number,`e-mail`:string,`2fa`:bool,`last login`:string]>>([(17,\"ada@example.com\",%true,\"2026-10-28\"),(18,\"alan@example.com\",%false,\"2026-09-02\"),(19,\"grace@example.com\",%false,\"2026-10-27\")])\n</data>\n\nQuestion: Which users do not have 2FA enabled?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<no_2fa:<[user_id:number,email:string]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 136
+   "none": 141
   },
   "toon": {
-   "none": 66
+   "none": 68
   },
   "akd": {
-   "none": 88
+   "none": 95
   },
   "akcd": {
-   "none": 78
+   "none": 76
   }
  },
  "expected_answers": {
@@ -84,7 +84,7 @@
  },
  "answer_tokens": {
   "json": 55,
-  "akcd": 30,
-  "toon": 28
+  "akcd": 31,
+  "toon": 27
  }
 }

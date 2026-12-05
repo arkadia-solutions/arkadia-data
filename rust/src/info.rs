@@ -14,7 +14,7 @@ pub const SECTIONS: &[(&str, &str)] = &[
     ("document", "Document structure"),
     ("values", "Primitive values"),
     ("header", "Headers and types"),
-    ("records", "Records: positional ( ) and named { }"),
+    ("records", "Records ( ): by position and by name"),
     ("lists", "Lists"),
     ("overrides", "Type and shape overrides"),
     ("named", "Named types @Type"),
@@ -251,20 +251,22 @@ impl Doc {
 fn overview(d: &mut Doc) {
     d.p("AK-DATA (Arkadia Data Format) is a text format for JSON data that is read by language models. A ``<header>`` names every field once, with its type; the data that follows lists only values, by position. It carries exactly the same information as JSON — decoding always returns the original — in roughly half the tokens.");
     d.ex(
-        "<users:<[id:number,name:string,active:bool]>>([(1,\"Ada\",true),(2,\"Alan\",false)])",
+        "<users:<[id:number,name:string,active:bool]>>([(1,\"Ada\",%true),(2,\"Alan\",%false)])",
         "compact form (one line, for prompts)",
     );
     d.ex(
-        "<users:<[id:number, name:string, active:bool]>>\n([\n  (1, \"Ada\", true),\n  (2, \"Alan\", false)\n])",
+        "<users:<[id:number, name:string, active:bool]>>\n([\n  (1, \"Ada\", %true),\n  (2, \"Alan\", %false)\n])",
         "readable form: the same text with whitespace (insignificant)",
     );
-    d.p("Read it like this: ``<users:…>`` says the root is a record with one field ``users``; ``<[…]>`` says that field is a list whose every element is a record ``(id, name, active)``. In the data, ``( )`` is a record and ``[ ]`` a list. Only the header has names; the data is positional.");
+    d.p("Read it like this: ``<users:…>`` says the root is a record with one field ``users``; ``<[…]>`` says that field is a list whose every element is a record ``(id, name, active)``. In the data, ``( )`` is a record and ``[ ]`` a list. The header has the names; the data is positional, and a value can carry its name (``name:value``) when it is not in header order.");
     d.sub("Design rules");
     d.bullets(&[
         "Lossless: every JSON value has exactly one meaning in AK-DATA and decodes back to it (key order kept, ``199.0`` stays a float).",
         "Schema first: structure is declared once, before the data, so a reader (or a model) knows the shape before the values.",
         "Positional data: repeated keys disappear; nested records and lists stay positional at every level.",
-        "Irregular data is allowed: a value that does not fit its header carries its own type or keys (``<string> \"12\"``, ``<any> {…}``).",
+        "One record form: ``( )`` holds values by position, by name (``(b:3)``) or both (``(1,c:3)``).",
+        "The first character says what follows: ``\"`` a string, a digit or ``-`` a number, ``%`` a constant (``%true``, ``%false``, ``%null``), ``(`` a record, ``[`` a list, ``<`` a header, ``@`` a named type; a letter, ``_`` or a backtick starts a name.",
+        "Irregular data is allowed: a value that does not fit its header carries its own type or names (``<string> \"12\"``, ``(z:1)``).",
         "Metadata is not data: comments, ``$attr=…`` and ``#tags`` help the reader and are ignored when decoding.",
     ]);
 }
@@ -280,7 +282,7 @@ fn document(d: &mut Doc) {
         "all four parts",
     );
     d.bullets(&[
-        "The value can be anything: a record ``( )`` or ``{ }``, a list ``[ ]``, or a primitive. Without a header it is read as plain data.",
+        "The value can be anything: a record ``( )``, a list ``[ ]``, or a primitive. Without a header it is read as plain data.",
         "Whitespace and line breaks are allowed between any two tokens and mean nothing (except inside strings).",
         "Compact form: one line, no optional spaces, newlines in strings written as ``\\n`` — the form for prompts. Readable form: the same tokens with spaces and indentation.",
         "Text is UTF-8; any character is allowed inside strings. Usual file extensions: ``.akd``, ``.ak-data``. In chat, put it in a ```akd fence or between ``<data>…</data>``.",
@@ -297,16 +299,16 @@ fn values(d: &mut Doc) {
         ),
         ("42  -7  0", "number (integer)"),
         ("199.0  3.14  -2.5e-3", "number (float; 199.0 stays 199.0)"),
-        ("true  false", "bool"),
-        ("null", "null — fits every type"),
+        ("%true  %false", "bool"),
+        ("%null", "null — fits every type"),
     ]);
     d.ex(
-        "(\"Zoë\",\"line 1\\nline 2\",-0.5,1e3,true,null)",
+        "(\"Zoë\",\"line 1\\nline 2\",-0.5,1e3,%true,%null)",
         "a record without a header: fields are named _0, _1 …",
     );
     d.bullets(&[
         "Numbers are written as in JSON: no ``+``, no thousands separators, no units, no ``NaN``/``Infinity``. ``1e3`` is a float.",
-        "Lenient reading: an unquoted word in data is read as a string (``(Ada)`` → ``\"Ada\"``). Writers must still quote every string — ``true``, ``false``, ``null`` and numbers are the only bare values.",
+        "Constants start with ``%``: ``%true``, ``%false``, ``%null``. A bare word is never a value: inside ``( )`` it is a field name (``(a)`` is ``{\"a\":null}``), anywhere else it is an error — quote strings.",
     ]);
 }
 
@@ -343,14 +345,14 @@ fn header(d: &mut Doc) {
                 "number",
                 "42, 3.5, -1e-3   (int and float are accepted aliases)",
             ),
-            ("bool", "true, false"),
-            ("null", "null"),
+            ("bool", "%true, %false"),
+            ("null", "%null"),
             ("any", "anything; the value decides"),
             ("binary", "a string (e.g. base64); kept as is"),
         ],
     );
     d.sub("Field names");
-    d.p("A name is an identifier — letters, digits and ``_``, not starting with a digit. Anything else goes in backticks: ``<`user id`:number,`e-mail`:string,`2fa`:bool>``. In headers only backticks are allowed for names (not double quotes).");
+    d.p("A name is an identifier — letters, digits and ``_``, not starting with a digit. Anything else goes in backticks: ``<`user id`:number,`e-mail`:string,`2fa`:bool>``; inside backticks ``\\``` is a backtick and ``\\\\`` a backslash. Names are never written in double quotes.");
     d.ex(
         "<`user id`:number,`e-mail`:string>(17,\"ada@example.com\")",
         "",
@@ -362,7 +364,20 @@ fn header(d: &mut Doc) {
 }
 
 fn records(d: &mut Doc) {
-    d.sub("Positional record ( )");
+    d.p("A record is ``( … )``: slots separated by commas. Each slot is a value, a name with a value, a name alone, or nothing.");
+    d.table(&[
+        ("value", "the next field of the header (positional)"),
+        (
+            "name:value",
+            "the field name; the next positional values follow it",
+        ),
+        ("name", "the field name with null"),
+        (
+            "(empty)",
+            "an empty slot: that field is absent — (,3) skips one",
+        ),
+    ]);
+    d.sub("Positional");
     d.p("Values follow the header order: the n-th value belongs to the n-th field, at every nesting level.");
     d.ex(
         "<id:string,customer:<id:number,name:string>,items:<[sku:string,qty:number]>,total:number>\n(\"A1\",(7,\"Ada\"),[(\"KB-01\",2),(\"MS-02\",1)],178.0)",
@@ -373,23 +388,40 @@ fn records(d: &mut Doc) {
         "fewer values: the missing fields are absent (not null)",
     );
     d.ex(
+        "<a:number,b:number,c:number>(1,,3)",
+        "an empty slot skips a field: b is absent",
+    );
+    d.ex(
         "<a:number>(1,2,3)",
         "more values: extra fields are named _1, _2 …",
     );
     d.ex("(1,\"x\")", "no header: fields are named _0, _1 …");
-    d.sub("Named record { }");
-    d.p("Keys written next to the values — for a record without a header or one that does not fit it. Keys are identifiers, backticks or double-quoted strings.");
+    d.sub("With names");
+    d.p("``name:value`` gives one field by name; positional values after it continue from the next field of the header. A name the header does not have adds a field. A name may appear once per record.");
+    d.ex("<a:number,b:number>(b:3)", "only the second field");
     d.ex(
-        "{id:1,name:\"Ada\",`e-mail`:\"ada@example.com\",\"\":0}",
-        "",
+        "<a:number,b:number,c:number>(b:5,32)",
+        "b by name, then c by position",
     );
     d.ex(
-        "<[name:string,tools:[string]]>[(\"planner\",[\"search\"]),<any> {name:\"writer\",temperature:0.4}]",
-        "inside a list with a header, a named record keeps its own keys",
+        "<a:number,b:number,c:number>(1,c:3)",
+        "a by position, c by name",
     );
     d.ex(
-        "<a:number,b:string>{b:\"x\",a:1}",
-        "a named record may also follow a header (keys matched by name)",
+        "<a:number,b:number,c:number>(a,5,32)",
+        "a name alone is null: a is null, then b and c",
+    );
+    d.ex(
+        "(id:1,name:\"Ada\",`e-mail`:\"ada@example.com\",``:0)",
+        "no header: every value carries its name",
+    );
+    d.ex(
+        "<[name:string,steps:number,temp:number]>[(\"planner\",12),(\"writer\",temp:0.4),(\"reviewer\")]",
+        "in a list: a record names what is not in header order",
+    );
+    d.ex(
+        "<a:number,b:string>(b:\"x\",a:1)",
+        "names keep the record's own key order",
     );
 }
 
@@ -404,7 +436,7 @@ fn lists(d: &mut Doc) {
     );
     d.ex("<km:[[number]]>([[0,293],[293,0]])", "list of lists");
     d.ex(
-        "<[number]>[1,<string> \"two\",null]",
+        "<[number]>[1,<string> \"two\",%null]",
         "mixed list: values of another type carry it",
     );
     d.ex(
@@ -425,20 +457,20 @@ fn overrides(d: &mut Doc) {
             "type override: a string where the header says number",
         ),
         ("<number> 3001", "a number in a string column"),
-        ("<any> {k:v}", "a record with its own keys (shape differs)"),
-        ("<any> [ … ]", "a list where the header says something else"),
         (
-            "<null> null",
-            "an absent nested record (null alone also works)",
+            "<any> (k:v)",
+            "a record where the header says something else",
         ),
+        ("<any> [ … ]", "a list where the header says something else"),
+        ("%null", "null fits every type, records and lists too"),
         ("<a:number>(1)", "any value may carry its own inline header"),
     ]);
     d.ex(
-        "<[sku:string,price:number,stock:number]>[(\"KB-01\",89.0,14),(<number> 3001,null,120),(\"HD-10\",129.9,<string> \"on order\")]",
+        "<[sku:string,price:number,stock:number]>[(\"KB-01\",89.0,14),(<number> 3001,%null,120),(\"HD-10\",129.9,<string> \"on order\")]",
         "a number SKU and a text stock in typed columns",
     );
     d.ex(
-        "<[id:number,addr:<city:string,zip:string>]>[(1,(\"Kraków\",\"30-001\")),(2,<null> null)]",
+        "<[id:number,addr:<city:string,zip:string>]>[(1,(\"Kraków\",\"30-001\")),(2,%null)]",
         "missing nested record",
     );
 }
@@ -495,18 +527,18 @@ fn metadata(d: &mut Doc) {
 fn encoder(d: &mut Doc) {
     d.p("All encoders (Python, npm, Rust) write the same text for the same JSON. Knowing the rules helps to read real output:");
     d.bullets(&[
-        "Object → record with a header ``<…>`` and positional values ``( )``. Only an object with a key a header cannot spell (the empty key ``\"\"``, a name containing a backtick) is written as a named record ``{ }``.",
-        "List of objects with the same keys → ``<[…]>`` header taken from the first element, one ``( )`` per element. Key order in the header follows the first element; later elements are matched by name (the most common set of keys wins).",
-        "Records with optional fields → one header with every field, the most frequent first; a record that has only the first k fields is written with k values (``(1,\"Ada\")`` under ``<[id,name,email]>``). Used when it lets more records be positional than the most common exact layout.",
-        "An element that fits neither (other or extra keys) → ``<any> {key:value}`` in the list.",
+        "Object → record with a header ``<…>`` and positional values ``( )``. Only an object with the empty key ``\"\"`` is written without a header, every value with its name: ``(``:0,a:1)``.",
+        "List of objects → one ``<[…]>`` header with every field of the records, in the order the fields are first seen; one ``( )`` per element.",
+        "Under a header a record writes a value positionally when it is the next field of the header, and with its name otherwise; a field the record does not have is left out. So ``[{\"a\":1,\"b\":2},{\"b\":3}]`` is ``<[a:number,b:number]>[(1,2),(b:3)]`` and every record keeps its own key order. Encoders never write empty slots.",
+        "A list whose records share no field → no record header, every record with its names: ``[(a:1),(b:2)]``.",
         "``--sizes[=n]`` (Python ``dumps(sizes=n)``, npm ``dumps(data, {sizes: n})``) adds ``//$size=N//`` to every list of n+ items.",
-        "A value of another type than its column → ``<type> value``; ``null`` fits every type and needs no override.",
-        "Empty list → ``[]``; its element type comes from other records or is any.",
+        "A value of another type than its column → ``<type> value``; ``%null`` fits every type and needs no override.",
+        "Empty list → ``[]``; its element type comes from other records or is any. Empty object → ``()``.",
         "Numbers: integers as integers, floats keep a fraction (``199.0``), very small/large floats in plain or exponent form as JSON.",
         "Compact form escapes newlines in strings (``\\n``); the readable form (``ak-data read`` without ``-c``) adds spaces and line breaks.",
         "``--no-types`` writes names only (``<id,name>``), ``--no-schema`` leaves out the header.",
     ]);
-    d.ex("<a:number,b:[number],n:<[a:number,t:string]>>(1,[1,2,<string> \"x\"],[(1,\"x\"),(<string> \"2\",\"y\"),(3,<any> {z:1})])", "what the encoder writes for irregular input");
+    d.ex("<a:number,b:[number],n:<[a:number,t:string]>>(1,[1,2,<string> \"x\"],[(1,\"x\"),(<string> \"2\",\"y\"),(3,<any> (z:1))])", "what the encoder writes for irregular input");
 }
 
 fn json(d: &mut Doc) {
@@ -517,12 +549,16 @@ fn json(d: &mut Doc) {
             ("[{\"a\": 1}, {\"a\": 2}]", "<[a:number]>[(1),(2)]"),
             ("[1, 2, 3]", "<[number]>[1,2,3]"),
             ("{\"t\": [\"x\", \"y\"]}", "<t:[string]>([\"x\",\"y\"])"),
-            ("{\"o\": {\"k\": true}}", "<o:<k:bool>>((true))"),
+            ("{\"o\": {\"k\": true}}", "<o:<k:bool>>((%true))"),
             ("{\"user id\": 5}", "<`user id`:number>(5)"),
-            ("{\"a\": null}", "<a:null>(null)"),
-            ("[{\"a\": 1}, {\"b\": 2}]", "<[any]>[{a:1},{b:2}]"),
+            ("{\"a\": null}", "<a:null>(%null)"),
+            (
+                "[{\"a\": 1, \"b\": 2}, {\"b\": 3}]",
+                "<[a:number,b:number]>[(1,2),(b:3)]",
+            ),
+            ("[{\"a\": 1}, {\"b\": 2}]", "<[any]>[(a:1),(b:2)]"),
             ("\"text\"", "<string>\"text\""),
-            ("{}", "{}"),
+            ("{}", "()"),
             ("[]", "<[any]>[]"),
         ],
     );
@@ -540,28 +576,30 @@ element    = fields | type | header
 type       = prim | "any" | "[" type "]" | header | "@" name [ header ]
 prim       = "string" | "number" | "int" | "float" | "bool" | "null" | "binary"
 
-value      = meta* ( typed | record | named | list | prim_value )
+value      = meta* ( typed | record | list | primitive )
 typed      = header value                       (* override / inline header *)
            | "@" name value
-record     = "(" [ value { "," value } ] ")"    (* positional *)
-named      = "{" [ key ":" value { "," key ":" value } ] "}"
-key        = name | string
+record     = "(" [ slot { "," slot } ] ")"
+slot       = meta* [ name ":" value | name | value ] meta*
+                                                (* empty slot: the field is absent *)
 list       = "[" [ value { "," value } ] "]"
-prim_value = string | number | "true" | "false" | "null" | word
+primitive  = string | number | constant
+constant   = "%true" | "%false" | "%null"
 
-name       = ident | "`" { any char except "`" } "`"
+name       = ident | "`" { char | "\`" | "\\" } "`"
 ident      = ( letter | "_" ) { letter | digit | "_" }
 string     = '"' { char | "\" escape } '"'      (* \n \t \r, else literal *)
 number     = [ "-" ] digits [ "." digits ] [ ( "e" | "E" ) [ "+" | "-" ] digits ]
 
 meta       = comment | block | attribute | tag
 comment    = "/*" { any | comment } "*/"
-block      = "//" { attribute | tag | name [ "=" prim_value ] | comment } "//"
+block      = "//" { attribute | tag | name [ "=" primitive ] | comment } "//"
 attribute  = "$" ident [ "=" value ]           (* metadata, also when structured *)
 tag        = "#" ident"##,
         ui::CYAN,
     );
-    d.p("Whitespace is allowed between all tokens. Decoding is error-tolerant: problems are collected with their positions (``ak-data read --strict`` fails on any of them) and the rest of the document is still read.");
+    d.p("A slot is a name when it starts with a letter, ``_`` or a backtick, and a value otherwise — one character decides. Whitespace is allowed between all tokens. Decoding is error-tolerant: the libraries collect every problem with its position and still read the rest (``loads`` raises on them, ``decode`` returns them). ``ak-data`` stops on any of them and shows each with a caret; ``--lenient`` prints the partial result.");
+    d.p("AK-DATA 0.3 text (``{key:value}``, bare ``true``/``false``/``null``, unquoted strings) is reported as an error; ``ak-data migrate`` rewrites it.");
 }
 
 fn writing(d: &mut Doc) {
@@ -569,9 +607,10 @@ fn writing(d: &mut Doc) {
     d.bullets(&[
         "Declare the structure first: copy the header you were given exactly, or write one — a list of results is ``<result:<[field:type,…]>>``, one object is ``<field:type,…>``.",
         "Then one record per item, values in header order: ``[(…),(…)]`` for a list.",
-        "Quote every string; ``null`` for a missing value; plain numbers (``1234.5``, not ``\"1 234,5 zł\"``).",
+        "Quote every string; ``%true``, ``%false``, ``%null`` for the constants; plain numbers (``1234.5``, not ``\"1 234,5 zł\"``).",
+        "A value out of header order or a field to skip: give it by name, ``(b:3)``, or leave an empty slot, ``(,3)``.",
         "Nested objects are nested records ``( )``; nested lists ``[ ]``; both declared in the header.",
-        "Before sending: every record has as many values as its header has fields; brackets balance; no trailing commas needed.",
+        "Before sending: brackets balance; no field twice in a record.",
     ]);
     d.sub("Common mistakes");
     d.pair(
@@ -582,7 +621,12 @@ fn writing(d: &mut Doc) {
     d.pair(
         "<[name:string,total:number]>[(Ada,3)]",
         "<[name:string,total:number]>[(\"Ada\",3)]",
-        "strings are quoted (bare words are tolerated when reading, never write them)",
+        "strings are quoted — a bare word in ( ) is a field name",
+    );
+    d.pair(
+        "<[name:string,active:bool]>[(\"Ada\",true)]",
+        "<[name:string,active:bool]>[(\"Ada\",%true)]",
+        "constants are %true, %false, %null",
     );
     d.pair(
         "<[name:string,total:number]>[(\"Ada\",\"1 234 zł\")]",
@@ -590,14 +634,9 @@ fn writing(d: &mut Doc) {
         "numbers without units, spaces or separators",
     );
     d.pair(
-        "<[id:number,name:string]>[(1),(2,\"Alan\")]",
-        "<[id:number,name:string]>[(1,null),(2,\"Alan\")]",
-        "keep positions: write null for an unknown value",
-    );
-    d.pair(
         "<[name:string,total:number]>[{name:\"Ada\",total:3}]",
         "<[name:string,total:number]>[(\"Ada\",3)]",
-        "with a header, write positional records — keys again waste the tokens the header saved",
+        "{ } is not AK-DATA; with a header, write values by position",
     );
     d.pair(
         "<\"user id\":number>(5)",
@@ -619,7 +658,7 @@ fn writing(d: &mut Doc) {
 
 fn tools(d: &mut Doc) {
     d.block(
-        "ak-data data.json [-c]            any file or text → AK-DATA (laid out / one line)\nak-data data.akd -t json          → JSON / JSON min / TOON (-i: read as json / akd)\nak-data diff old.json new.json    what changed, with context\nak-data merge data.akd new.json   join + record the change ($changes)\nak-data apply data.akd patch.akd  apply a change, with or without history\nak-data history data.akd          who changed what and when\nak-data prompt data.json -q \"…\"   copy-paste prompt for a chat model\nak-data example [--prompt]        a random example (with a prompt)\nak-data info [section]            this definition",
+        "ak-data data.json [-c]            any file or text → AK-DATA (laid out / one line)\nak-data data.akd -t json          → JSON / JSON min / TOON (-i: read as json / akd)\nak-data migrate old.akd [-w]      AK-DATA 0.3 → 0.4 (-w: rewrite the file)\nak-data diff old.json new.json    what changed, with context\nak-data merge data.akd new.json   join + record the change ($changes)\nak-data apply data.akd patch.akd  apply a change, with or without history\nak-data history data.akd          who changed what and when\nak-data prompt data.json -q \"…\"   copy-paste prompt for a chat model\nak-data example [--prompt]        a random example (with a prompt)\nak-data info [section]            this definition",
         ui::GREEN,
     );
     d.block(

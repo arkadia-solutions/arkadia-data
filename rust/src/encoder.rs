@@ -2,9 +2,9 @@
 //!
 //! A line-by-line port of the TypeScript / Python encoders, so all three
 //! implementations write the same text: one header with field names, then
-//! positional records; values that the header cannot describe are written
-//! self-describing (`{key: value}`) or carry an inline `<type>` tag, so
-//! decoding always returns the original JSON.
+//! positional records; a value out of header order carries its name
+//! (`name:value`), and a value of another type an inline `<type>` tag, so
+//! decoding always returns the original JSON, with its key order.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -118,9 +118,6 @@ impl<'a> ENode<'a> {
             _ => None,
         }
     }
-    fn has_field(&self, name: &str) -> bool {
-        self.field(name).is_some()
-    }
     fn key_count(&self) -> usize {
         match &self.kind {
             Kind::Record { fields, .. } => fields.len(),
@@ -180,9 +177,15 @@ fn prim_type(v: &Value) -> &'static str {
     }
 }
 
-/// True when a key can be written in a header (backticks cannot be escaped).
+/// Words a header reads as a type; a field with such a name and no type after
+/// it is written in backticks (`any` only in `<[…]>`: `<any>` is a field,
+/// `<[any]>` a type).
+const TYPE_WORDS: [&str; 7] = ["string", "number", "int", "float", "bool", "null", "binary"];
+
+/// True when a key can be written in a header: every key but the empty one
+/// (a record with it is written without a header: ``(``:1)``).
 fn header_safe(key: &str) -> bool {
-    !key.contains('`')
+    !key.is_empty()
 }
 
 /// Name of the n-th field: an empty key gets its position (as in the other
@@ -261,23 +264,14 @@ fn common_type<'s>(schemas: impl Iterator<Item = &'s Sch>) -> Option<&'static st
     best
 }
 
-fn headerable(node: &ENode) -> bool {
-    match &node.kind {
-        Kind::Record { fields, .. } => fields.iter().all(|(k, _)| header_safe(k)),
-        _ => true,
-    }
-}
-
-fn sorted_keys(node: &ENode) -> Vec<String> {
-    let mut keys: Vec<String> = match &node.kind {
-        Kind::Record { fields, .. } => fields.iter().map(|(k, _)| k.to_string()).collect(),
-        _ => Vec::new(),
-    };
-    keys.sort();
-    keys
-}
-
-/// The header schema of a list (majority layout for lists of records).
+/// The header schema of a list.
+///
+/// Lists of records get one header with every field of the records, in the
+/// order the fields are first seen. Under it a record writes the values that
+/// follow the header order positionally and names the others (`name:value`), so
+/// every record keeps its own key order and missing fields are simply left out.
+/// A list that is mostly not records, or whose records share no field, gets no
+/// record header (each record is written with its names).
 fn element_schema(items: &[ENode]) -> Rc<Sch> {
     let first = &items[0].schema;
     match first.as_ref() {
@@ -291,135 +285,51 @@ fn element_schema(items: &[ENode]) -> Rc<Sch> {
         }
         Sch::List(_) => first.clone(),
         Sch::Record(_) => {
-            let mut counts: Vec<(Vec<String>, usize, usize)> = Vec::new(); // keys, count, first index
-            for (i, item) in items.iter().enumerate() {
-                if !item.schema.is_record() || !headerable(item) {
-                    continue;
-                }
-                let keys = sorted_keys(item);
-                match counts.iter_mut().find(|(k, _, _)| *k == keys) {
-                    Some(entry) => entry.1 += 1,
-                    None => counts.push((keys, 1, i)),
-                }
+            let records: Vec<&ENode> = items.iter().filter(|i| i.schema.is_record()).collect();
+            if records.is_empty() || records.len() * 2 < items.len() {
+                return Rc::new(Sch::Prim("any"));
             }
-            let mut best: Option<&(Vec<String>, usize, usize)> = None;
-            for entry in &counts {
-                if best.map_or(true, |b| entry.1 > b.1) {
-                    best = Some(entry);
-                }
-            }
-            let (best_keys, best_count, layout_at) = match best {
-                Some(b) => (b.0.clone(), b.1, b.2),
-                None => return Rc::new(Sch::Prim("any")),
-            };
-            let exact = (best_count >= 2 || items.len() == 1) && best_count * 2 >= items.len();
-            if let Some((schema, fitting)) = union_schema(items) {
-                if fitting > if exact { best_count } else { 0 } {
-                    return schema;
-                }
-            }
-            if exact {
-                let fitting: Vec<&ENode> = items
-                    .iter()
-                    .filter(|i| {
-                        i.schema.is_record() && headerable(i) && sorted_keys(i) == best_keys
-                    })
-                    .collect();
-                let layout = match items[layout_at].schema.as_ref() {
-                    Sch::Record(f) => f,
-                    _ => unreachable!(),
-                };
-                let mut fields = Vec::with_capacity(layout.len());
-                for (name, field) in layout {
-                    let mut field = field.clone();
-                    if let Sch::Prim(t) = field.as_ref() {
-                        let common = common_type(
-                            fitting
-                                .iter()
-                                .filter_map(|i| i.field(name))
-                                .map(|n| n.schema.as_ref()),
-                        );
-                        if let Some(common) = common {
-                            if common != *t {
-                                field = Rc::new(Sch::Prim(common));
-                            }
+            // name, frequency, first-seen schema (in order of first appearance)
+            let mut seen: Vec<(String, usize, Rc<Sch>)> = Vec::new();
+            for r in &records {
+                if let Kind::Record { fields, .. } = &r.kind {
+                    for (name, child) in fields {
+                        if !header_safe(name) {
+                            continue;
+                        }
+                        match seen.iter_mut().find(|(n, _, _)| n == name) {
+                            Some(entry) => entry.1 += 1,
+                            None => seen.push((name.to_string(), 1, child.schema.clone())),
                         }
                     }
-                    fields.push((name.clone(), field));
-                }
-                Rc::new(Sch::Record(fields))
-            } else {
-                Rc::new(Sch::Prim("any"))
-            }
-        }
-    }
-}
-
-/// The record's keys are exactly the first k names of a header (k >= 1).
-fn prefix_fits(item: &ENode, names: &[String]) -> bool {
-    let k = item.key_count();
-    k >= 1 && k <= names.len() && names[..k].iter().all(|n| item.has_field(n))
-}
-
-/// A header with every field of the records — the most frequent first — under
-/// which a record whose keys are its first k fields is written positionally
-/// with k values (the decoder leaves the missing trailing fields out). `None`
-/// when fewer than two records, or fewer than half of the list, fit.
-fn union_schema(items: &[ENode]) -> Option<(Rc<Sch>, usize)> {
-    // Records whose every key a header can spell (an empty key cannot be).
-    let records: Vec<&ENode> = items
-        .iter()
-        .filter(|i| {
-            i.schema.is_record()
-                && headerable(i)
-                && match &i.kind {
-                    Kind::Record { fields, .. } => fields.iter().all(|(k, _)| !k.is_empty()),
-                    _ => false,
-                }
-        })
-        .collect();
-    if records.len() < 2 {
-        return None;
-    }
-    // name, frequency, first-seen schema (in order of first appearance)
-    let mut seen: Vec<(String, usize, Rc<Sch>)> = Vec::new();
-    for r in &records {
-        if let Kind::Record { fields, .. } = &r.kind {
-            for (name, child) in fields {
-                match seen.iter_mut().find(|(n, _, _)| n == name) {
-                    Some(entry) => entry.1 += 1,
-                    None => seen.push((name.to_string(), 1, child.schema.clone())),
                 }
             }
-        }
-    }
-    let mut order: Vec<usize> = (0..seen.len()).collect();
-    order.sort_by(|&a, &b| seen[b].1.cmp(&seen[a].1).then(a.cmp(&b)));
-    let names: Vec<String> = order.iter().map(|&i| seen[i].0.clone()).collect();
-    let fitting = records.iter().filter(|r| prefix_fits(r, &names)).count();
-    if fitting < 2 || fitting * 2 < items.len() {
-        return None;
-    }
-    let mut fields = Vec::with_capacity(names.len());
-    for &i in &order {
-        let (name, _, schema) = &seen[i];
-        let mut field = schema.clone();
-        if let Sch::Prim(t) = field.as_ref() {
-            let common = common_type(
-                records
-                    .iter()
-                    .filter_map(|r| r.field(name))
-                    .map(|n| n.schema.as_ref()),
-            );
-            if let Some(common) = common {
-                if common != *t {
-                    field = Rc::new(Sch::Prim(common));
-                }
+            let most = seen.iter().map(|(_, n, _)| *n).max().unwrap_or(0);
+            if seen.is_empty() || (records.len() >= 2 && most < 2) {
+                // No field shared by two records: a header would only repeat names.
+                return Rc::new(Sch::Prim("any"));
             }
+            let mut fields = Vec::with_capacity(seen.len());
+            for (name, _, schema) in &seen {
+                let mut field = schema.clone();
+                if let Sch::Prim(t) = field.as_ref() {
+                    let common = common_type(
+                        records
+                            .iter()
+                            .filter_map(|r| r.field(name))
+                            .map(|n| n.schema.as_ref()),
+                    );
+                    if let Some(common) = common {
+                        if common != *t {
+                            field = Rc::new(Sch::Prim(common));
+                        }
+                    }
+                }
+                fields.push((name.clone(), field));
+            }
+            Rc::new(Sch::Record(fields))
         }
-        fields.push((name.clone(), field));
     }
-    Some((Rc::new(Sch::Record(fields)), fitting))
 }
 
 // ---------------------------------------------------------------------------
@@ -480,30 +390,13 @@ fn is_ident(name: &str) -> bool {
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-/// A record key as a quoted string, for keys a backtick name cannot hold.
-fn quoted_key(key: &str) -> String {
-    let mut out = String::from("\"");
-    for ch in key.chars() {
-        match ch {
-            '\\' => out.push_str("\\\\"),
-            '"' => out.push_str("\\\""),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
+/// A name as written: an identifier as is, anything else in backticks
+/// (`\\` and `` \` `` escaped inside); the empty key is ``` `` ```.
 fn escape_ident(name: &str) -> String {
-    if name.is_empty() {
-        "\"\"".to_string()
-    } else if is_ident(name) {
+    if is_ident(name) {
         name.to_string()
     } else {
-        format!("`{name}`")
+        format!("`{}`", name.replace('\\', "\\\\").replace('`', "\\`"))
     }
 }
 
@@ -569,7 +462,7 @@ impl Encoder<'_> {
             Sch::Prim(t) => self.c(&escape_ident(t), C_TYPE),
             Sch::List(element) => {
                 if let Sch::Record(fields) = element.as_ref() {
-                    format!("<{pad}[{}{pad}]{pad}>", self.schema_fields(fields))
+                    format!("<{pad}[{}{pad}]{pad}>", self.schema_fields(fields, true))
                 } else {
                     let inner = self.schema(element).trim().to_string();
                     format!("[{}]", self.c(&inner, C_TYPE))
@@ -579,22 +472,31 @@ impl Encoder<'_> {
                 if fields.is_empty() {
                     String::new()
                 } else {
-                    format!("<{pad}{}{pad}>", self.schema_fields(fields))
+                    format!("<{pad}{}{pad}>", self.schema_fields(fields, false))
                 }
             }
         }
     }
 
-    fn schema_fields(&self, fields: &[(String, Rc<Sch>)]) -> String {
+    fn schema_fields(&self, fields: &[(String, Rc<Sch>)], in_list: bool) -> String {
         let pad = self.pad();
         let parts: Vec<String> = fields
             .iter()
             .map(|(name, field)| {
-                let mut s = self.c(&escape_ident(name), C_KEY);
                 let field_type = self.schema(field).trim().to_string();
                 let structure = !field.is_prim();
                 let explicit = self.o.include_types && !matches!(field.as_ref(), Sch::Prim("any"));
-                if !field_type.is_empty() && (structure || explicit) {
+                let typed = !field_type.is_empty() && (structure || explicit);
+                // A type word without a type after it goes in backticks, or it
+                // would read as the type: <`null`> is a field, <null> a type.
+                let type_word = TYPE_WORDS.contains(&name.as_str()) || (in_list && name == "any");
+                let shown = if !typed && type_word {
+                    format!("`{name}`")
+                } else {
+                    escape_ident(name)
+                };
+                let mut s = self.c(&shown, C_KEY);
+                if typed {
                     s.push(':');
                     s.push_str(&self.c(&field_type, C_TYPE));
                 }
@@ -617,10 +519,10 @@ impl Encoder<'_> {
     fn primitive(&self, v: &Value) -> String {
         match v {
             Value::String(s) => self.string(s),
-            Value::Bool(true) => self.c("true", C_BOOL),
-            Value::Bool(false) => self.c("false", C_BOOL),
+            Value::Bool(true) => self.c("%true", C_BOOL),
+            Value::Bool(false) => self.c("%false", C_BOOL),
             Value::Number(n) => self.c(&number(n), C_NUMBER),
-            _ => self.c("null", C_NULL),
+            _ => self.c("%null", C_NULL),
         }
     }
 
@@ -647,21 +549,10 @@ impl Encoder<'_> {
         }
         let expected = expected.unwrap();
         match &node.kind {
-            Kind::Record { .. } => match expected {
-                Sch::Record(fields) => {
-                    // Same names as the header, or as its first k fields (the
-                    // decoder leaves the missing trailing fields out).
-                    let k = node.key_count();
-                    k >= 1
-                        && k <= fields.len()
-                        && fields[..k].iter().all(|(n, _)| node.has_field(n))
-                        && fields
-                            .iter()
-                            .enumerate()
-                            .all(|(i, (n, _))| fields[..i].iter().all(|(m, _)| m != n))
-                }
-                _ => false,
-            },
+            // Any record can be written under a record header: values in header
+            // order are positional, the others carry their name (name:value);
+            // missing fields are left out. See `record`.
+            Kind::Record { .. } => expected.is_record(),
             Kind::List(_) => expected.is_list(),
             Kind::Prim(_) => true,
         }
@@ -690,19 +581,21 @@ impl Encoder<'_> {
             Kind::Record { fields, .. } => fields,
             _ => unreachable!(),
         };
-        let colon = if self.o.compact { ":" } else { ": " };
         let items: Vec<String> = fields
             .iter()
-            .map(|(key, child)| {
-                let k = if header_safe(key) {
-                    escape_ident(key)
-                } else {
-                    quoted_key(key)
-                };
-                format!("{}{colon}{}", self.c(&k, C_KEY), self.value(child, None))
-            })
+            .map(|(key, child)| self.named_slot(key, child, None))
             .collect();
-        format!("{{{}}}", items.join(self.sep()))
+        format!("({})", items.join(self.sep()))
+    }
+
+    /// `name:value` in a record (`name: value` in the readable form).
+    fn named_slot(&self, key: &str, child: &ENode, expected: Option<&Sch>) -> String {
+        let colon = if self.o.compact { ":" } else { ": " };
+        format!(
+            "{}{colon}{}",
+            self.c(&escape_ident(key), C_KEY),
+            self.value(child, expected)
+        )
     }
 
     /// `$size=N` metadata of a list (with `array_sizes`), as the Python
@@ -741,7 +634,7 @@ impl Encoder<'_> {
         let any_tag = self.c("<any>", C_SCHEMA) + " ";
         match &node.kind {
             Kind::Record { .. } => {
-                if !open && self.fits(node, expected) {
+                if !open && expected.is_some_and(Sch::is_record) {
                     return self.record(node, 0, expected);
                 }
                 let named = self.named(node);
@@ -848,25 +741,35 @@ impl Encoder<'_> {
         if self.o.prompt_output {
             return self.record_prompt(fields, indent);
         }
-        // A record that has only the first k fields of the header is written
-        // with k values (missing trailing fields stay absent).
-        let fields = match fields.iter().rposition(|(name, _)| node.has_field(name)) {
-            Some(last) => &fields[..=last],
-            None => &fields[..],
+        let own = match &node.kind {
+            Kind::Record { fields, .. } => fields,
+            _ => unreachable!(),
         };
-        let parts: Vec<String> = if !fields.is_empty() {
-            fields
-                .iter()
-                .map(|(name, def)| match node.field(name) {
-                    Some(child) => self.value(child, Some(def)),
-                    None => self.c("null", C_NULL),
-                })
-                .collect()
-        } else if node.key_count() == 0 {
-            return "{}".to_string();
-        } else {
-            vec![self.c("null", C_NULL)]
-        };
+        if fields.is_empty() {
+            // A record without a header: every value carries its name; ()
+            // is an empty object.
+            return self.named(node);
+        }
+        // Values follow the header: one in header order is positional, any
+        // other carries its name and positional values continue after it.
+        // Absent fields are left out. The keys keep the record's own order.
+        let mut cursor = 0;
+        let mut parts = Vec::with_capacity(own.len());
+        for (key, child) in own {
+            let p = if key.is_empty() {
+                None
+            } else {
+                fields.iter().position(|(name, _)| name == key)
+            };
+            match p {
+                Some(p) if p == cursor => parts.push(self.value(child, Some(&fields[p].1))),
+                Some(p) => parts.push(self.named_slot(key, child, Some(&fields[p].1))),
+                None => parts.push(self.named_slot(key, child, None)),
+            }
+            if let Some(p) = p {
+                cursor = p + 1;
+            }
+        }
         format!("({})", parts.join(self.sep()))
     }
 
@@ -876,7 +779,7 @@ impl Encoder<'_> {
         match schema {
             Sch::List(el) => self.list_prompt(el, indent),
             Sch::Record(fields) => self.record_prompt(fields, indent),
-            Sch::Prim(_) => self.c("null", C_NULL),
+            Sch::Prim(_) => self.c("%null", C_NULL),
         }
     }
 
@@ -895,7 +798,7 @@ impl Encoder<'_> {
         let child_indent = indent + self.o.indent;
         let child = " ".repeat(child_indent);
         let parts: Vec<String> = if fields.is_empty() {
-            vec![self.c("null", C_NULL)]
+            vec![self.c("%null", C_NULL)]
         } else {
             fields
                 .iter()
@@ -909,9 +812,6 @@ impl Encoder<'_> {
                 })
                 .collect()
         };
-        format!(
-            "{{\n{child}{}\n{base}}}",
-            parts.join(&format!(",\n{child}"))
-        )
+        format!("(\n{child}{}\n{base})", parts.join(&format!(",\n{child}")))
     }
 }

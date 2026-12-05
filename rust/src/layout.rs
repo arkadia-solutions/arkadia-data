@@ -82,7 +82,8 @@ impl Parser<'_> {
         while let Some(c) = self.peek() {
             out.push(c);
             self.i += 1;
-            if c == '\\' && quote == '"' {
+            if c == '\\' {
+                // \" in strings, \` in names
                 if let Some(n) = self.peek() {
                     out.push(n);
                     self.i += 1;
@@ -557,7 +558,7 @@ pub fn name(field: &str) -> String {
     if ident {
         field.to_string()
     } else {
-        format!("`{field}`")
+        format!("`{}`", field.replace('\\', "\\\\").replace('`', "\\`"))
     }
 }
 
@@ -602,7 +603,8 @@ const TYPES: &[&str] = &[
 ];
 
 /// AK-DATA text with ANSI colours: field names yellow, types cyan, header
-/// brackets red, strings green, numbers blue, booleans magenta, `null` grey,
+/// brackets red, strings green, numbers blue, `%true` / `%false` magenta,
+/// `%null` grey,
 /// comments dim, `$attr` / `#tag` / `@Type` in their own colours.
 pub fn highlight(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
@@ -619,7 +621,7 @@ pub fn highlight(text: &str) -> String {
     while i < chars.len() {
         let c = chars[i];
         let in_header = stack.contains(&'<');
-        let in_named = stack.last() == Some(&'{');
+        let in_record = stack.last() == Some(&'(');
         // Comments and meta blocks.
         if c == '/' && matches!(chars.get(i + 1), Some('*' | '/')) {
             let mut p = Parser { chars: &chars, i };
@@ -639,7 +641,7 @@ pub fn highlight(text: &str) -> String {
                 while j < chars.len() && chars[j] == ' ' {
                     j += 1;
                 }
-                let is_name = chars.get(j) == Some(&':') && (in_header || in_named);
+                let is_name = chars.get(j) == Some(&':') && (in_header || in_record);
                 let color = if is_name || c == '`' { C_KEY } else { C_STRING };
                 paint(&mut out, color, &s);
             }
@@ -655,13 +657,13 @@ pub fn highlight(text: &str) -> String {
                 paint(&mut out, C_SCHEMA, ">");
                 i += 1;
             }
-            '(' | '[' | '{' => {
+            '(' | '[' => {
                 stack.push(c);
                 let color = if in_header { C_SCHEMA } else { C_PUNCT };
                 paint(&mut out, color, &c.to_string());
                 i += 1;
             }
-            ')' | ']' | '}' => {
+            ')' | ']' => {
                 stack.pop();
                 let color = if stack.contains(&'<') {
                     C_SCHEMA
@@ -674,6 +676,12 @@ pub fn highlight(text: &str) -> String {
             ',' | ':' => {
                 paint(&mut out, C_PUNCT, &c.to_string());
                 i += 1;
+            }
+            '%' => {
+                i += 1;
+                let word = read_while(&mut i, &|ch: char| ch.is_alphanumeric() || ch == '_');
+                let color = if word == "null" { C_NULL } else { C_BOOL };
+                paint(&mut out, color, &format!("%{word}"));
             }
             '$' | '#' | '@' => {
                 i += 1;
@@ -704,7 +712,7 @@ pub fn highlight(text: &str) -> String {
                 while j < chars.len() && chars[j] == ' ' {
                     j += 1;
                 }
-                let is_name = chars.get(j) == Some(&':');
+                let is_name = chars.get(j) == Some(&':') || (!in_header && in_record);
                 let color = if is_name {
                     C_KEY
                 } else if in_header {
@@ -714,11 +722,7 @@ pub fn highlight(text: &str) -> String {
                         C_NAMED
                     }
                 } else {
-                    match word.as_str() {
-                        "true" | "false" => C_BOOL,
-                        "null" => C_NULL,
-                        _ => C_STRING,
-                    }
+                    C_STRING
                 };
                 paint(&mut out, color, &word);
             }
@@ -736,12 +740,12 @@ mod tests {
     use super::*;
     use crate::decode;
 
-    const SAMPLE: &str = r#"<orders:<[id:string,customer:<id:number,name:string>,items:<[sku:string,qty:number]>,total:number]>>([("A1",(7,"Ada"),[("KB-01",2),("MS-02",1)],178.0),("A2",(9,"Alan Turing"),[],0),<any> {id:"A3",note:"no items"}])"#;
+    const SAMPLE: &str = r#"<orders:<[id:string,customer:<id:number,name:string>,items:<[sku:string,qty:number]>,total:number]>>([("A1",(7,"Ada"),[("KB-01",2),("MS-02",1)],178.0),("A2",(9,"Alan Turing"),[],0),("A3",note:"no items")])"#;
 
     #[test]
     fn short_text_stays_on_one_line() {
         assert_eq!(pretty("<[number]>[1,2,3]", 80), "<[number]>\n[1, 2, 3]");
-        assert_eq!(pretty("{a:1,b:[]}", 80), "{a:1, b:[]}");
+        assert_eq!(pretty("(a:1,b:[])", 80), "(a:1, b:[])");
     }
 
     #[test]

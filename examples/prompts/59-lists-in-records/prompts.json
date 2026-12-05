@@ -9,16 +9,16 @@
  "question": "Which repositories that are not archived have the topic rust? Most stars first.",
  "tokens": {
   "json": {
-   "none": 276
+   "none": 271
   },
   "toon": {
-   "none": 281
+   "none": 279
   },
   "akd": {
-   "none": 325
+   "none": 354
   },
   "akcd": {
-   "none": 315
+   "none": 335
   }
  },
  "answer": {
@@ -57,24 +57,24 @@
    "none": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\n<data>\nrepositories[5]:\n  - name: arkadia-data\n    stars: 1840\n    topics[4]: llm,json,rust,python\n    archived: false\n  - name: ak-workspace\n    stars: 920\n    topics[2]: agents,electron\n    archived: false\n  - name: toon-python\n    stars: 310\n    topics[2]: llm,python\n    archived: true\n  - name: star-federation\n    stars: 75\n    topics: []\n    archived: false\n  - name: universal-timer\n    stars: 210\n    topics[2]: rust,cli\n    archived: false\n</data>\n\nQuestion: Which repositories that are not archived have the topic rust? Most stars first.\n\nAnswer in TOON only (no prose, no code fences): repos[N]{name,stars}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<repositories:<[name:string, stars:number, topics:[string], archived:bool]>>\n([\n  (\"arkadia-data\", 1840, [\"llm\", \"json\", \"rust\", \"python\"], false),\n  (\"ak-workspace\", 920, [\"agents\", \"electron\"], false),\n  (\"toon-python\", 310, [\"llm\", \"python\"], true),\n  (\"star-federation\", 75, [], false),\n  (\"universal-timer\", 210, [\"rust\", \"cli\"], false)\n])\n</data>\n\nQuestion: Which repositories that are not archived have the topic rust? Most stars first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<repos:<[name:string,stars:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<repositories:<[name:string, stars:number, topics:[string], archived:bool]>>\n([\n  (\"arkadia-data\", 1840, [\"llm\", \"json\", \"rust\", \"python\"], %false),\n  (\"ak-workspace\", 920, [\"agents\", \"electron\"], %false),\n  (\"toon-python\", 310, [\"llm\", \"python\"], %true),\n  (\"star-federation\", 75, [], %false),\n  (\"universal-timer\", 210, [\"rust\", \"cli\"], %false)\n])\n</data>\n\nQuestion: Which repositories that are not archived have the topic rust? Most stars first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<repos:<[name:string,stars:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<repositories:<[name:string,stars:number,topics:[string],archived:bool]>>([(\"arkadia-data\",1840,[\"llm\",\"json\",\"rust\",\"python\"],false),(\"ak-workspace\",920,[\"agents\",\"electron\"],false),(\"toon-python\",310,[\"llm\",\"python\"],true),(\"star-federation\",75,[],false),(\"universal-timer\",210,[\"rust\",\"cli\"],false)])\n</data>\n\nQuestion: Which repositories that are not archived have the topic rust? Most stars first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<repos:<[name:string,stars:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<repositories:<[name:string,stars:number,topics:[string],archived:bool]>>([(\"arkadia-data\",1840,[\"llm\",\"json\",\"rust\",\"python\"],%false),(\"ak-workspace\",920,[\"agents\",\"electron\"],%false),(\"toon-python\",310,[\"llm\",\"python\"],%true),(\"star-federation\",75,[],%false),(\"universal-timer\",210,[\"rust\",\"cli\"],%false)])\n</data>\n\nQuestion: Which repositories that are not archived have the topic rust? Most stars first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<repos:<[name:string,stars:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 221
+   "none": 213
   },
   "toon": {
-   "none": 144
+   "none": 130
   },
   "akd": {
-   "none": 111
+   "none": 114
   },
   "akcd": {
-   "none": 95
+   "none": 88
   }
  },
  "expected_answers": {
@@ -83,8 +83,8 @@
   "toon": "repos[2]{name,stars}:\n  arkadia-data,1840\n  universal-timer,210"
  },
  "answer_tokens": {
-  "json": 51,
-  "akcd": 28,
-  "toon": 23
+  "json": 47,
+  "akcd": 26,
+  "toon": 22
  }
 }

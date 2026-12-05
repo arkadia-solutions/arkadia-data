@@ -246,7 +246,7 @@ fn token_estimate_matches_typescript() {
             }
         }
     }
-    assert_eq!(total, 450471);
+    assert_eq!(total, 457001);
 }
 
 #[test]
@@ -302,7 +302,7 @@ fn prompt_output_template() {
     };
     assert_eq!(
         akd::encode_with(&data, &options),
-        "< items:< [sku:string, qty:number ] > >\n{\n  items: [\n    {\n      sku: string,\n      qty: number\n    },\n    ... /* repeat pattern for additional items */\n  ]\n}"
+        "< items:< [sku:string, qty:number ] > >\n(\n  items: [\n    (\n      sku: string,\n      qty: number\n    ),\n    ... /* repeat pattern for additional items */\n  ]\n)"
     );
 }
 
@@ -336,8 +336,9 @@ fn layout_keeps_every_bundled_example() {
     }
 }
 
-/// Lists of records with optional fields share one header; records are written
-/// with only their first fields. Same cases as python/tests/test_20_lists.py.
+/// Lists of records with optional fields share one header; a record leaves out
+/// what it does not have and names a value out of header order. Same cases as
+/// python/tests/test_20_lists.py.
 #[test]
 fn optional_fields_share_one_header() {
     let cases = [
@@ -347,15 +348,29 @@ fn optional_fields_share_one_header() {
         ),
         (
             json!({"cust": [{"id": 7, "name": "Ada", "email": "a@x"}, {"id": 8, "name": "B"}, {"id": 9, "name": "C", "email": null}]}),
-            r#"<cust:<[id:number,name:string,email:string]>>([(7,"Ada","a@x"),(8,"B"),(9,"C",null)])"#,
+            r#"<cust:<[id:number,name:string,email:string]>>([(7,"Ada","a@x"),(8,"B"),(9,"C",%null)])"#,
         ),
         (
             json!([{"name": "planner", "steps": 12}, {"name": "writer", "temp": 0.4}, {"name": "reviewer"}]),
-            r#"<[name:string,steps:number,temp:number]>[("planner",12),<any> {name:"writer",temp:0.4},("reviewer")]"#,
+            r#"<[name:string,steps:number,temp:number]>[("planner",12),("writer",temp:0.4),("reviewer")]"#,
         ),
         (
             json!({"a": [{"x": 1}, {"y": 2}]}),
-            "<a:[any]>([{x:1},{y:2}])",
+            "<a:[any]>([(x:1),(y:2)])",
+        ),
+        // Key order is kept: the header follows first-seen order, a value out
+        // of header order carries its name (issue #10).
+        (
+            json!([{"a": 1, "b": 2}, {"b": 3}]),
+            "<[a:number,b:number]>[(1,2),(b:3)]",
+        ),
+        (
+            json!([{"a": 1, "b": 2}, {"b": 3, "a": 4}]),
+            "<[a:number,b:number]>[(1,2),(b:3,a:4)]",
+        ),
+        (
+            json!([{"a": 1, "b": 2, "c": 3}, {"a": 4, "c": 6}]),
+            "<[a:number,b:number,c:number]>[(1,2,3),(4,c:6)]",
         ),
     ];
     for (data, expected) in cases {

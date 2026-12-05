@@ -7,7 +7,7 @@
   - [2]: a,b
   - [2]: c,d" /* Some comments /* some comment inside */ */ , "7.3" /* Some comments /* some comment inside */ */)
   ("quotes strings containing delimiters in nested arrays", ([
-    ["a", "b"]asd
+    ["a", "b"]"asd"
     ["c,d", "e:f", "true"]
   ]), "pairs[2]:
   - [2]: a,b

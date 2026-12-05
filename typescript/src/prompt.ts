@@ -15,8 +15,8 @@ function encode(data: unknown, config: Partial<EncoderConfig>): string {
 export const FORMAT_DEFINITION =
   'AK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n' +
   '<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n' +
-  '{key:value} is a record with names; <type> or <any> before a value overrides the header type.\n' +
-  'Strings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\n' +
+  'In ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\n' +
+  'Strings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\n' +
   'A record with fewer values than its header has only the first fields; //$size=N// before list items is their count.';
 
 export const TOON_DEFINITION =

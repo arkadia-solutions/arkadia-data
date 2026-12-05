@@ -60,7 +60,7 @@ pub fn paint(code: &str, text: &str) -> String {
     }
 }
 
-fn paint_err(code: &str, text: &str) -> String {
+pub fn paint_err(code: &str, text: &str) -> String {
     if stderr_enabled() {
         format!("{code}{text}{RESET}")
     } else {

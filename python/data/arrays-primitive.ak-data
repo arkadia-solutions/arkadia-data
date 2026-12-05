@@ -2,7 +2,7 @@
 ("1.3", "encode", "Primitive array encoding - inline arrays of strings, numbers, booleans", [
   ("encodes string arrays inline", (["reading", "gaming"]), "tags[2]: reading,gaming", "7.1")
   ("encodes number arrays inline", ([1, 2, 3]), "nums[3]: 1,2,3", "7.1")
-  ("encodes mixed primitive arrays inline", (["x", "y", true, 10]), "data[4]: x,y,true,10", "7.1")
+  ("encodes mixed primitive arrays inline", (["x", "y", %true, 10]), "data[4]: x,y,true,10", "7.1")
   ("encodes empty arrays", ([]), "items[0]:", "7.1")
   ("encodes empty string in single-item array", ([""]), "items[1]: \"\"", "7.1")
   ("encodes empty string in multi-item array", (["a", "", "b"]), "items[3]: a,\"\",b", "7.1")

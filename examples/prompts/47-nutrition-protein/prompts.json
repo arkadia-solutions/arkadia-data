@@ -10,28 +10,28 @@
  "question": "Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).",
  "tokens": {
   "json": {
-   "none": 241,
-   "comments": 271,
-   "attributes": 274,
-   "both": 304
+   "none": 216,
+   "comments": 245,
+   "attributes": 250,
+   "both": 279
   },
   "toon": {
-   "none": 206,
-   "comments": 236,
-   "attributes": 239,
-   "both": 269
+   "none": 204,
+   "comments": 233,
+   "attributes": 238,
+   "both": 267
   },
   "akd": {
-   "none": 317,
-   "comments": 334,
-   "attributes": 335,
-   "both": 350
+   "none": 322,
+   "comments": 338,
+   "attributes": 340,
+   "both": 354
   },
   "akcd": {
-   "none": 304,
-   "comments": 318,
-   "attributes": 318,
-   "both": 334
+   "none": 316,
+   "comments": 329,
+   "attributes": 330,
+   "both": 345
   }
  },
  "answer": {
@@ -86,42 +86,42 @@
    "both": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\nNotes about the data:\n- `foods.protein`: grams of protein per 100 g\n- `foods.portion`: portion size in grams\n\nAttributes of the data:\n- `foods.protein`: $unit=\"g\" $per=\"100 g\"\n- `foods.portion`: $unit=\"g\"\n\n<data>\nfoods[6]{food,protein,portion}:\n  Oats,13.2,50\n  Chicken breast,31,150\n  Tofu,12,120\n  Lentils (cooked),9,200\n  Greek yogurt,10,170\n  Almonds,21.2,30\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in TOON only (no prose, no code fences): protein[N]{food,grams}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string, protein:number, portion:number]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
-   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[\n  food:string,\n  protein:number /* grams of protein per 100 g */,\n  portion:number /* portion size in grams */\n]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
-   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[\n  food:string,\n  protein:number $unit=\"g\" $per=\"100 g\",\n  portion:number $unit=\"g\"\n]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
-   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[\n  food:string,\n  protein:number $unit=\"g\" $per=\"100 g\" /* grams of protein per 100 g */,\n  portion:number $unit=\"g\" /* portion size in grams */\n]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string, protein:number, portion:number]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
+   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[\n  food:string,\n  protein:number /* grams of protein per 100 g */,\n  portion:number /* portion size in grams */\n]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
+   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[\n  food:string,\n  protein:number $unit=\"g\" $per=\"100 g\",\n  portion:number $unit=\"g\"\n]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
+   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[\n  food:string,\n  protein:number $unit=\"g\" $per=\"100 g\" /* grams of protein per 100 g */,\n  portion:number $unit=\"g\" /* portion size in grams */\n]>>\n([\n  (\"Oats\", 13.2, 50),\n  (\"Chicken breast\", 31.0, 150),\n  (\"Tofu\", 12.0, 120),\n  (\"Lentils (cooked)\", 9.0, 200),\n  (\"Greek yogurt\", 10.0, 170),\n  (\"Almonds\", 21.2, 30)\n])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number,portion:number]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
-   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number /* grams of protein per 100 g */,portion:number /* portion size in grams */]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
-   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number $unit=\"g\" $per=\"100 g\",portion:number $unit=\"g\"]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
-   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number $unit=\"g\" $per=\"100 g\" /* grams of protein per 100 g */,portion:number $unit=\"g\" /* portion size in grams */]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number,portion:number]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
+   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number /* grams of protein per 100 g */,portion:number /* portion size in grams */]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
+   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number $unit=\"g\" $per=\"100 g\",portion:number $unit=\"g\"]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n",
+   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<foods:<[food:string,protein:number $unit=\"g\" $per=\"100 g\" /* grams of protein per 100 g */,portion:number $unit=\"g\" /* portion size in grams */]>>([(\"Oats\",13.2,50),(\"Chicken breast\",31.0,150),(\"Tofu\",12.0,120),(\"Lentils (cooked)\",9.0,200),(\"Greek yogurt\",10.0,170),(\"Almonds\",21.2,30)])\n</data>\n\nQuestion: Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<protein:<[food:string,grams:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 182,
-   "comments": 182,
-   "attributes": 182,
-   "both": 182
+   "none": 157,
+   "comments": 157,
+   "attributes": 157,
+   "both": 157
   },
   "toon": {
-   "none": 65,
-   "comments": 65,
-   "attributes": 65,
-   "both": 65
+   "none": 54,
+   "comments": 54,
+   "attributes": 54,
+   "both": 54
   },
   "akd": {
-   "none": 99,
-   "comments": 116,
-   "attributes": 117,
-   "both": 132
+   "none": 81,
+   "comments": 97,
+   "attributes": 99,
+   "both": 113
   },
   "akcd": {
-   "none": 80,
-   "comments": 94,
-   "attributes": 94,
-   "both": 110
+   "none": 68,
+   "comments": 81,
+   "attributes": 82,
+   "both": 97
   }
  },
  "expected_answers": {
@@ -130,8 +130,8 @@
   "toon": "protein[3]{food,grams}:\n  Chicken breast,46.5\n  Lentils (cooked),18\n  Greek yogurt,17"
  },
  "answer_tokens": {
-  "json": 76,
-  "akcd": 40,
-  "toon": 31
+  "json": 67,
+  "akcd": 34,
+  "toon": 26
  }
 }

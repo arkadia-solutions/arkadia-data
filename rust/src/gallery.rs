@@ -66,7 +66,8 @@ impl Snippet {
             .map(|rows| {
                 rows.iter()
                     .map(|row| {
-                        // Missing trailing fields stay absent (fewer values).
+                        // Missing trailing fields stay absent (fewer values);
+                        // a missing field in the middle is an empty slot.
                         let present = self
                             .answer
                             .fields
@@ -75,9 +76,9 @@ impl Snippet {
                             .map_or(0, |i| i + 1);
                         let values: Vec<String> = self.answer.fields[..present]
                             .iter()
-                            .map(|(f, _)| {
-                                let v = row.get(f).cloned().unwrap_or(Value::Null);
-                                serde_json::to_string(&v).unwrap_or_default()
+                            .map(|(f, _)| match row.get(f) {
+                                Some(v) => crate::diff::value_akd(Some(v)),
+                                None => String::new(),
                             })
                             .collect();
                         format!("({})", values.join(","))

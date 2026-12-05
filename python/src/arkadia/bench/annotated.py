@@ -341,7 +341,7 @@ def sensors() -> Annotated:
         rows=rows,
         doc_attrs='$site="Warsaw HQ" $interval="1h" #telemetry',
         doc_comment="Hourly readings from the Warsaw office. Sensors being calibrated report values that must be ignored.",
-        row_attrs={i: "#calibrating $valid=false" for i in calib},
+        row_attrs={i: "#calibrating $valid=%false" for i in calib},
         row_comments={i: "being calibrated, value not valid" for i in calib},
         notes=[
             "temp is in tenths of a degree Celsius (215 = 21.5 °C).",
