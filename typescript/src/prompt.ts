@@ -114,6 +114,16 @@ function answerInstruction(format: PromptFormat, answer: AnswerShape): string {
   return `Answer with JSON only (no prose): {"${name}": [{${shape}}, ...]}`;
 }
 
+/**
+ * The text without the line breaks at its end. A loop, not /\n+$/: that
+ * regular expression is quadratic on text with many line breaks inside.
+ */
+function trimNewlines(text: string): string {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 10) end--;
+  return text.slice(0, end);
+}
+
 /** The full prompt text: intro, format definition, data, question, answer format. */
 export function buildPrompt(
   data: unknown,
@@ -126,7 +136,7 @@ export function buildPrompt(
   const payload =
     fmt === 'akd'
       ? pretty(encodeAs(data, 'akcd'), 80)
-      : encodeAs(data, fmt, options.toonEncode).replace(/\n+$/, '');
+      : trimNewlines(encodeAs(data, fmt, options.toonEncode));
   const intro: Partial<Record<PromptFormat, string>> = {
     akd: 'AK-DATA',
     akcd: 'AK-DATA (compact, single-line form)',
