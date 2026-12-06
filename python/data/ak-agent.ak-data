@@ -71,7 +71,7 @@
   ]
 >
 
-{
+(
   id: "agent-coder-001",
   scope: "local",
   version: 1,
@@ -83,34 +83,34 @@
     "Always use strict TypeScript types.",
     "Prefer functional components and hooks."
   ],
-  disposition: {
+  disposition: (
     skepticism: 60,
     verbosity: 40,
     creativity: 30,
     formality: 70
-  },
+  ),
   allowedContextFocus: "hello",
-  allowedContextView: true,
+  allowedContextView: %true,
   allowedContextViewDomains: ["browser", "editor", "files", "notes"],
   notesIds: ["01", "note-02"],
   allowedOperationDomains: ["files", "browser"],
   language: "pl",
   outputFormat: "markdown",
-  memoryConfig: {
-    localScope: true,
-    globalScope: true,
+  memoryConfig: (
+    localScope: %true,
+    globalScope: %true,
     categories: ["preference", "project_context", "action_item"],
     maxGlobalEntities: 10,
     maxLocalEntities: 10,
     maxAgeDays: 30
-  },
+  ),
   pipeline: [
     /* --- STEP 1: PLAN --- */
-    {
+    (
       id: "step-1-plan",
       name: "Initial Planning",
       type: "plan",
-      historyStrategy: { mode: "summary", maxMessages: 10, maxTokens: 2000 },
+      historyStrategy: ( mode: "summary", maxMessages: 10, maxTokens: 2000 ),
       instructions: `[IDENTITY & PURPOSE]
 Role: <<AGENT::ROLE>>
 Mission: <<AGENT::MISSION>>
@@ -156,25 +156,25 @@ Keep your internal reasoning in English to maintain maximum logical accuracy.
 Output your response STRICTLY as a JSON object matching the following structure. Do not output any raw text outside of this JSON.
 <<SCHEMA::PLAN>>`,
       overrideModel: "gpt-4o",
-      modelConfig: { temperature: 0.2, maxTokens: 1000 },
-      allowedWriteLocalMemory: true,
-      allowedWriteGlobalMemory: false,
+      modelConfig: ( temperature: 0.2, maxTokens: 1000 ),
+      allowedWriteLocalMemory: %true,
+      allowedWriteGlobalMemory: %false,
       allowedTools: [
-        { domain: "browser", operations: ["search"] }
+        ( domain: "browser", operations: ["search"] )
       ],
-      allowedStatusCheck: true,
+      allowedStatusCheck: %true,
       onSuccessStepId: "step-2-action",
       onRetryStepId: "",
       maxRetries: 0,
       maxRetriesStepId: ""
-    },
+    ),
 
     /* --- STEP 2: ACTION --- */
-    {
+    (
       id: "step-2-action",
       name: "Execution Phase",
       type: "action",
-      historyStrategy: { mode: "summary", maxMessages: 10, maxTokens: 2000 },
+      historyStrategy: ( mode: "summary", maxMessages: 10, maxTokens: 2000 ),
       instructions: `[IDENTITY & PURPOSE]
 Role: <<AGENT::ROLE>>
 Mission: <<AGENT::MISSION>>
@@ -216,26 +216,26 @@ Keep your internal reasoning in English.
 Output your response STRICTLY as a JSON object matching the following structure. Do not output any raw text outside of this JSON.
 <<SCHEMA::ACTION>>`,
       overrideModel: "gpt-4o",
-      modelConfig: { temperature: 0.1, maxTokens: 1500 },
-      allowedWriteLocalMemory: false,
-      allowedWriteGlobalMemory: false,
+      modelConfig: ( temperature: 0.1, maxTokens: 1500 ),
+      allowedWriteLocalMemory: %false,
+      allowedWriteGlobalMemory: %false,
       allowedTools: [
-        { domain: "browser", operations: ["search", "navigate", "extract"] },
-        { domain: "files", operations: ["read", "write"] }
+        ( domain: "browser", operations: ["search", "navigate", "extract"] ),
+        ( domain: "files", operations: ["read", "write"] )
       ],
-      allowedStatusCheck: true,
+      allowedStatusCheck: %true,
       onSuccessStepId: "step-3-critique",
       onRetryStepId: "step-2-action",
       maxRetries: 2,
       maxRetriesStepId: "ERROR"
-    },
+    ),
 
     /* --- STEP 3: CRITIQUE --- */
-    {
+    (
       id: "step-3-critique",
       name: "Results Evaluation",
       type: "critique",
-      historyStrategy: { mode: "summary", maxMessages: 10, maxTokens: 2000 },
+      historyStrategy: ( mode: "summary", maxMessages: 10, maxTokens: 2000 ),
       instructions: `[IDENTITY & PURPOSE]
 Role: <<AGENT::ROLE>>
 Mission: <<AGENT::MISSION>>
@@ -274,23 +274,23 @@ Keep your internal reasoning in English to maintain maximum logical accuracy.
 Output your response STRICTLY as a JSON object matching the following structure. Do not output any raw text outside of this JSON.
 <<SCHEMA::CRITIQUE>>`,
       overrideModel: "gpt-4o",
-      modelConfig: { temperature: 0.3, maxTokens: 800 },
-      allowedWriteLocalMemory: false,
-      allowedWriteGlobalMemory: false,
+      modelConfig: ( temperature: 0.3, maxTokens: 800 ),
+      allowedWriteLocalMemory: %false,
+      allowedWriteGlobalMemory: %false,
       allowedTools: [],
-      allowedStatusCheck: true,
+      allowedStatusCheck: %true,
       onSuccessStepId: "step-4-end",
       onRetryStepId: "step-2-action",
       maxRetries: 3,
       maxRetriesStepId: "ERROR"
-    },
+    ),
 
     /* --- STEP 4: END RESPONSE --- */
-    {
+    (
       id: "step-4-end",
       name: "Final Synthesis",
       type: "end_response",
-      historyStrategy: { mode: "summary", maxMessages: 10, maxTokens: 2000 },
+      historyStrategy: ( mode: "summary", maxMessages: 10, maxTokens: 2000 ),
       instructions: `[IDENTITY & PURPOSE]
 Role: <<AGENT::ROLE>>
 Mission: <<AGENT::MISSION>>
@@ -327,15 +327,15 @@ Ensure your response aligns perfectly with your Role, Mission, and Behavioral Di
 Output your response STRICTLY as a JSON object matching the following structure. Do not output any raw text outside of this JSON.
 <<SCHEMA::END_RESPONSE>>`,
       overrideModel: "gpt-4o",
-      modelConfig: { temperature: 0.5, maxTokens: 2500 },
-      allowedWriteLocalMemory: true,
-      allowedWriteGlobalMemory: true,
+      modelConfig: ( temperature: 0.5, maxTokens: 2500 ),
+      allowedWriteLocalMemory: %true,
+      allowedWriteGlobalMemory: %true,
       allowedTools: [],
-      allowedStatusCheck: true,
+      allowedStatusCheck: %true,
       onSuccessStepId: "END",
       onRetryStepId: "step-4-end",
       maxRetries: 1,
       maxRetriesStepId: "ERROR"
-    }
+    )
   ]
-}
+)

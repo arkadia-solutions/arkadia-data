@@ -391,7 +391,7 @@
   {
     "slug": "irregular",
     "title": "Irregular data: a record that does not fit the header",
-    "shows": "The third agent has temperature instead of max_steps, so it is written as <any> {key:value} with its own keys — still lossless.",
+    "shows": "The third agent has temperature instead of max_steps: the header lists every field, and the record gives temperature by name (temperature:0.2) — still lossless.",
     "question": "Which agent can use the most tools, and how many?",
     "answer": {
       "name": "agent",

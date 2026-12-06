@@ -26,13 +26,7 @@ struct Doc {
 
 fn doc(name: String, raw: String, args: &Args) -> Result<Doc> {
     let parsed = input::parse(&raw, input::Kind::parse(args.get("input"))?)?;
-    if let Some(first) = parsed.errors.first() {
-        let msg = format!("{name}: {} decode error(s): {first}", parsed.errors.len());
-        if args.has("strict") {
-            return Err(msg);
-        }
-        ui::warn(&msg);
-    }
+    crate::check_errors(&parsed, &name, args)?;
     let history = if parsed.json {
         Vec::new()
     } else {

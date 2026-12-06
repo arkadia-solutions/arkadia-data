@@ -165,7 +165,7 @@ def irregular():
     return snippet(
         "irregular",
         "Irregular data: a record that does not fit the header",
-        "The third agent has temperature instead of max_steps, so it is written as <any> {key:value} with its own keys — still lossless.",
+        "The third agent has temperature instead of max_steps: the header lists every field, and the record gives temperature by name (temperature:0.2) — still lossless.",
         "Which agent can use the most tools, and how many?",
         ("agent", [("name", "string"), ("tools", "number")]),
         [{"name": top["name"], "tools": len(top["tools"])}],

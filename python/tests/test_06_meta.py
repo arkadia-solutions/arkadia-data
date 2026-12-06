@@ -47,7 +47,7 @@ def test_meta():
     [
     // /*meta for list*/ $attr=4 //
     /*item1*/ $attr5 (3 $attr6),
-    /*item2*/ {a:5},
+    /*item2*/ (a:5),
     ]
     """
     expected = "<[///*comm2*/ /*comm1*/ $attr=5 $schema1// a:number]>[///*meta for list*/ $attr=4// (///*item1*/ $attr5// $attr6 3),(///*item2*/// 5)]"
@@ -103,7 +103,9 @@ def test_empty_schema_encode():
     schema.tags = ["myTag"]
 
     node = Node(schema, value=None)
-    expected = '<///*comment1*/ /*comment2*/ $key="value" $count=10 #myTag// any>(null)'
+    expected = (
+        '<///*comment1*/ /*comment2*/ $key="value" $count=10 #myTag// any>(%null)'
+    )
     assert_roundtrip(node, expected)
 
 
@@ -141,7 +143,7 @@ def test_schema_round_trip_encode_decode():
     assert "#" not in decoded_text_clean
     assert "//" not in decoded_text_clean
 
-    expected = '<///*comment1*/ /*comment2*/ $key="value" $count=10 $isActive #myTag #urgent// any>(null)'
+    expected = '<///*comment1*/ /*comment2*/ $key="value" $count=10 $isActive #myTag #urgent// any>(%null)'
     assert_roundtrip(original_node, expected, True)
 
 

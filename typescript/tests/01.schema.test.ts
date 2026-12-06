@@ -39,7 +39,7 @@ describe('AK Data Schema Definitions', () => {
     const text = `
         @Profile<level:int>
         @User<id:int, profile: @Profile>
-        @User(1, {level: 99})
+        @User(1, (level: 99))
         `;
 
     const res = decode(text, { debug: false });

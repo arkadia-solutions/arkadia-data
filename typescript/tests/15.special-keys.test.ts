@@ -17,7 +17,7 @@ describe('untrusted JSON property names', () => {
     }
   }
   it('keeps __proto__ as an own data property in a named record', () => {
-    const result = decode('{__proto__:{isAdmin:true},safe:1}');
+    const result = decode('(__proto__:(isAdmin:%true),safe:1)');
     expect(result.errors).toEqual([]);
     const data = result.node.dict() as Record<string, unknown>;
     expect(Object.hasOwn(data, '__proto__')).toBe(true);

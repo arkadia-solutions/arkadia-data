@@ -10,28 +10,28 @@
  "question": "How many people are in the team, including the lead? Give the team name too.",
  "tokens": {
   "json": {
-   "none": 197,
-   "comments": 213,
-   "attributes": 197,
-   "both": 213
+   "none": 198,
+   "comments": 215,
+   "attributes": 198,
+   "both": 215
   },
   "toon": {
-   "none": 214,
-   "comments": 230,
-   "attributes": 214,
-   "both": 230
+   "none": 221,
+   "comments": 238,
+   "attributes": 221,
+   "both": 238
   },
   "akd": {
-   "none": 312,
-   "comments": 324,
-   "attributes": 312,
-   "both": 324
+   "none": 343,
+   "comments": 355,
+   "attributes": 343,
+   "both": 355
   },
   "akcd": {
-   "none": 296,
-   "comments": 308,
-   "attributes": 296,
-   "both": 308
+   "none": 327,
+   "comments": 339,
+   "attributes": 327,
+   "both": 339
   }
  },
  "answer": {
@@ -74,42 +74,42 @@
    "both": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\nNotes about the data:\n- Team directory: one type, used three times\n\n<data>\nteam: platform\nlead:\n  id: 1\n  name: Ada Lovelace\n  email: ada@example.com\nmembers[3]{id,name,email}:\n  2,Alan Turing,alan@example.com\n  3,Grace Hopper,grace@example.com\n  4,Linus Torvalds,linus@example.com\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in TOON only (no prose, no code fences): team[N]{name,people}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
-   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
-   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
-   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
+   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
+   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
+   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */\n@User<id:number, name:string, email:string>\n<team:string, lead:@User, members:[@User]>\n(\n  \"platform\",\n  (1, \"Ada Lovelace\", \"ada@example.com\"),\n  [\n    (2, \"Alan Turing\", \"alan@example.com\"),\n    (3, \"Grace Hopper\", \"grace@example.com\"),\n    (4, \"Linus Torvalds\", \"linus@example.com\")\n  ]\n)\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
-   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */ @User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
-   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
-   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */ @User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
+   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */ @User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
+   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n@User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n",
+   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Team directory: one type, used three times */ @User<id:number,name:string,email:string><team:string,lead:@User,members:[@User]>(\"platform\",(1,\"Ada Lovelace\",\"ada@example.com\"),[(2,\"Alan Turing\",\"alan@example.com\"),(3,\"Grace Hopper\",\"grace@example.com\"),(4,\"Linus Torvalds\",\"linus@example.com\")])\n</data>\n\nQuestion: How many people are in the team, including the lead? Give the team name too.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<team:<[name:string,people:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 139,
-   "comments": 139,
-   "attributes": 139,
-   "both": 139
+   "none": 138,
+   "comments": 138,
+   "attributes": 138,
+   "both": 138
   },
   "toon": {
-   "none": 74,
-   "comments": 74,
-   "attributes": 74,
-   "both": 74
+   "none": 70,
+   "comments": 70,
+   "attributes": 70,
+   "both": 70
   },
   "akd": {
-   "none": 95,
-   "comments": 106,
-   "attributes": 95,
-   "both": 106
+   "none": 101,
+   "comments": 113,
+   "attributes": 101,
+   "both": 113
   },
   "akcd": {
-   "none": 73,
-   "comments": 84,
-   "attributes": 73,
-   "both": 84
+   "none": 77,
+   "comments": 89,
+   "attributes": 77,
+   "both": 89
   }
  },
  "expected_answers": {
@@ -118,7 +118,7 @@
   "toon": "team[1]{name,people}:\n  platform,4"
  },
  "answer_tokens": {
-  "json": 27,
+  "json": 26,
   "akcd": 17,
   "toon": 13
  }

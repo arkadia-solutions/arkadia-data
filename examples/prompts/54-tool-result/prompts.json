@@ -9,16 +9,16 @@
  "question": "Which results have a score of at least 0.9?",
  "tokens": {
   "json": {
-   "none": 239
+   "none": 238
   },
   "toon": {
-   "none": 227
+   "none": 242
   },
   "akd": {
-   "none": 338
+   "none": 374
   },
   "akcd": {
-   "none": 311
+   "none": 352
   }
  },
  "answer": {
@@ -57,24 +57,24 @@
    "none": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\n<data>\ntool: web_search\nquery: agent memory\nresults[4]{rank,title,url,score}:\n  1,Agent memory in production,\"https://example.org/a\",0.97\n  2,Token budgets for agents,\"https://example.org/b\",0.94\n  3,Context engineering,\"https://example.org/c\",0.88\n  4,Vector stores compared,\"https://example.org/d\",0.71\n</data>\n\nQuestion: Which results have a score of at least 0.9?\n\nAnswer in TOON only (no prose, no code fences): hits[N]{rank,url}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<\n  tool:string,\n  query:string,\n  results:<[rank:number, title:string, url:string, score:number]>\n>\n(\n  \"web_search\",\n  \"agent memory\",\n  [\n    (1, \"Agent memory in production\", \"https://example.org/a\", 0.97),\n    (2, \"Token budgets for agents\", \"https://example.org/b\", 0.94),\n    (3, \"Context engineering\", \"https://example.org/c\", 0.88),\n    (4, \"Vector stores compared\", \"https://example.org/d\", 0.71)\n  ]\n)\n</data>\n\nQuestion: Which results have a score of at least 0.9?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<hits:<[rank:number,url:string]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<\n  tool:string,\n  query:string,\n  results:<[rank:number, title:string, url:string, score:number]>\n>\n(\n  \"web_search\",\n  \"agent memory\",\n  [\n    (1, \"Agent memory in production\", \"https://example.org/a\", 0.97),\n    (2, \"Token budgets for agents\", \"https://example.org/b\", 0.94),\n    (3, \"Context engineering\", \"https://example.org/c\", 0.88),\n    (4, \"Vector stores compared\", \"https://example.org/d\", 0.71)\n  ]\n)\n</data>\n\nQuestion: Which results have a score of at least 0.9?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<hits:<[rank:number,url:string]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<tool:string,query:string,results:<[rank:number,title:string,url:string,score:number]>>(\"web_search\",\"agent memory\",[(1,\"Agent memory in production\",\"https://example.org/a\",0.97),(2,\"Token budgets for agents\",\"https://example.org/b\",0.94),(3,\"Context engineering\",\"https://example.org/c\",0.88),(4,\"Vector stores compared\",\"https://example.org/d\",0.71)])\n</data>\n\nQuestion: Which results have a score of at least 0.9?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<hits:<[rank:number,url:string]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<tool:string,query:string,results:<[rank:number,title:string,url:string,score:number]>>(\"web_search\",\"agent memory\",[(1,\"Agent memory in production\",\"https://example.org/a\",0.97),(2,\"Token budgets for agents\",\"https://example.org/b\",0.94),(3,\"Context engineering\",\"https://example.org/c\",0.88),(4,\"Vector stores compared\",\"https://example.org/d\",0.71)])\n</data>\n\nQuestion: Which results have a score of at least 0.9?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<hits:<[rank:number,url:string]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 186
+   "none": 185
   },
   "toon": {
-   "none": 93
+   "none": 98
   },
   "akd": {
-   "none": 127
+   "none": 139
   },
   "akcd": {
-   "none": 94
+   "none": 110
   }
  },
  "expected_answers": {
@@ -83,8 +83,8 @@
   "toon": "hits[2]{rank,url}:\n  1,\"https://example.org/a\"\n  2,\"https://example.org/b\""
  },
  "answer_tokens": {
-  "json": 53,
-  "akcd": 29,
-  "toon": 28
+  "json": 55,
+  "akcd": 32,
+  "toon": 30
  }
 }

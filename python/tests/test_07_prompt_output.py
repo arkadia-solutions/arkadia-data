@@ -17,7 +17,7 @@ CONFIG: Config = {
 def test_prompt_output_record_with_comments():
     """
     Validates that prompt_output=True transforms a record into a
-    key-type-comment blueprint using { } braces instead of ( ) parentheses.
+    key-type-comment blueprint: ( name: type ) instead of positional values.
     """
     akd_text = """
     @User <
@@ -33,10 +33,10 @@ def test_prompt_output_record_with_comments():
     # We manually configure the encoder for this specific test
     output = encode(node, CONFIG).strip()
 
-    expected = """{
+    expected = """(
   id: number /* unique id */,
   name: string /* display name */
-}""".strip()
+)""".strip()
     assert output == expected
 
 
@@ -55,14 +55,14 @@ def test_prompt_output_list_template():
     output = encode(node, CONFIG).strip()
 
     expected = """[
-  {
+  (
     id: number /* id */,
     name: string,
-    val: {
+    val: (
       id: string,
       num: number
-    }
-  },
+    )
+  ),
   ... /* repeat pattern for additional items */
 ]""".strip()
     assert output == expected
@@ -84,12 +84,12 @@ def test_prompt_output_nested_record():
     node = result.node
     output = encode(node, CONFIG).strip()
 
-    expected = """{
+    expected = """(
   name: string,
-  meta: {
+  meta: (
     ver: number /* version number */
-  }
-}""".strip()
+  )
+)""".strip()
     print(output)
     assert output == expected
 
@@ -103,7 +103,7 @@ def test_prompt_output_escaped_identifiers():
     result = ak.data.decode(akd_text)
     node = result.node
     output = encode(node, CONFIG).strip()
-    expected = """{
+    expected = """(
   `User ID`: number /* system id */
-}""".strip()
+)""".strip()
     assert output == expected

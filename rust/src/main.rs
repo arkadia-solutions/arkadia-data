@@ -54,7 +54,84 @@ const WITH_VALUE: &[&str] = &[
 struct Args {
     positional: Vec<String>,
     flags: HashMap<String, String>,
+    /// Flags no command knows, as written (`--colour`, `-x`): wrong usage.
+    unknown: Vec<String>,
 }
+
+/// Every flag of every command (long names; short ones are mapped to these).
+const KNOWN_FLAGS: &[&str] = &[
+    "akd",
+    "all",
+    "all-formats",
+    "answer",
+    "answer-name",
+    "attributes",
+    "canonical",
+    "author",
+    "change",
+    "changes",
+    "color",
+    "comments",
+    "compact",
+    "context",
+    "data",
+    "date",
+    "description",
+    "dry-run",
+    "example",
+    "exit-code",
+    "expected",
+    "features",
+    "fields",
+    "force",
+    "format",
+    "full",
+    "help",
+    "id",
+    "indent",
+    "info",
+    "input",
+    "keep-type",
+    "json",
+    "latest",
+    "lenient",
+    "limit",
+    "list",
+    "max",
+    "meta",
+    "name",
+    "no-attributes",
+    "no-color",
+    "no-comments",
+    "no-definition",
+    "no-history",
+    "no-instructions",
+    "no-schema",
+    "no-types",
+    "notes",
+    "oneline",
+    "op",
+    "output",
+    "patch",
+    "path",
+    "paths",
+    "plain",
+    "prompt",
+    "prompt-output",
+    "question",
+    "quiet",
+    "raw",
+    "reverse",
+    "seed",
+    "sizes",
+    "stdout",
+    "strict",
+    "tags",
+    "title",
+    "to",
+    "version",
+    "width",
+];
 
 impl Args {
     fn parse(argv: &[String]) -> Args {
@@ -65,6 +142,10 @@ impl Args {
             if a == "-" {
                 out.positional.push(a.clone());
             } else if let Some(rest) = a.strip_prefix("--") {
+                let name = rest.split_once('=').map_or(rest, |(k, _)| k);
+                if !KNOWN_FLAGS.contains(&name) {
+                    out.unknown.push(format!("--{name}"));
+                }
                 if let Some((k, v)) = rest.split_once('=') {
                     out.flags.insert(k.to_string(), v.to_string());
                 } else if WITH_VALUE.contains(&rest) {
@@ -95,6 +176,9 @@ impl Args {
                     other => other,
                 }
                 .to_string();
+                if !KNOWN_FLAGS.contains(&k.as_str()) {
+                    out.unknown.push(a.clone());
+                }
                 if WITH_VALUE.contains(&k.as_str()) {
                     i += 1;
                     out.flags
@@ -149,16 +233,51 @@ fn read_parsed(args: &Args) -> Result<input::Parsed> {
     parse_checked(&read_input(args)?, args)
 }
 
-/// `raw` read as `-i`; decode problems warned about (`--strict`: an error).
+/// `raw` read as `-i`. Invalid AK-DATA is an error, shown with a caret under
+/// each problem; `--lenient` prints the partial result and marks it so.
 fn parse_checked(raw: &str, args: &Args) -> Result<input::Parsed> {
     let parsed = input::parse(raw, input::Kind::parse(args.get("input"))?)?;
-    if let Some(first) = parsed.errors.first() {
-        ui::warn(&format!("{} decode error(s): {first}", parsed.errors.len()));
-        if args.has("strict") {
-            return Err("invalid AK-DATA".to_string());
-        }
-    }
+    check_errors(&parsed, "", args)?;
     Ok(parsed)
+}
+
+/// Reports decode errors (with a caret) on stderr. Without `--lenient` they
+/// stop the command, so invalid input never becomes data on stdout.
+fn check_errors(parsed: &input::Parsed, name: &str, args: &Args) -> Result<()> {
+    let Some(first) = parsed.errors.first() else {
+        return Ok(());
+    };
+    let n = parsed.errors.len();
+    let prefix = if name.is_empty() {
+        String::new()
+    } else {
+        format!("{name}: ")
+    };
+    eprint!(
+        "{}",
+        ui::paint_err(ui::YELLOW, &input::explain(&parsed.text, &parsed.errors, 3))
+    );
+    if args.has("lenient") && !args.has("strict") {
+        ui::warn(&format!(
+            "{prefix}partial result — {n} error(s), values after pos {} may be wrong",
+            first.position
+        ));
+        return Ok(());
+    }
+    // Text in the 0.3 form ({…}, bare true / null, unquoted strings).
+    let old = parsed.errors.iter().any(|e| {
+        e.message.contains("write the constant as")
+            || e.message.starts_with("'{'")
+            || e.message.starts_with("Bare word")
+    });
+    let hint = if old {
+        "; AK-DATA 0.4 writes records as ( ) and constants as %true %false %null"
+    } else {
+        ""
+    };
+    Err(format!(
+        "{prefix}{n} decode error(s): no output (--lenient prints the partial result{hint})"
+    ))
 }
 
 fn emit(text: &str, args: &Args) -> Result<()> {
@@ -259,7 +378,14 @@ fn cmd_prompt(args: &Args) -> Result<()> {
         data
     } else {
         if question.is_empty() {
-            return Err("give --question (or use --example N, --list)".to_string());
+            return Err(input::usage(
+                "give --question about the data, or use a bundled example:\n\
+                 \x20 ak-data prompt data.json -q \"Which user is the oldest?\"\n\
+                 \x20 echo '{\"items\":[{\"qty\":2},{\"qty\":5}]}' | ak-data prompt -q \"Total qty?\"\n\
+                 \x20 ak-data prompt --example 3\n\
+                 \x20 ak-data prompt --list"
+                    .to_string(),
+            ));
         }
         read_json(args)?
     };
@@ -353,6 +479,12 @@ fn cmd_read(args: &Args) -> Result<()> {
                 text
             }
         }
+        // A prompt for a model: instructions, header and the shape to fill.
+        "akd" | "ak-data" | "akdata"
+            if args.has("prompt-output") && !args.has("no-instructions") =>
+        {
+            akd::prompt::answer_prompt(&value, !args.has("no-definition"), args.number("width", 80))
+        }
         "akd" | "ak-data" | "akdata" | "akd-compact" | "ak-data-compact" | "akcd" => {
             let encoder_option = [
                 "no-types",
@@ -363,7 +495,17 @@ fn cmd_read(args: &Args) -> Result<()> {
             ]
             .iter()
             .any(|o| args.has(o));
-            let source = if json_in || encoder_option {
+            let source = if args.has("keep-type") {
+                // Encoded again under the document's own header (every field
+                // and @Type kept); comments inside the value are left out.
+                if json_in {
+                    return Err(input::usage(
+                        "--keep-type needs AK-DATA input: it keeps the document's header"
+                            .to_string(),
+                    ));
+                }
+                akd::canonical_keep_header(raw).map_err(|e| e.to_string())?
+            } else if json_in || encoder_option {
                 let compact = akd::encode_with(
                     &value,
                     &EncodeOptions {
@@ -425,6 +567,10 @@ fn main() -> ExitCode {
         args.has("no-color") || args.get("color") == Some("never"),
         args.has("color") && args.get("color") != Some("never"),
     );
+    if let Some(flag) = args.unknown.first() {
+        ui::error(&format!("unknown flag '{flag}' (ak-data --help)"));
+        return ExitCode::from(2);
+    }
     if args.has("version") {
         println!(
             "{} {} {}",
@@ -462,6 +608,7 @@ fn main() -> ExitCode {
             let shifted = Args {
                 positional,
                 flags: args.flags.clone(),
+                unknown: Vec::new(),
             };
             return finish(cmd_read(&shifted));
         }
@@ -475,9 +622,13 @@ fn main() -> ExitCode {
         Some("merge") => cmd_diff::run_merge,
         Some("apply") => cmd_diff::run_apply,
         Some("history" | "log") => cmd_diff::run_history,
+        // A path that is not there: the same message as for any input.
+        Some(other) if other.contains(['.', '/', '\\']) => {
+            return finish(input::source(Some(other)).map(|_| ()));
+        }
         Some(other) => {
             ui::error(&format!(
-                "unknown command '{other}'. Commands: read, diff, merge, apply, history, prompt, example, info (ak-data --help)."
+                "unknown command '{other}'. Commands: diff, merge, apply, history, prompt, example, info (ak-data --help)."
             ));
             return ExitCode::from(2);
         }
@@ -491,12 +642,20 @@ const COMMANDS: &[&str] = &[
     "examples", "ex", "info", "spec", "help",
 ];
 
+/// Exit codes: 0 ok, 1 invalid input or a failed command, 2 wrong usage
+/// (unknown command or flag, a file that is not there).
 fn finish(result: Result<()>) -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
-        Err(e) => {
-            ui::error(&e);
-            ExitCode::FAILURE
-        }
+        Err(e) => match e.strip_prefix(input::USAGE) {
+            Some(msg) => {
+                ui::error(msg);
+                ExitCode::from(2)
+            }
+            None => {
+                ui::error(&e);
+                ExitCode::FAILURE
+            }
+        },
     }
 }

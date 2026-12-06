@@ -154,8 +154,13 @@ class Decoder:
         self.node_stack: list[Node] = []
         self.schema_stack: list[Schema] = []
         self.errors: list[DecodeError] = []
+        self._path: list[str] = []  # where the parser is (a.b[2]): for messages
         self.warnings: list[DecodeWarning] = []
         self.named_schemas: Dict[str, Schema] = {}
+        # The root header and where the root value starts and ends in
+        # self.text (for canonical_keep_header).
+        self.root_schema: Optional[Schema] = None
+        self.value_span: tuple[int, int] = (0, 0)
 
     # =========================================================
     # ENTRY
@@ -177,7 +182,7 @@ class Decoder:
                 self._parse_meta()
 
                 # Check lookahead: if next char is data start, break loop
-                if self._peek() in ("(", "{", "["):
+                if self._peek() in ("(", "{", "["):  # '{': 0.3, reported
                     break
 
                 continue
@@ -207,6 +212,9 @@ class Decoder:
             self._push_schema(root_schema_context)
 
         # 3. Parse Root Node
+        self.root_schema = root_schema_context
+        self._parse_meta()
+        value_start = self.i
         if self._eof():
             root_node = self._create_node(None)
         elif (
@@ -229,6 +237,8 @@ class Decoder:
         else:
             # Note: The cursor is now looking at the data (e.g. '(' or '{').
             root_node = self._parse_node()
+
+        self.value_span = (value_start, self.i)
 
         # 4. Cleanup Context
         if root_schema_context is not None:
@@ -384,7 +394,8 @@ class Decoder:
                 self._advance(1)
                 continue
 
-            # B. Parse Field Name or Type Name
+            # B. Parse Field Name or Type Name (`null` in backticks: a name)
+            quoted = self._peek() == "`"
             name = self._parse_ident()
             if not name:
                 self._add_error("Expected identifier")
@@ -394,11 +405,11 @@ class Decoder:
             self._skip_whitespace()
 
             # --- FIX: Detect Primitive List Definition [ int ] ---
-            if name in self.PRIMITIVES and self._peek() != ":":
+            if not quoted and name in self.PRIMITIVES and self._peek() != ":":
                 schema.kind = SchemaKind.PRIMITIVE
                 schema.type_name = self.PRIMITIVES_MAPPING[name]
                 continue
-            if name == "any" and end_char == "]" and self._peek() != ":":
+            if not quoted and name == "any" and end_char == "]" and self._peek() != ":":
                 # [any]: elements of any type
                 schema.kind = SchemaKind.PRIMITIVE
                 schema.type_name = "any"
@@ -532,6 +543,7 @@ class Decoder:
             return self._create_node(None)
 
         ch = self._peek()
+        start = self.i
         # self._dbg(f"_parse_node dispatch on '{ch}'") # Optional: Very verbose
 
         node: Node
@@ -547,10 +559,14 @@ class Decoder:
             node = self._parse_list()
 
         elif ch == "(":
-            node = self._parse_positional_record()
+            node = self._parse_record(")")
 
         elif ch == "{":
-            node = self._parse_named_record()
+            # 0.3 named record: reported, still read (the same as ( ) with names).
+            self._add_error(
+                "'{' is not part of AK-DATA: write a record with names as (key:value)"
+            )
+            node = self._parse_record("}")
 
         # --- C. Primitives ---
         elif ch == '"':
@@ -561,7 +577,10 @@ class Decoder:
             self._dbg("Dispatch: Number")
             node = self._parse_number()
 
-        elif ch.isalpha() or ch == "_":
+        elif ch == "%":
+            node = self._parse_constant()
+
+        elif ch.isalpha() or ch == "_" or ch == "`":
             self._dbg("Dispatch: RawString/Ident")
             node = self._parse_raw_string()
 
@@ -570,8 +589,73 @@ class Decoder:
             self._advance(1)
             node = self._create_node(None)
 
+        # Where the value starts, and whether it states its own type
+        # (<type> value, @Type value): used by the type check.
+        node._start = start
+        node._end = self.i
+        node._typed = ch in ("<", "@")
         self._apply_meta(node)
         return node
+
+    # --- type check ---------------------------------------------------------
+
+    def _path_text(self) -> str:
+        out = ""
+        for seg in self._path:
+            out += seg if seg.startswith("[") or not out else "." + seg
+        return out or "the value"
+
+    @staticmethod
+    def _expected_label(schema: Schema) -> Optional[str]:
+        """The type a header declares, or None when it declares none (any)."""
+        if schema is None or schema.kind == SchemaKind.ANY:
+            return None
+        if schema.kind == SchemaKind.PRIMITIVE:
+            t = schema.type_name or "any"
+            return None if t == "any" else t
+        if schema.kind == SchemaKind.RECORD:
+            return "record"
+        if schema.kind == SchemaKind.LIST:
+            return "list"
+        return None
+
+    def _check_type(self, expected: Schema, node: Node) -> None:
+        """
+        A value must have the type its header declares. %null fits every type;
+        a value with its own type (<string> "12", <any> (…), @Type(…)) is not
+        checked; binary takes a string. A mismatch is an error; the value is
+        kept as written.
+        """
+        if getattr(node, "_typed", False):
+            return
+        want = self._expected_label(expected)
+        if want is None:
+            return
+        got = node.schema
+        if got.kind == SchemaKind.PRIMITIVE:
+            have = got.type_name or "any"
+            if have in ("null", "any"):
+                return
+            if have == want or (want == "binary" and have == "string"):
+                return
+            raw = self.text[node._start : node._end].strip()
+            if len(raw) > 24:
+                raw = raw[:23] + "…"
+            what = f"{have} {raw}"
+        elif got.kind == SchemaKind.RECORD:
+            if want == "record":
+                return
+            what = "a record"
+        elif got.kind == SchemaKind.LIST:
+            if want == "list":
+                return
+            what = "a list"
+        else:
+            return
+        self._add_error(
+            f"Type mismatch at {self._path_text()}: header says {want}, value is {what}",
+            getattr(node, "_start", None),
+        )
 
     def _parse_node_with_schema_ref(self) -> Node:
         """
@@ -616,10 +700,10 @@ class Decoder:
         # 1. Parse the Inline Schema
         specific_schema = self._parse_schema_body()
 
-        # "<any> {...}" / "<any> [...]": the value describes itself.
+        # "<any> (...)" / "<any> [...]": the value describes itself.
         if self._is_bare_any(specific_schema):
             self._skip_whitespace()
-            if self._peek() in ("{", "["):
+            if self._peek() in ("(", "{", "["):
                 self._push_schema(Schema(SchemaKind.ANY))
                 node = self._parse_node()
                 self._pop_schema()
@@ -689,7 +773,10 @@ class Decoder:
                 continue
 
             # Parse Child
+            self._path.append(f"[{len(node.elements)}]")
             child_node = self._parse_node()
+            self._check_type(child_schema, child_node)
+            self._path.pop()
             node.elements.append(child_node)
 
             if parent_schema.element and parent_schema.element.is_any:
@@ -706,193 +793,171 @@ class Decoder:
         self._dbg("End LIST ]")
         return node
 
-    def _parse_positional_record(self) -> Node:
+    @staticmethod
+    def _is_name_start(ch: Optional[str]) -> bool:
+        # ASCII, as in the Rust and TypeScript decoders
+        return ch is not None and (
+            (ch.isascii() and ch.isalpha()) or ch == "_" or ch == "`"
+        )
+
+    def _parse_record(self, close: str = ")") -> Node:
         """
-        Parses a Positional Record ( val1, val2 ).
-        Maps values to schema fields by index if schema exists.
-        If no schema exists, infers fields as _0, _1, etc.
+        Parses a record ( … ): slots separated by commas. A slot is
+
+          value         the next field of the header (positional)
+          name:value    the field `name`; positional values continue after it
+          name          the field `name` with null
+          (nothing)     an empty slot: that field is absent — (,3) skips one
+
+        A slot starts with a name when its first character is a letter, _ or a
+        backtick; a value never does (strings are quoted, constants are %true,
+        %false, %null). Fields beyond the header are named _N (N = position).
         """
         self._dbg("Start RECORD (")
-        self._advance(1)  # consume '('
+        self._advance(1)  # consume '(' (or '{' of 0.3)
 
         node = self._create_node()
+        node.fields = {}
 
         # Force RECORD type since we are in parentheses.
         if node.schema.kind != SchemaKind.RECORD:
             node.schema.kind = SchemaKind.RECORD
             node.schema.type_name = "any"
 
-        index = 0
-        # Capture pre-defined fields to distinguish between validation and inference.
-        # We convert to list to freeze the state before we start adding inferred fields.
-        predefined_fields = list(node.schema.fields) if node.schema.fields else []
-
-        val_node: Any = None
+        # Header fields, frozen before inferred ones are added.
+        predefined = list(node.schema.fields) if node.schema.fields else []
+        positions: Dict[str, int] = {}
+        for i, f in enumerate(predefined):
+            positions.setdefault(f.name, i)
+        cursor = 0  # the header field the next positional value belongs to
+        filled = False  # the current slot already has its value
+        val_node: Optional[Node] = None
+        closed = False
 
         while not self._eof():
             self._parse_meta(node)
+            ch = self._peek()
 
-            if self._peek() == ")":
+            if ch == close:
                 self._apply_meta(val_node if val_node is not None else node)
                 self._advance(1)
+                closed = True
                 break
 
-            if self._peek() == ",":
+            if ch == ",":
                 self._apply_meta(val_node if val_node is not None else node)
                 self._advance(1)
+                if not filled:
+                    cursor += 1  # an empty slot: that field is absent
+                filled = False
                 continue
 
-            # Determine Field Context (for validation/schema propagation)
-            field_schema = Schema(SchemaKind.ANY)
+            if ch is None:
+                break
 
-            if index < len(predefined_fields):
-                field_schema = predefined_fields[index]
+            if filled:
+                self._add_error(f"Expected ',' or '{close}' after a value")
 
-            # Parse Value
+            # 1. The slot: a name (name:value / name) or a value
+            name: Optional[str] = None
+            constant = False
+            backtick = ch == "`"
+            slot_start = self.i
+            if self._is_name_start(ch):
+                word = self._parse_ident()
+                self._skip_whitespace()
+                after = self._peek()
+                if after == ":":
+                    self._advance(1)
+                    name = word
+                elif not backtick and word in self.CONSTANTS:
+                    self._add_error(
+                        f"'{word}' is a name, not a value: write the constant as %{word}",
+                        slot_start,
+                    )
+                    constant = True
+                elif (
+                    after in (",", close)
+                    or after is None
+                    or (after == "/" and self._peek_next() in ("*", "/"))
+                    or after in ("$", "#")
+                ):
+                    name = word
+                    constant = True  # name alone: null
+                else:
+                    self._add_error(f"Expected ':' after the name '{word}'", slot_start)
+                    name = word
+
+            # 2. The field it fills
+            if name is not None:
+                p = positions.get(name) if name != "" else None
+                field_schema = (
+                    predefined[p] if p is not None else Schema(SchemaKind.ANY)
+                )
+                key = name
+                next_cursor = p + 1 if p is not None else cursor
+            else:
+                p = cursor if cursor < len(predefined) else None
+                field_schema = (
+                    predefined[p] if p is not None else Schema(SchemaKind.ANY)
+                )
+                key = predefined[p].name if p is not None else f"_{cursor}"
+                next_cursor = cursor + 1
+
+            if key in node.fields:
+                self._add_error(f"Field '{key}' is given twice", slot_start)
+
+            # 3. The value
             pushed = self._fork(field_schema)
             self._push_schema(pushed)
-            val_node = self._parse_node()
+            self._path.append(key)
+            if constant:
+                val_node = self._constant_node(
+                    None if name is not None else self.CONSTANTS[word]
+                )
+            else:
+                val_node = self._parse_node()
+                if p is not None:
+                    self._check_type(predefined[p], val_node)
+            self._path.pop()
 
-            # --- FIX: MAPPING & INFERENCE ---
-            if index < len(predefined_fields):
-                # Case A: Schema exists -> Map to existing field name
-                name = predefined_fields[index].name
-                node.fields[name] = val_node
+            # 4. Schema bookkeeping
+            if p is not None:
                 if val_node.schema is pushed:
                     # The value refined its (copied) field schema, e.g. [any]
                     # -> [string]; this record keeps the refined definition.
                     node.schema.replace_field(pushed)
-            else:
-                # Case B: Schema missing (or overflow) -> Infer new field '_Index'
-                name = f"_{index}"
-
-                # Create and inject new field definition into the parent schema
+                elif (
+                    node.schema._fields_map.get(key) is not None
+                    and node.schema._fields_map[key].is_any
+                    and not val_node.schema.is_any
+                    and not (
+                        val_node.schema.is_primitive
+                        and val_node.schema.type_name == "null"
+                    )
+                ):
+                    # <ab>(ab:[…]): a field without a type takes the value's.
+                    val_node.schema.name = key
+                    node.schema.replace_field(val_node.schema)
+            elif key != "" and key not in node.schema._fields_map:
+                # A field the header does not have: add it, inferred.
                 inferred_field = Schema(
                     val_node.schema.kind, type_name=val_node.schema.type_name
                 )
-                inferred_field.name = name
+                inferred_field.name = key
                 node.schema.add_field(inferred_field)
 
-                # Store in fields map
-                node.fields[name] = val_node
-            # --------------------------------
-
+            node.fields[key] = val_node
             self._apply_meta(val_node if val_node is not None else node)
             self._pop_node()
             self._pop_schema()
-            index += 1
+            cursor = next_cursor
+            filled = True
 
-        else:
-            self._add_error("Unexpected EOF: Record not closed, expected ')'")
+        if not closed:
+            self._add_error(f"Unexpected EOF: Record not closed, expected '{close}'")
 
         self._dbg("End RECORD )")
-        return node
-
-    def _parse_named_record(self) -> Node:
-        """
-        Parses a Named Record { key: val, ... }.
-        Uses O(1) lookup via _fields_map.
-        """
-        self._dbg("Start NAMED RECORD {")
-        self._advance(1)  # consume '{'
-
-        node = self._create_node()
-        node.fields = {}
-
-        # Ensure the node is treated as a RECORD
-        if node.schema.kind != SchemaKind.RECORD:
-            node.schema.kind = SchemaKind.RECORD
-            node.schema.type_name = "any"
-
-        current_schema = node.schema
-        val_node: Node = None
-
-        while not self._eof():
-            self._parse_meta(node)
-
-            if self._peek() == "}":
-                self._apply_meta(val_node if val_node is not None else node)
-                self._advance(1)
-                break
-
-            if self._peek() == ",":
-                self._apply_meta(val_node if val_node is not None else node)
-                self._advance(1)
-                continue
-
-            # 1. Parse Key
-            key_name = self._parse_ident()
-            if not key_name:
-                if self._peek() == '"':
-                    key_name = self._read_quoted_string()
-                else:
-                    self._add_error("Expected key in record")
-                    self._advance(1)
-                    continue
-
-            self._skip_whitespace()
-            self._expect(":")
-
-            # 2. Determine Field Context (OPTIMIZED)
-            field_schema = Schema(SchemaKind.ANY)
-            # An empty key has no header field (headers name every field).
-            tracked = bool(current_schema and current_schema.is_record and key_name)
-
-            if tracked:
-                if key_name in current_schema._fields_map:
-                    field_schema = current_schema._fields_map[key_name]
-
-            # 3. Parse Value
-            pushed = self._fork(field_schema)
-            self._push_schema(pushed)
-            val_node = self._parse_node()
-            if (
-                tracked
-                and val_node.schema is pushed
-                and key_name in current_schema._fields_map
-            ):
-                current_schema.replace_field(pushed)
-
-            if (
-                tracked
-                and not val_node.schema.is_any
-                and key_name in current_schema._fields_map
-                and current_schema._fields_map[key_name].is_any
-            ):
-                # """
-                # For schema that has some any type inside
-                #  <ab>
-                # {
-                #     ab:  ["a", "b", "c", 3]
-                # }
-                # """
-                val_node.schema.name = key_name
-                current_schema.replace_field(val_node.schema)
-
-            # --- FIX: SCHEMA INFERENCE ---
-            # If we are parsing a dynamic record (the schema doesn't have this field yet),
-            # we must add the field definition to the schema so it matches the node structure.
-            if tracked and key_name not in node.schema._fields_map:
-                # Create a new field definition based on the parsed value's type
-                inferred_field = Schema(
-                    val_node.schema.kind, type_name=val_node.schema.type_name
-                )
-                inferred_field.name = key_name
-                # Add to the parent schema
-                node.schema.add_field(inferred_field)
-            # -----------------------------
-
-            # Store in fields
-            node.fields[key_name] = val_node
-            self._apply_meta(val_node if val_node is not None else node)
-            # Cleanup stack
-            self._pop_node()
-            self._pop_schema()
-
-        else:
-            self._add_error("Unexpected EOF: Record not closed, expected '}'")
-
-        self._dbg("End NAMED RECORD }")
         return node
 
     # =========================================================
@@ -1063,7 +1128,7 @@ class Decoder:
         if self._peek() == "=":
             self._advance(1)
             self._skip_whitespace()
-            if self._peek() in ("<", "[", "(", "{", "@"):
+            if self._peek() in ("<", "[", "(", "@"):
                 val = self._parse_structured_attribute()
             else:
                 val = self._parse_primitive_value()
@@ -1104,7 +1169,7 @@ class Decoder:
             if self._peek() == "<":
                 self._skip_group()
             self._skip_value()
-        elif ch in ("[", "(", "{"):
+        elif ch in ("[", "("):
             self._skip_group()
         elif ch is not None:
             self._parse_primitive_value()
@@ -1124,9 +1189,9 @@ class Decoder:
             if ch == "/" and self._peek_next() == "*":
                 self._parse_comment_block()
                 continue
-            if ch in "<[({":
+            if ch in "<[(":
                 depth += 1
-            elif ch in ">])}":
+            elif ch in ">])":
                 depth -= 1
                 if depth <= 0:
                     self._advance(1)
@@ -1164,17 +1229,24 @@ class Decoder:
         # Check if this is an escaped identifier
         if self.text[self.i] == "`":
             self._advance(1)  # Skip the opening backtick
-            start_idx = self.i
+            chars = []
 
             while not self._eof():
-                if self.text[self.i] == "`":
-                    ident = self.text[start_idx : self.i]
+                ch = self.text[self.i]
+                if ch == "\\" and self._peek_next() in ("`", "\\"):
+                    # \` and \\ inside backticks: a name with a backtick.
+                    chars.append(self._peek_next())
+                    self._advance(2)
+                    continue
+                if ch == "`":
                     self._advance(1)  # Skip the closing backtick
-                    return ident
+                    return "".join(chars)
+                chars.append(ch)
                 self._advance(1)
 
             # If EOF is reached without a closing backtick, return what we have
-            return self.text[start_idx : self.i]
+            self._add_error("Unterminated name: expected '`'")
+            return "".join(chars)
 
         # Standard identifier logic
         start_idx = self.i
@@ -1213,24 +1285,62 @@ class Decoder:
         value = self._read_number()
         return self._create_node(value)
 
+    # Constants: the only bare values. A bare word is a name (inside ( )).
+    CONSTANTS = {"true": True, "false": False, "null": None}
+
+    def _read_constant(self) -> Any:
+        """Reads %true, %false or %null (the cursor is on '%')."""
+        start = self.i
+        self._advance(1)  # consume %
+        word = self._parse_ident()
+        if word in self.CONSTANTS:
+            return self.CONSTANTS[word]
+        self._add_error(
+            f"Unknown constant '%{word}': use %true, %false or %null", start
+        )
+        return None
+
+    def _constant_node(self, value: Any) -> Node:
+        """A node for a constant; %null is null under every type."""
+        if value is None:
+            return self._null_node()
+        return self._create_node(value)
+
+    def _null_node(self) -> Node:
+        """A null value. It never takes the record / list shape of its header
+        (null under <a:<x:number>> is null, not {})."""
+        node = Node(schema=Schema(SchemaKind.PRIMITIVE, type_name="null"), value=None)
+        self._apply_meta(node)
+        self._push_node(node)
+        return node
+
+    def _parse_constant(self) -> Node:
+        return self._constant_node(self._read_constant())
+
     def _parse_raw_string(self) -> Node:
         """
-        Parses unquoted strings (identifiers, enums, booleans) into a Node.
-        Handles: true, false, null.
+        A bare word where a value is expected (a list element, the root value,
+        the value after name:). Not AK-DATA: reported, then read the 0.3 way
+        (true / false / null as constants, other words as strings).
         """
+        start = self.i
+        backtick = self._peek() == "`"
         raw = self._parse_ident()
-
-        # 1. Resolve Keywords
-        if raw == "true":
-            value = True
-        elif raw == "false":
-            value = False
-        elif raw == "null":
-            value = None
+        if not backtick and raw in self.CONSTANTS:
+            self._add_error(
+                f"'{raw}' is a name, not a value: write the constant as %{raw}", start
+            )
+            return self._constant_node(self.CONSTANTS[raw])
+        if backtick:
+            self._add_error(
+                f"Name '{raw}' is not a value: names are written inside ( ) as name:value",
+                start,
+            )
         else:
-            value = raw
-
-        return self._create_node(value)
+            self._add_error(
+                f"Bare word '{raw}' is not a value: quote strings (\"{raw}\")", start
+            )
+        return self._create_node(raw)
 
     def _parse_primitive_value(self) -> Any:
         """
@@ -1249,7 +1359,11 @@ class Decoder:
         if ch.isdigit() or ch == "-":
             return self._read_number()
 
-        # 3. Boolean / Null / Unquoted String
+        # 3. Constant: %true %false %null
+        if ch == "%":
+            return self._read_constant()
+
+        # 4. Metadata only: a bare word, or true / false / null of 0.3
         raw = self._parse_ident()
         if raw == "true":
             return True
@@ -1593,17 +1707,18 @@ class Decoder:
         self._advance(1)
         return ch
 
-    def _add_error(self, msg: str):
+    def _add_error(self, msg: str, pos: Optional[int] = None):
         if len(self.errors) >= self.MAX_ERRORS:
             return
         if self.debug:
             self._dbg(f"ERROR: {msg}")
-        self.errors.append(DecodeError(msg, self.i, "", self.node, self.schema))
+        position = self.i if pos is None else pos
+        self.errors.append(DecodeError(msg, position, "", self.schema, self.node))
 
     def _add_warning(self, msg: str):
         if self.debug:
             self._dbg(f"WARNING: {msg}")
-        self.warnings.append(DecodeWarning(msg, self.i, "", self.node, self.schema))
+        self.warnings.append(DecodeWarning(msg, self.i, "", self.schema, self.node))
 
     def _should_abort(self) -> bool:
         return len(self.errors) >= self.MAX_ERRORS

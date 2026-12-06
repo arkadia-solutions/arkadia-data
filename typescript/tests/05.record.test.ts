@@ -17,7 +17,9 @@ describe('AK Data Record Handling', () => {
 
     const result = decode(akdText, { debug: false });
     const node = result.node;
-    expect(result.errors).toHaveLength(0);
+    expect(result.errors.map((e) => e.message)).toEqual([
+      'Type mismatch at id: header says number, value is a list',
+    ]);
 
     // 1. Check Record Meta (Outer)
     expect(node.isRecord).toBe(true);
@@ -28,7 +30,7 @@ describe('AK Data Record Handling', () => {
 
   it('should handle simple types', () => {
     // Input is a raw AKD format string representing a dictionary
-    const akdText = '{ a:"a", b:"b", c:"c", d: 3 }';
+    const akdText = '( a:"a", b:"b", c:"c", d: 3 )';
 
     // The parser infers the schema from the keys/values.
     // The encoder then outputs the inferred schema and converts the named record
@@ -51,13 +53,18 @@ describe('AK Data Record Handling', () => {
      */
     const akdText = `
         <tests: string>
-        {
+        (
          tests: 3
-        }
+        )
         `;
 
+    // A mismatch is an error; the value is kept and the encoder tags it.
+    const res = decode(akdText);
+    expect(res.errors.map((e) => e.message)).toEqual([
+      'Type mismatch at tests: header says string, value is number 3',
+    ]);
     const expected = '<tests:string>(<number> 3)';
-    assertRoundtrip(akdText, expected, false);
+    assertRoundtrip(res.node, expected, false);
   });
 
   it('should handle record positional type mismatch', () => {
@@ -74,7 +81,12 @@ describe('AK Data Record Handling', () => {
         (3)
         `;
 
+    // A mismatch is an error; the value is kept and the encoder tags it.
+    const res = decode(akdText);
+    expect(res.errors.map((e) => e.message)).toEqual([
+      'Type mismatch at tests: header says string, value is number 3',
+    ]);
     const expected = '<tests:string>(<number> 3)';
-    assertRoundtrip(akdText, expected, false);
+    assertRoundtrip(res.node, expected, false);
   });
 });

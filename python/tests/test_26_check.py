@@ -74,9 +74,14 @@ def test_one_call_and_errors_do_not_stop_the_run():
     assert r.verdict == "error" and "401" in r.error
 
 
-def test_dry_run_and_demo_exit_cleanly(capsys):
-    assert main(["--dry-run", "--no-color", "--file", str(CASES)]) == 0
-    assert main(["--demo", "--no-color", "--file", str(CASES), "--cases", "1,2"]) == 0
+def test_dry_run_and_demo_exit_cleanly(tmp_path, capsys):
+    # --out: the prompts are written as files; never into the repository.
+    out = ["--out", str(tmp_path)]
+    assert main(["--dry-run", "--no-color", "--file", str(CASES), *out]) == 0
+    assert (
+        main(["--demo", "--no-color", "--file", str(CASES), "--cases", "1,2", *out])
+        == 0
+    )
     out = capsys.readouterr().out
     assert "SUMMARY" in out and "What the notes change" in out
 
@@ -120,5 +125,18 @@ def test_prompts_are_printed_and_written(tmp_path, capsys):
             tmp_path / "prompts" / f"02{f}-{FORMS[f].lower().replace('+', '-')}.txt"
         ).read_text().strip() == c.prompts[f]
     assert "### 2D" in (tmp_path / "prompts" / "all.md").read_text()
-    assert main(["--show", "all", "--no-color", "--file", str(CASES)]) == 0
+    assert (
+        main(
+            [
+                "--show",
+                "all",
+                "--no-color",
+                "--file",
+                str(CASES),
+                "--out",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
     assert capsys.readouterr().out.count("┌─") == 20

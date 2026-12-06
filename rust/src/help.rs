@@ -31,7 +31,6 @@ pub fn screen(topic: Option<&str>) -> String {
     let mut out = String::new();
     ui::set_column(26);
     match topic {
-        Some("read" | "r" | "cat") => read(&mut out),
         Some("prompt") => prompt(&mut out),
         Some("example" | "examples" | "ex") => example(&mut out),
         Some("info" | "spec") => info(&mut out),
@@ -62,9 +61,20 @@ fn main(out: &mut String) {
         "Commands",
         &[
             opt(
-                "read",
-                "[READ] The default: show as AK-DATA, or convert with -t",
+                "prompt",
+                "[PROMPT] Copy-paste prompt for ChatGPT / Gemini / Claude",
             ),
+            opt(
+                "example",
+                "[EXAMPLE] The bundled examples (--prompt: with an AI prompt)",
+            ),
+            opt("info", "[INFO] The complete format definition, coloured"),
+        ],
+    );
+    ui::options(
+        out,
+        "Changes",
+        &[
             opt(
                 "diff",
                 "[DIFF] The changes between two documents as a patch (--info: for people)",
@@ -78,15 +88,6 @@ fn main(out: &mut String) {
                 "history",
                 "[HISTORY] Who changed what and when (like git log)",
             ),
-            opt(
-                "prompt",
-                "[PROMPT] Copy-paste prompt for ChatGPT / Gemini / Claude",
-            ),
-            opt(
-                "example",
-                "[EXAMPLE] The bundled examples (--prompt: with an AI prompt)",
-            ),
-            opt("info", "[INFO] The complete format definition, coloured"),
         ],
     );
     read_options(out);
@@ -94,6 +95,8 @@ fn main(out: &mut String) {
     live(
         out,
         &[
+            r#"ak-data '<a:number>(232)'"#,
+            r#"ak-data '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}]}' -c"#,
             r#"echo '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}]}' | ak-data -c"#,
             r#"echo '<a:number,tags:[string]>(1,["x"])' | ak-data -t json-min"#,
             r#"echo '{"a":1,"b":2} {"a":1,"b":3}' | ak-data diff -c"#,
@@ -133,38 +136,11 @@ fn main(out: &mut String) {
     );
     ui::note(
         out,
+        "Invalid AK-DATA: each problem with a caret, nothing on stdout, exit code 1 (--lenient: the partial result). Exit codes: 0 ok, 1 invalid input or a failed command, 2 wrong usage (unknown command or flag, a file that is not there).",
+    );
+    ui::note(
+        out,
         "Libraries: cargo add arkadia-data · pip install arkadia-data · npm install @arkadia/data",
-    );
-}
-
-fn read(out: &mut String) {
-    ui::banner(
-        out,
-        "Arkadia Data Tool · Read",
-        ui::GREEN,
-        "The default command (ak-data FILE = ak-data read FILE). Reads JSON or AK-DATA — a file, the text itself or stdin — and shows it as AK-DATA: laid out and coloured, or on one line with -c. -t converts to JSON or TOON, -o writes a file. AK-DATA input is laid out as it is, so comments, attributes and the history ($changes) stay; JSON input, or an encoder option, encodes the data.",
-        &meta()[..1],
-    );
-    ui::usage(out, "ak-data [read]", "", "[file | text | -] [flags]");
-    live(
-        out,
-        &[
-            r#"echo '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}]}' | ak-data read -c"#,
-            r#"ak-data '{"id":7,"tags":["new","sale"]}'"#,
-            r#"echo '<a:number,b:[string]>(1,["x","y"])' | ak-data -t json-min"#,
-            r#"echo '{"users":[{"id":1,"name":"Ada"}]}' | ak-data -t toon"#,
-        ],
-    );
-    read_options(out);
-    ui::examples(
-        out,
-        &[
-            ("ak-data data.json", "# readable AK-DATA"),
-            ("ak-data data.json -c -o data.akd", "# one line, to a file"),
-            ("ak-data data.akd -t json -o data.json", "# back to JSON"),
-            ("ak-data '<a:number>(1)' -t json", "# text"),
-            ("curl -s api/x | ak-data -c", "# from a pipe"),
-        ],
     );
 }
 
@@ -674,17 +650,35 @@ fn read_options(out: &mut String) {
                 "Drop $attributes, #tags, // … // blocks and the history",
             ),
             opt(
-                "--sizes[=n]",
-                "$size=N on lists (of n+ items): models need not count",
+                "--sizes",
+                "$size=N on every list, models need not count (--sizes=10: lists of 10+ items)",
             ),
             opt("--no-types", "Header without primitive types"),
             opt("--no-schema", "Leave out the header"),
-            opt("--prompt-output", "Structural template for model output"),
+            opt(
+                "--prompt-output",
+                "A prompt to paste for a model: answer in AK-DATA shaped like this data (instructions, format definition, header, shape)",
+            ),
+            opt(
+                "--no-instructions",
+                "With --prompt-output: only the shape (header and template)",
+            ),
+            opt(
+                "--no-definition",
+                "With --prompt-output: without the format definition",
+            ),
             opt(
                 "--canonical",
                 "Encode AK-DATA input again (what encoders write)",
             ),
-            opt("--strict", "Fail on any decode error"),
+            opt(
+                "--keep-type",
+                "Encode AK-DATA input again under its own header: every field and @Type kept",
+            ),
+            opt(
+                "--lenient",
+                "Print the partial result of invalid AK-DATA (default: error, no output)",
+            ),
         ],
     );
     ui::options(

@@ -63,7 +63,7 @@ and **14.1% fewer than TOON**.
 - [Using AK-DATA with LLMs](#using-ak-data-with-llms)
 - [Syntax in One Minute](#syntax-in-one-minute)
 - [Documentation](#documentation)
-- [What's New in 0.3](#whats-new-in-03)
+- [What's New in 0.4](#whats-new-in-04)
 
 ## Why AK-DATA?
 
@@ -79,9 +79,9 @@ orders with a nested customer and a list of items, in AK-DATA:
   paid:bool
 ]>>
 ([
-  ("ORD-1001", ("Ada", "Kraków"), [("PEN", 2), ("INK", 1)], 19.5, true),
-  ("ORD-1002", ("Alan", "Gdańsk"), [("PAD", 3)], 12.0, false),
-  ("ORD-1003", ("Grace", "Poznań"), [("PEN", 5), ("PAD", 1)], 31.25, true)
+  ("ORD-1001", ("Ada", "Kraków"), [("PEN", 2), ("INK", 1)], 19.5, %true),
+  ("ORD-1002", ("Alan", "Gdańsk"), [("PAD", 3)], 12.0, %false),
+  ("ORD-1003", ("Grace", "Poznań"), [("PEN", 5), ("PAD", 1)], 31.25, %true)
 ])
 ```
 
@@ -93,12 +93,13 @@ orders with a nested customer and a list of items, in AK-DATA:
 | **AK-DATA compact** (the same text on one line) | **105** |
 
 - `<…>` is a **header**: field names and types, written once.
-- `(…)` is a **record**: values in the order of the header.
+- `(…)` is a **record**: values in the order of the header; a value can also
+  carry its name (`(b:3)`), and `%true`, `%false`, `%null` are the constants.
 - `[…]` is a **list**; `<[…]>` declares the header of every element — the
   nested `customer` and `items` too, so nested data stays positional.
 
 A value that does not fit its header carries its own type or names
-(`<string> "12"`, `<any> {…}`), so irregular data round-trips exactly.
+(`<string> "12"`, `(temperature:0.4)`), so irregular data round-trips exactly.
 
 ## Key Features
 
@@ -209,6 +210,8 @@ text = akd.dumps(data)        # <users:<[id:number,name:string]>>([(1,"Ada"),(2,
 akd.loads(text) == data       # True
 akd.loads_any(model_reply)    # a model reply in JSON or AK-DATA
 akd.to_prompt(data)           # the format definition + <data>…</data>
+akd.answer_prompt(example)    # a prompt: answer in AK-DATA shaped like example
+akd.canonical_keep_header(text)  # encode again under the text's own header (--keep-type)
 ```
 
 ```ts
@@ -256,10 +259,22 @@ ak-data data.json -c --sizes=4 -o data.akd          # the prompt form, to a file
 | `ak-data apply DATA PATCH` | apply a patch or history entries (`-R`: undo) |
 | `ak-data history FILE` | who changed what and when, like `git log` |
 | `ak-data prompt [file]` | a copy-paste prompt for ChatGPT / Gemini / Claude |
+| `ak-data FILE.akd --keep-type` | encode the data again under the file's own header (all fields and `@Type`s kept); `--canonical` builds the header from the data |
+| `ak-data DATA.json --prompt-output` | a prompt to paste for a model: answer in AK-DATA shaped like this data (`--no-instructions`: only the shape) |
 | `ak-data example` | the 66 bundled examples (`--prompt`: with a prompt for AI) |
 | `ak-data info` | the complete format definition, every example decoded |
 
 Every command has `--help` with small examples and their output.
+
+Invalid AK-DATA is an error: each problem is shown with its line, column and a
+caret, nothing goes to stdout, and the exit code is 1 (`--lenient` prints the
+partial result instead; `--strict` is still accepted and does nothing).
+
+| exit code | |
+|---|---|
+| `0` | ok |
+| `1` | invalid input (AK-DATA or JSON) or a failed command |
+| `2` | wrong usage: an unknown command, flag or `info` section, a file that is not there |
 
 ## Changes and History
 
@@ -300,8 +315,15 @@ exist in `@arkadia/data` and in `arkadia_data::diff` as well.
 |---|---|
 | `<id:number,name:string>(1,"Ada")` | record; values follow the header order |
 | `<[id:number,tags:[string]]>[(1,["a"]),(2,[])]` | list of records sharing one header |
-| `{id:1,name:"Ada"}` | record with names (no header needed) |
-| `<any> {…}` | a value whose shape differs from the header |
+| `<a:number,b:number>(b:3)` | a value by name; the next values follow it |
+| `<a:number,b:number>(,3)` | an empty slot: field `a` is absent |
+| `(id:1,name:"Ada")` | record with names (no header needed) |
+| `%true` `%false` `%null` | constants (a bare word is a name, never a value) |
+| `<any> (…)` | a value whose shape differs from the header |
+
+Types are checked when reading: a value of another type than its field is an
+error (`Type mismatch at a: header says number, value is string "x"`) unless it
+states its own type (`<string> "x"`); `%null` fits every type.
 | `<string> "12"` | a value whose type differs from the header |
 | `` `x y` `` | a name with spaces or symbols |
 | `/* note */`, `$attr=1`, `#tag` | comments and metadata for the reader, not data |
@@ -312,6 +334,13 @@ exist in `@arkadia/data` and in `arkadia_data::diff` as well.
 - `ak-data info` — the complete definition with the grammar; every example decoded live.
 - [arkadia.solutions/akdata](https://arkadia.solutions/akdata) — playground, syntax, examples, benchmarks.
 - Files use the extension `.akd` (or `.ak-data`); in Markdown, fence AK-DATA as `` ```akd ``.
+
+## What's New in 0.4
+
+- One record form: `( … )` takes values by position, by name (`(b:3)`, `(1,c:3)`) or with empty slots (`(,3)`); `{ … }` is gone.
+- Constants are `%true`, `%false`, `%null`; the first character always says what follows.
+- Round trips keep the key order of every record.
+- Invalid input is an error with a caret (`--lenient` for the partial result); text in the 0.3 form is reported as an error.
 
 ## What's New in 0.3
 

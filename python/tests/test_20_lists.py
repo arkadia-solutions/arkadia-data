@@ -1,6 +1,7 @@
 """
-Lists of records with optional fields (one header for all of them, records
-written with only their first fields) and list sizes ($size=N metadata).
+Lists of records with optional fields (one header for all of them; a record
+leaves out the fields it does not have and names a value that is not in header
+order) and list sizes ($size=N metadata).
 The same cases are checked in typescript/tests/15.lists.test.ts and
 rust/tests/api.rs.
 """
@@ -26,7 +27,7 @@ CASES = [
                 {"id": 9, "name": "C", "email": None},
             ]
         },
-        '<cust:<[id:number,name:string,email:string]>>([(7,"Ada","a@x"),(8,"B"),(9,"C",null)])',
+        '<cust:<[id:number,name:string,email:string]>>([(7,"Ada","a@x"),(8,"B"),(9,"C",%null)])',
     ),
     (
         [
@@ -34,9 +35,17 @@ CASES = [
             {"name": "writer", "temp": 0.4},
             {"name": "reviewer"},
         ],
-        '<[name:string,steps:number,temp:number]>[("planner",12),<any> {name:"writer",temp:0.4},("reviewer")]',
+        '<[name:string,steps:number,temp:number]>[("planner",12),("writer",temp:0.4),("reviewer")]',
     ),
-    ({"a": [{"x": 1}, {"y": 2}]}, "<a:[any]>([{x:1},{y:2}])"),
+    # Key order is kept: the header follows first-seen order, a value out of
+    # header order carries its name (issue #10).
+    ([{"a": 1, "b": 2}, {"b": 3}], "<[a:number,b:number]>[(1,2),(b:3)]"),
+    ([{"a": 1, "b": 2}, {"b": 3, "a": 4}], "<[a:number,b:number]>[(1,2),(b:3,a:4)]"),
+    (
+        [{"a": 1, "b": 2, "c": 3}, {"a": 4, "c": 6}],
+        "<[a:number,b:number,c:number]>[(1,2,3),(4,c:6)]",
+    ),
+    ({"a": [{"x": 1}, {"y": 2}]}, "<a:[any]>([(x:1),(y:2)])"),
 ]
 
 SIZES = [

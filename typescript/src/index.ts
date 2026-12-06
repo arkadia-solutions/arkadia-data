@@ -54,10 +54,11 @@ export function parse(data: unknown): Node {
 /** One-line description of AK-Data for system prompts (~95 tokens). */
 export const HINT =
   'Data is in AK-Data format: <field:type,...> is a header; (v1,v2) is a ' +
-  'record whose values follow the header order; {key:value} is a named ' +
-  'record; [..] is a list; <[...]> describes every record in the list; ' +
-  '<type> before a value overrides its type; a record with fewer values has ' +
-  'only the first fields; //$size=N// is the number of items in a list.';
+  'record whose values follow the header order; name:value inside ( ) gives ' +
+  'a field by name; [..] is a list; <[...]> describes every record in the ' +
+  'list; <type> before a value overrides its type; %true %false %null are ' +
+  'constants; a record with fewer values has only the first fields; ' +
+  '//$size=N// is the number of items in a list.';
 
 export class AKDataError extends Error {
   readonly errors: unknown[];
@@ -108,6 +109,38 @@ export function loads(text: string, options: { strict?: boolean } = {}): unknown
   return result.node.dict();
 }
 
+/**
+ * The document encoded again from its data, keeping its own header: the text
+ * before the root value (comments, @Type<…> declarations, the root header with
+ * every field, used or not) and after it (the history) stays as written; the
+ * value is written as the encoder writes it under that header — positional
+ * values, names for values out of order, <type> for another type. Comments
+ * inside the value are left out. Throws AKDataError.
+ *
+ *   canonicalKeepHeader('@A<a:number,b:number,c:number>(c:2, b:1)')
+ *   // '@A<a:number,b:number,c:number>(c:2,b:1)'
+ */
+export function canonicalKeepHeader(text: string): string {
+  const decoder = new Decoder(text, '', true);
+  const result = decoder.decode();
+  if (result.errors.length) throw new AKDataError(result.errors);
+  const value = result.node.dict();
+  const encoder = new Encoder({
+    ...DEFAULT_CONFIG,
+    compact: true,
+    escapeNewLines: true,
+    includeComments: false,
+  });
+  const [start, end] = decoder.valueSpan;
+  // Decoding a value adds the fields it names to its header; the header as
+  // written comes from decoding the text before the value alone.
+  const header = new Decoder(decoder.text.slice(0, start));
+  header.decode();
+  // No header: the value stays self-describing (names, no header added).
+  const body = encoder.encodeUnder(parseDataToNode(value), header.rootSchema);
+  return decoder.text.slice(0, start).trimEnd() + body + decoder.text.slice(end);
+}
+
 /** Parse model output that may be JSON or AK-Data (code fences allowed). */
 export function loadsAny(text: string): unknown {
   let body = text.trim();
@@ -137,6 +170,7 @@ export * as diff from './diff';
 export { compact, pretty, stripMeta } from './layout';
 export type { AnswerShape, PromptFormat, PromptOptions } from './prompt';
 export {
+  answerPrompt,
   buildPrompt,
   encodeAs,
   FORMAT_DEFINITION,

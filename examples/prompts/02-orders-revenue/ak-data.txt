@@ -2,8 +2,8 @@ The data below is in AK-DATA.
 
 AK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.
 <[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.
-{key:value} is a record with names; <type> or <any> before a value overrides the header type.
-Strings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.
+In ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.
+Strings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.
 A record with fewer values than its header has only the first fields; //$size=N// before list items is their count.
 
 <data>
@@ -52,7 +52,7 @@ A record with fewer values than its header has only the first fields; //$size=N/
       ("MS-02", "Mouse", 2, 39.5)
     ],
     1024.8,
-    null
+    %null
   ),
   (
     "ORD-1004",
@@ -65,7 +65,7 @@ A record with fewer values than its header has only the first fields; //$size=N/
       ("MN-27", "Monitor 27\"", 3, 319.0)
     ],
     1502.0,
-    null
+    %null
   ),
   (
     "ORD-1005",
@@ -103,7 +103,7 @@ A record with fewer values than its header has only the first fields; //$size=N/
       ("MS-02", "Mouse", 2, 39.5)
     ],
     842.0,
-    null
+    %null
   ),
   ("ORD-1008", "delivered", (15, "Barbara Lamarr", "PT"),
    [("KB-01", "Keyboard", 2, 89.0)], 178.0, "Gift wrap, please"),
@@ -135,7 +135,7 @@ A record with fewer values than its header has only the first fields; //$size=N/
       ("HD-10", "Headset", 3, 129.9)
     ],
     756.7,
-    null
+    %null
   ),
   (
     "ORD-1013",
@@ -159,7 +159,7 @@ A record with fewer values than its header has only the first fields; //$size=N/
       ("DK-05", "Dock", 1, 199.0)
     ],
     707.2,
-    null
+    %null
   ),
   (
     "ORD-1015",
@@ -172,7 +172,7 @@ A record with fewer values than its header has only the first fields; //$size=N/
       ("HD-10", "Headset", 3, 129.9)
     ],
     1225.2,
-    null
+    %null
   )
 ])
 </data>

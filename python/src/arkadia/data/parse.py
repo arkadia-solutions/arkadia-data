@@ -91,23 +91,21 @@ def _common_type(schemas: List[Schema]) -> Optional[str]:
 
 
 def header_safe(key: str) -> bool:
-    """A header cannot spell a key with a backtick; such records are named."""
-    return "`" not in key
-
-
-def _headerable(node: Node) -> bool:
-    return all(header_safe(k) for k in node.fields)
+    """A header names every field; only the empty key has no header name
+    (a record with it is written without a header: (``:1))."""
+    return key != ""
 
 
 def _element_schema(items: List[Node]) -> Schema:
     """
     The header schema of a list.
 
-    Lists of records get the field layout shared by most of them, so those
-    records can be written positionally under one header; the others are
-    written self-describing ({key: value}). When no layout is shared by at
-    least two records (or the only one) and half of the list, the list gets
-    no record header.
+    Lists of records get one header with every field of the records, in the
+    order the fields are first seen. Under it a record writes the values that follow the
+    header order positionally and names the others (name:value), so every
+    record keeps its own key order and missing fields are simply left out.
+    A list that is mostly not records, or whose records share no field, gets
+    no record header (each record is written with its names).
     """
     first = items[0].schema
     if first.kind == SchemaKind.PRIMITIVE:
@@ -120,85 +118,22 @@ def _element_schema(items: List[Node]) -> Schema:
         # Lists: the first element sets the type; others are tagged.
         return first
 
-    counts: Dict[frozenset, int] = {}
-    layout: Dict[frozenset, Schema] = {}
-    for item in items:
-        if item.schema.kind == SchemaKind.RECORD and _headerable(item):
-            keys = frozenset(item.fields.keys())
-            counts[keys] = counts.get(keys, 0) + 1
-            layout.setdefault(keys, item.schema)
-    if not counts:
+    records = [i for i in items if i.schema.kind == SchemaKind.RECORD]
+    if not records or len(records) * 2 < len(items):
         return Schema(kind=SchemaKind.PRIMITIVE, type_name="any")
-
-    keys, count = max(counts.items(), key=lambda kv: kv[1])
-    exact = (count >= 2 or len(items) == 1) and count * 2 >= len(items)
-    union = _union_schema(items)
-    if union is not None and union[1] > (count if exact else 0):
-        return union[0]
-    if exact:
-        element = Schema(kind=SchemaKind.RECORD)
-        fitting = [
-            i
-            for i in items
-            if i.schema.kind == SchemaKind.RECORD
-            and _headerable(i)
-            and frozenset(i.fields) == keys
-        ]
-        for field in layout[keys].fields:
-            if field.kind == SchemaKind.PRIMITIVE:
-                common = _common_type(
-                    [
-                        i.fields[field.name].schema
-                        for i in fitting
-                        if field.name in i.fields
-                    ]
-                )
-                if common and common != field.type_name:
-                    field = Schema(
-                        kind=SchemaKind.PRIMITIVE, type_name=common, name=field.name
-                    )
-            element.add_field(field)
-        return element
-    return Schema(kind=SchemaKind.PRIMITIVE, type_name="any")
-
-
-def _prefix_fits(item: Node, names: List[str]) -> bool:
-    """The record's keys are exactly the first k names of a header (k >= 1)."""
-    k = len(item.fields)
-    return 1 <= k <= len(names) and set(names[:k]) == set(item.fields)
-
-
-def _union_schema(items: List[Node]):
-    """
-    A header with every field of the records — the most frequent first — under
-    which a record whose keys are its first k fields is written positionally
-    with k values (the decoder leaves the missing trailing fields out). Returns
-    (schema, number of records that fit) or None when fewer than two records,
-    or fewer than half of the list, fit.
-    """
-    # Records whose every key a header can spell (an empty key cannot be).
-    records = [
-        i
-        for i in items
-        if i.schema.kind == SchemaKind.RECORD
-        and _headerable(i)
-        and all(k != "" for k in i.fields)
-    ]
-    if len(records) < 2:
-        return None
     freq: Dict[str, int] = {}
-    first: Dict[str, int] = {}
     base: Dict[str, Schema] = {}
     for r in records:
         for name, child in r.fields.items():
+            if not header_safe(name):
+                continue
             freq[name] = freq.get(name, 0) + 1
-            if name not in first:
-                first[name] = len(first)
+            if name not in base:
                 base[name] = child.schema
-    names = sorted(freq, key=lambda n: (-freq[n], first[n]))
-    fitting = [r for r in records if _prefix_fits(r, names)]
-    if len(fitting) < 2 or len(fitting) * 2 < len(items):
-        return None
+    if not base or (len(records) >= 2 and max(freq.values()) < 2):
+        # No field shared by two records: a header would only repeat names.
+        return Schema(kind=SchemaKind.PRIMITIVE, type_name="any")
+    names = list(base)  # first-seen order
     element = Schema(kind=SchemaKind.RECORD)
     for name in names:
         field = base[name]
@@ -209,7 +144,7 @@ def _union_schema(items: List[Node]):
             if common and common != field.type_name:
                 field = Schema(kind=SchemaKind.PRIMITIVE, type_name=common, name=name)
         element.add_field(field)
-    return element, len(fitting)
+    return element
 
 
 # --------------------------------------------------------------

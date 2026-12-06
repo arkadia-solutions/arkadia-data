@@ -66,15 +66,6 @@ function parseList(arr: unknown[]): Node {
 }
 
 /**
- * The header schema of a list.
- *
- * Lists of records get the field layout shared by most of them, so those
- * records can be written positionally under one header; the others are
- * written self-describing ({key: value}). When no layout is shared by at
- * least two records (or the only one) and half of the list, the list gets
- * no record header.
- */
-/**
  * The most frequent non-null primitive type (first seen wins ties), or null
  * when there is none. Nulls never need a type tag, so they do not vote.
  */
@@ -96,15 +87,29 @@ function commonType(schemas: Schema[]): string | null {
   return best;
 }
 
-/** A header cannot spell a key with a backtick; such records are named. */
+/**
+ * A header names every field; only the empty key has no header name (a record
+ * with it is written without a header: (``:1)).
+ */
 export function headerSafe(key: string): boolean {
-  return !key.includes('`');
+  return key !== '';
 }
 
-function headerable(node: Node): boolean {
-  return Object.keys(node.fields).every(headerSafe);
-}
+// Object.hasOwn needs ES2022; fields are objects without a prototype.
+const hasOwn = (o: object, k: string): boolean =>
+  // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn is ES2022
+  Object.prototype.hasOwnProperty.call(o, k);
 
+/**
+ * The header schema of a list.
+ *
+ * Lists of records get one header with every field of the records, in the
+ * order the fields are first seen. Under it a record writes the values that
+ * follow the header order positionally and names the others (name:value), so
+ * every record keeps its own key order and missing fields are simply left out.
+ * A list that is mostly not records, or whose records share no field, gets no
+ * record header (each record is written with its names).
+ */
 function elementSchema(items: Node[]): Schema {
   const first = items[0].schema;
   if (first.kind === SchemaKind.PRIMITIVE) {
@@ -120,102 +125,27 @@ function elementSchema(items: Node[]): Schema {
     return first;
   }
 
-  const counts = new Map<string, number>();
-  const layout = new Map<string, Schema>();
-  for (const item of items) {
-    if (item.schema.kind !== SchemaKind.RECORD || !headerable(item)) continue;
-    const keys = JSON.stringify(Object.keys(item.fields).sort());
-    counts.set(keys, (counts.get(keys) || 0) + 1);
-    if (!layout.has(keys)) layout.set(keys, item.schema);
+  const records = items.filter((i) => i.schema.kind === SchemaKind.RECORD);
+  if (records.length === 0 || records.length * 2 < items.length) {
+    return new Schema(SchemaKind.PRIMITIVE, { typeName: 'any' });
   }
-
-  let bestKeys = '';
-  let bestCount = 0;
-  for (const [keys, count] of counts) {
-    if (count > bestCount) {
-      bestKeys = keys;
-      bestCount = count;
-    }
-  }
-  const exact = (bestCount >= 2 || items.length === 1) && bestCount * 2 >= items.length;
-  const union = unionSchema(items);
-  if (union && union.fitting > (exact ? bestCount : 0)) return union.schema;
-  if (exact) {
-    const element = new Schema(SchemaKind.RECORD);
-    const fitting = items.filter(
-      (i) =>
-        i.schema.kind === SchemaKind.RECORD &&
-        headerable(i) &&
-        JSON.stringify(Object.keys(i.fields).sort()) === bestKeys,
-    );
-    for (let field of layout.get(bestKeys)!.fields) {
-      if (field.kind === SchemaKind.PRIMITIVE) {
-        const common = commonType(
-          fitting
-            .filter((i) => hasOwn(i.fields, field.name))
-            .map((i) => i.fields[field.name].schema),
-        );
-        if (common && common !== field.typeName) {
-          field = new Schema(SchemaKind.PRIMITIVE, { typeName: common, name: field.name });
-        }
-      }
-      element.addField(field);
-    }
-    return element;
-  }
-  return new Schema(SchemaKind.PRIMITIVE, { typeName: 'any' });
-}
-
-// Object.hasOwn needs ES2022; fields are objects without a prototype.
-const hasOwn = (o: object, k: string): boolean =>
-  // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn is ES2022
-  Object.prototype.hasOwnProperty.call(o, k);
-
-/** The record's keys are exactly the first k names of a header (k >= 1). */
-function prefixFits(item: Node, names: string[]): boolean {
-  const keys = Object.keys(item.fields);
-  const k = keys.length;
-  if (k < 1 || k > names.length) return false;
-  const head = new Set(names.slice(0, k));
-  return keys.every((key) => head.has(key));
-}
-
-/**
- * A header with every field of the records — the most frequent first — under
- * which a record whose keys are its first k fields is written positionally with
- * k values (the decoder leaves the missing trailing fields out). Null when fewer
- * than two records, or fewer than half of the list, fit.
- */
-function unionSchema(items: Node[]): { schema: Schema; fitting: number } | null {
-  // Records whose every key a header can spell (an empty key cannot be).
-  const records = items.filter(
-    (i) =>
-      i.schema.kind === SchemaKind.RECORD &&
-      headerable(i) &&
-      Object.keys(i.fields).every((k) => k !== ''),
-  );
-  if (records.length < 2) return null;
   const freq = new Map<string, number>();
-  const base = new Map<string, Schema>();
-  const order: string[] = [];
+  const base = new Map<string, Schema>(); // first-seen order
   for (const r of records) {
     for (const [name, child] of Object.entries(r.fields)) {
+      if (!headerSafe(name)) continue;
       freq.set(name, (freq.get(name) || 0) + 1);
-      if (!base.has(name)) {
-        base.set(name, child.schema);
-        order.push(name);
-      }
+      if (!base.has(name)) base.set(name, child.schema);
     }
   }
-  const names = order
-    .map((name, i) => ({ name, i }))
-    .sort((a, b) => freq.get(b.name)! - freq.get(a.name)! || a.i - b.i)
-    .map((x) => x.name);
-  const fitting = records.filter((r) => prefixFits(r, names)).length;
-  if (fitting < 2 || fitting * 2 < items.length) return null;
+  const most = Math.max(0, ...freq.values());
+  if (base.size === 0 || (records.length >= 2 && most < 2)) {
+    // No field shared by two records: a header would only repeat names.
+    return new Schema(SchemaKind.PRIMITIVE, { typeName: 'any' });
+  }
   const element = new Schema(SchemaKind.RECORD);
-  for (const name of names) {
-    let field = base.get(name)!;
+  for (const [name, schema] of base) {
+    let field = schema;
     if (field.kind === SchemaKind.PRIMITIVE) {
       const common = commonType(
         records.filter((r) => hasOwn(r.fields, name)).map((r) => r.fields[name].schema),
@@ -226,7 +156,7 @@ function unionSchema(items: Node[]): { schema: Schema; fitting: number } | null 
     }
     element.addField(field);
   }
-  return { schema: element, fitting };
+  return element;
 }
 
 // --------------------------------------------------------------

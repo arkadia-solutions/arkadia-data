@@ -17,10 +17,9 @@ class Colors {
   static ATTR = '\x1b[93m';
 }
 
-// Object.hasOwn needs ES2022; the package targets older runtimes too.
-const hasOwn = (o: object, k: string): boolean =>
-  // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn is ES2022
-  Object.prototype.hasOwnProperty.call(o, k);
+// Words a header reads as a type; a field with such a name and no type after it
+// is written in backticks (`any` only in <[…]>: <any> is a field, <[any]> a type).
+const TYPE_WORDS = new Set(['string', 'number', 'int', 'float', 'bool', 'null', 'binary']);
 
 export class Encoder {
   private config: EncoderConfig;
@@ -83,7 +82,7 @@ export class Encoder {
     } else if (node.isRecord) {
       data = this.encodeRecord(node, baseIndent);
     } else {
-      data = this.c('null', Colors.NULL);
+      data = this.c('%null', Colors.NULL);
     }
 
     // Final Assembly: Meta -> Schema -> Data
@@ -129,7 +128,7 @@ export class Encoder {
       // Special Case: List of Records < [ ... ] >
       if (schema.element?.isRecord) {
         // We reuse the _record_fields logic but wrap in <[ ... ]>
-        const innerFields = this.encodeSchemaFields(schema.element);
+        const innerFields = this.encodeSchemaFields(schema.element, true);
 
         // FIX: Use 'pad' variable to remove spaces in compact mode
         return `${ind + prefix}<${pad}[${listMeta}${innerFields}${pad}]${pad}>`;
@@ -167,7 +166,7 @@ export class Encoder {
   }
 
   // --- Helper to deduplicate field encoding logic ---
-  private encodeSchemaFields(schema: Schema): string {
+  private encodeSchemaFields(schema: Schema, inList: boolean = false): string {
     const parts: string[] = [];
     const pad = this.config.compact ? '' : ' ';
 
@@ -179,17 +178,21 @@ export class Encoder {
         str += `${metaPrefix} `;
       }
 
-      // 3. Field Name
-      str += this.c(this.escapeIdent(field.name), Colors.KEY);
-
-      // 4. Field Type
+      // 4. Field Type: when to print the type signature
       const fieldType = this.encodeSchema(field, 0, false).trim();
-
-      // Logic to decide when to print the type signature
       const isStructure = !field.isPrimitive;
       const isExplicitPrimitive = this.config.includeType && field.typeName !== 'any';
+      const typed = Boolean(fieldType && (isStructure || isExplicitPrimitive));
 
-      if (fieldType && (isStructure || isExplicitPrimitive)) {
+      // 3. Field Name (a type word without a type after it: in backticks, or it
+      // would read as the type: <`null`> is a field, <null> a type)
+      const name =
+        !typed && (TYPE_WORDS.has(field.name) || (inList && field.name === 'any'))
+          ? `\`${field.name}\``
+          : this.escapeIdent(field.name);
+      str += this.c(name, Colors.KEY);
+
+      if (typed) {
         str += `:${this.c(fieldType, Colors.TYPE)}`;
       }
 
@@ -211,6 +214,16 @@ export class Encoder {
 
     // null decodes as null under any primitive type: no tag needed.
     if (nodeSchema.isPrimitive && nodeSchema.typeName === 'null' && expectedSchema.isPrimitive) {
+      return true;
+    }
+
+    // A binary field holds its text as a string: no tag needed.
+    if (
+      nodeSchema.isPrimitive &&
+      nodeSchema.typeName === 'string' &&
+      expectedSchema.isPrimitive &&
+      expectedSchema.typeName === 'binary'
+    ) {
       return true;
     }
 
@@ -342,9 +355,9 @@ export class Encoder {
 
   private primitiveValue(v: Primitive): string {
     if (typeof v === 'string') return this.encodeString(v);
-    if (v === true) return this.c('true', Colors.BOOL);
-    if (v === false) return this.c('false', Colors.BOOL);
-    if (v === null || v === undefined) return this.c('null', Colors.NULL);
+    if (v === true) return this.c('%true', Colors.BOOL);
+    if (v === false) return this.c('%false', Colors.BOOL);
+    if (v === null || v === undefined) return this.c('%null', Colors.NULL);
     return this.c(String(v), Colors.NUMBER);
   }
 
@@ -371,7 +384,7 @@ export class Encoder {
    * Regex: [a-zA-Z_][a-zA-Z0-9_]*
    */
   private escapeIdent(name: string): string {
-    if (!name) return '""'; // empty key: only valid in named records {"": value}
+    if (!name) return '``'; // empty key: only in a record without a header (``:1)
 
     // Standard identifier pattern
     const pattern = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
@@ -380,8 +393,9 @@ export class Encoder {
       return name;
     }
 
-    // If it doesn't match, wrap it in backticks
-    return `\`${name}\``;
+    // Otherwise in backticks; \ and ` inside are escaped (\\, \`).
+    const body = name.replace(/\\/g, '\\\\').replace(/`/g, '\\`');
+    return `\`${body}\``;
   }
 
   // -------------------------------------------------------------
@@ -399,20 +413,10 @@ export class Encoder {
   private fits(node: Node, expected: Schema | null): boolean {
     if (Encoder.isOpen(expected) || !expected) return true;
     if (!node.schema) return true;
-    if (node.isRecord) {
-      if (!expected.isRecord) return false;
-      const names = expected.fields.map((f) => f.name);
-      const keys = Object.keys(node.fields);
-      // Same names as the header, or as its first k fields (the decoder leaves
-      // the missing trailing fields out); differing values are tagged in encodeRecord.
-      const k = keys.length;
-      return (
-        k >= 1 &&
-        k <= names.length &&
-        new Set(names).size === names.length &&
-        names.slice(0, k).every((n) => hasOwn(node.fields, n))
-      );
-    }
+    // Any record can be written under a record header: values in header order
+    // are positional, the others carry their name (name:value); missing fields
+    // are left out. See encodeRecord.
+    if (node.isRecord) return expected.isRecord;
     if (node.isList) return expected.isList;
     return true;
   }
@@ -427,27 +431,20 @@ export class Encoder {
     return val;
   }
 
-  /** Key of a named record; a key with a backtick is written quoted. */
-  private recordKey(key: string): string {
-    if (!key.includes('`')) return this.escapeIdent(key);
-    const body = key
-      .replace(/\\/g, '\\\\')
-      .replace(/"/g, '\\"')
-      .replace(/\n/g, '\\n')
-      .replace(/\r/g, '\\r')
-      .replace(/\t/g, '\\t');
-    return `"${body}"`;
-  }
-
-  /** Self-describing record form {key: value} that needs no header. */
+  /** Self-describing record form (name: value) that needs no header. */
   private named(node: Node): string {
     const sep = this.config.compact ? ',' : ', ';
     const items: string[] = [];
     for (const [key, child] of Object.entries(node.fields)) {
-      const k = this.c(this.recordKey(key), Colors.KEY);
-      items.push(`${k}:${this.config.compact ? '' : ' '}${this.value(child, null)}`);
+      items.push(this.namedSlot(key, child, null));
     }
-    return `{${this.metaWrapped(node)}${items.join(sep)}}`;
+    return `(${this.metaWrapped(node)}${items.join(sep)})`;
+  }
+
+  /** name:value in a record (name: value in the readable form). */
+  private namedSlot(key: string, child: Node, expected: Schema | null): string {
+    const k = this.c(this.escapeIdent(key), Colors.KEY);
+    return `${k}:${this.config.compact ? '' : ' '}${this.value(child, expected)}`;
   }
 
   /** Elements of a nested list, without a header (it is in the parent's). */
@@ -466,6 +463,15 @@ export class Encoder {
   }
 
   /**
+   * The value alone (no header) as it is written under `schema`: values in the
+   * header's order positionally, the others by name, <type> where a value
+   * differs from its field. `null`: self-describing (names, no header).
+   */
+  public encodeUnder(node: Node, schema: Schema | null): string {
+    return this.value(node, schema);
+  }
+
+  /**
    * Encodes a nested value that the decoder will read with schema `expected`.
    * Positional forms are used only when `expected` describes the value;
    * otherwise the value describes itself (named record, tagged list).
@@ -475,7 +481,7 @@ export class Encoder {
     const anyTag = `${this.c('<any>', Colors.SCHEMA)} `;
 
     if (node.isRecord) {
-      if (!open && this.fits(node, expected)) return this.encodeRecord(node, 0, expected);
+      if (!open && expected?.isRecord) return this.encodeRecord(node, 0, expected);
       const named = this.named(node);
       return open ? named : anyTag + named;
     }
@@ -590,64 +596,63 @@ export class Encoder {
     // Positional order is the order of the schema the decoder will apply.
     const layout = expected?.isRecord ? expected : node.schema;
 
-    if (layout?.fields && layout.fields.length > 0) {
-      let fields = layout.fields;
-      if (!isPrompt) {
-        // A record that has only the first k fields of the header is written
-        // with k values (missing trailing fields stay absent).
-        let last = -1;
-        fields.forEach((f, i) => {
-          if (hasOwn(node.fields, f.name)) last = i;
-        });
-        if (last >= 0) fields = fields.slice(0, last + 1);
-      }
-      for (const fieldDef of fields) {
-        if (isPrompt) {
-          // --- PROMPT MODE: Type Label or Structural Expansion ---
-          const fieldName = this.escapeIdent(fieldDef.name);
-          let fieldValStructure: string;
+    if (isPrompt && layout?.fields && layout.fields.length > 0) {
+      for (const fieldDef of layout.fields) {
+        // --- PROMPT MODE: Type Label or Structural Expansion ---
+        const fieldName = this.escapeIdent(fieldDef.name);
+        let fieldValStructure: string;
 
-          if (fieldDef.isPrimitive) {
-            // For primitives, use the type name (e.g., "number")
-            fieldValStructure = this.c(this.getTypeLabel(fieldDef), Colors.TYPE);
-          } else {
-            // For structures (Records/Lists), recurse to get { } or [ ]
-            const dummyField = new Node(fieldDef, { value: null });
-            fieldValStructure = this.encode(dummyField, indent + this.config.indent, false).trim();
-          }
-
-          let line = `${this.c(fieldName, Colors.KEY)}: ${fieldValStructure}`;
-
-          if (fieldDef.comments && fieldDef.comments.length > 0) {
-            const comment = fieldDef.comments[0].trim();
-            line += ` ${this.c(`/* ${comment} */`, Colors.NULL)}`;
-          }
-          parts.push(line);
+        if (fieldDef.isPrimitive) {
+          // For primitives, use the type name (e.g., "number")
+          fieldValStructure = this.c(this.getTypeLabel(fieldDef), Colors.TYPE);
         } else {
-          // --- STANDARD MODE (Data values) ---
-          const fieldNode = node.fields[fieldDef.name];
-          if (fieldNode) {
-            parts.push(this.value(fieldNode, fieldDef));
-          } else {
-            parts.push(this.c('null', Colors.NULL));
-          }
+          // For structures (Records/Lists), recurse to get ( ) or [ ]
+          const dummyField = new Node(fieldDef, { value: null });
+          fieldValStructure = this.encode(dummyField, indent + this.config.indent, false).trim();
         }
+
+        let line = `${this.c(fieldName, Colors.KEY)}: ${fieldValStructure}`;
+
+        if (fieldDef.comments && fieldDef.comments.length > 0) {
+          const comment = fieldDef.comments[0].trim();
+          line += ` ${this.c(`/* ${comment} */`, Colors.NULL)}`;
+        }
+        parts.push(line);
+      }
+    } else if (layout?.fields && layout.fields.length > 0) {
+      // Values follow the header: one in header order is positional, any other
+      // carries its name and positional values continue after it. Absent fields
+      // are left out. The keys keep the record's own order.
+      const fields = layout.fields;
+      const position = new Map<string, number>();
+      fields.forEach((f, i) => {
+        if (f.name && !position.has(f.name)) position.set(f.name, i);
+      });
+      let cursor = 0;
+      for (const [key, child] of Object.entries(node.fields)) {
+        const p = key ? position.get(key) : undefined;
+        if (p !== undefined && p === cursor) parts.push(this.value(child, fields[p]));
+        else if (p !== undefined) parts.push(this.namedSlot(key, child, fields[p]));
+        else parts.push(this.namedSlot(key, child, null));
+        if (p !== undefined) cursor = p + 1;
       }
     } else if (
       !isPrompt &&
-      Object.keys(node.fields).length === 0 &&
       !(layout && (layout.comments.length || Object.keys(layout.attr).length || layout.tags.length))
     ) {
-      // An empty JSON object. (A schema carrying meta keeps "<// meta // any>(null)".)
-      return `{${innerMeta}}`;
+      // A record without a header: every value carries its name; () is an
+      // empty object.
+      const sep = this.config.compact ? ',' : ', ';
+      const items = Object.entries(node.fields).map(([k, c]) => this.namedSlot(k, c, null));
+      return `(${innerMeta}${items.join(sep)})`;
     } else {
-      parts.push(this.c('null', Colors.NULL));
+      parts.push(this.c('%null', Colors.NULL));
     }
 
     if (isPrompt) {
       const body = parts.join(`,\n${childInd}`);
       const metaStr = innerMeta ? `${childInd + innerMeta.trim()}\n` : '';
-      return `{\n${metaStr}${childInd}${body}\n${baseInd}}`;
+      return `(\n${metaStr}${childInd}${body}\n${baseInd})`;
     }
 
     const sep = this.config.compact ? ',' : ', ';

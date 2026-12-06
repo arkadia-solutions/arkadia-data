@@ -20,9 +20,9 @@ def test_decode_and_encode_primitives():
         ("-50", -50, "<number>-50"),
         ('"hello"', "hello", '<string>"hello"'),
         ('"hello world"', "hello world", '<string>"hello world"'),
-        ("true", True, "<bool>true"),
-        ("false", False, "<bool>false"),
-        ("null", None, "<null>null"),
+        ("%true", True, "<bool>%true"),
+        ("%false", False, "<bool>%false"),
+        ("%null", None, "<null>%null"),
     ]
 
     for text, expected_val, expected_enc in cases:
@@ -54,8 +54,8 @@ def test_decode_floats():
 
 
 def test_decode_named_record():
-    """Validates named records {key:value}."""
-    text = '{id: 1, name: "Test"}'
+    """Validates records with names (key:value)."""
+    text = '(id: 1, name: "Test")'
     res = decode(text, debug=True)
     assert not res.errors
 
@@ -90,24 +90,23 @@ def test_decode_positional_record():
     assert_roundtrip(node, expected, True)
 
 
-def test_decode_raw_string():
-    """Validates raw strings (unquoted) used in named records."""
-    text = "{color: red, status: active}"
-    res = decode(text, debug=True)
+def test_bare_word_is_a_name():
+    """A bare word inside ( ) is a field name with null; in a list it is an
+    error (strings are quoted) and is read as the string."""
+    res = decode("(color, status)", debug=True)
     assert not res.errors
+    assert res.node.dict() == {"color": None, "status": None}
 
-    node = res.node
-    assert node.fields["color"].value == "red"
-    assert node.fields["status"].value == "active"
-
-    assert_roundtrip(node, '<color:string,status:string>("red","active")', True)
+    res = decode("[red]")
+    assert res.errors and "quote strings" in res.errors[0].message
+    assert res.node.dict() == ["red"]
 
 
 def test_decode_escaped_quotes():
     """Validates strings containing quotes that must be escaped."""
     # Input: text: "say \"hello\"" -> In-memory value: say "hello"
     # In AKD format it should look like: text: "say \"hello\""
-    text = '{text: "say \\"hello\\""}'
+    text = '(text: "say \\"hello\\"")'
 
     res = decode(text, debug=True)
     assert not res.errors, f"Errors found: {res.errors}"
@@ -125,7 +124,7 @@ def test_decode_escaped_backslashes():
     """Validates strings containing backslashes and quotes mixed together."""
     # Input: path: "C:\\Program Files" -> Value: C:\Program Files
     # In AKD format: path: "C:\\Program Files"
-    text = '{path: "C:\\\\Program Files"}'
+    text = '(path: "C:\\\\Program Files")'
 
     res = decode(text, debug=True)
     assert not res.errors, f"Errors found: {res.errors}"
@@ -152,7 +151,7 @@ def test_escaped_identifiers_and_values():
     # Value: "C:\\Program Files" (Escaped string)
     # Key: `is - special?` (Escaped ident)
     # Value: true
-    text = '{ `File Path*`: "C:\\\\Program Files", `is - special?`: true }'
+    text = '( `File Path*`: "C:\\\\Program Files", `is - special?`: %true )'
 
     res = decode(text, debug=True)
     assert not res.errors, f"Errors found: {res.errors}"
@@ -171,7 +170,7 @@ def test_escaped_identifiers_and_values():
     # Expected output:
     # ( `File Path*`: "C:\\\\Program Files", `is - special?`: true )
     # Note: Encoder will automatically add backticks because names contain spaces/symbols.
-    expected = '<`File Path*`:string,`is - special?`:bool>("C:\\\\Program Files",true)'
+    expected = '<`File Path*`:string,`is - special?`:bool>("C:\\\\Program Files",%true)'
     assert_roundtrip(node, expected, True)
 
 
@@ -187,13 +186,13 @@ def test_deeply_nested_escaped_names():
    is_user: bool
 >
 
-{
+(
   // $`numbers of ids`=4 //
- $`attr*`=52  `Is User?`: true,
+ $`attr*`=52  `Is User?`: %true,
   `ID of the user`: "ID",
-   `is - special?`: false,
-   is_user: false
-}
+   `is - special?`: %false,
+   is_user: %false
+)
 """
-    expected = '@`User ID+`<///*Use backticks for Schema names and Attributes with spaces*/ $`attributes*`="32"// $`Attribute Special*` `Is User?`:bool,`ID of the user`:string,`is - special?`:bool,is_user:bool>(//$`numbers of ids`=4// $`attr*`=52 true,"ID",false,false)'
+    expected = '@`User ID+`<///*Use backticks for Schema names and Attributes with spaces*/ $`attributes*`="32"// $`Attribute Special*` `Is User?`:bool,`ID of the user`:string,`is - special?`:bool,is_user:bool>(//$`numbers of ids`=4// $`attr*`=52 %true,"ID",%false,%false)'
     assert_roundtrip(text, expected, True)

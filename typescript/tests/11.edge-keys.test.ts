@@ -20,7 +20,7 @@ describe('keys a header cannot spell', () => {
   });
 
   it('writes backtick keys by name and headers like Python', () => {
-    expect(dumps({ '`q`': 1 })).toBe('{"`q`":1}');
+    expect(dumps({ '`q`': 1 })).toBe('<`\\`q\\``:number>(1)');
     expect(dumps({ id: 1, name: 'x' }, { indent: 2 })).toBe('< id:number, name:string >\n(1, "x")');
   });
 });

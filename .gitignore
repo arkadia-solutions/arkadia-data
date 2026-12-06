@@ -216,11 +216,15 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# benchmark reports (make benchmark)
+# benchmark reports (make benchmark; make check run from python/)
 /reports/
+/python/reports/
 /benchmarks/
 
 # Documentation lives outside the repository (../docs/arkadia-data), never public.
 docs/
 .env.*
 !.env.example
+
+# Local scratch files (transfers, helper scripts), never committed.
+/tmp/

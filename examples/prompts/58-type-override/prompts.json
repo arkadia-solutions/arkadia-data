@@ -9,16 +9,16 @@
  "question": "Which products cannot be sold right now (no price, no stock, or stock not a number)?",
  "tokens": {
   "json": {
-   "none": 206
+   "none": 199
   },
   "toon": {
-   "none": 200
+   "none": 210
   },
   "akd": {
-   "none": 308
+   "none": 329
   },
   "akcd": {
-   "none": 298
+   "none": 322
   }
  },
  "answer": {
@@ -54,24 +54,24 @@
    "none": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\n<data>\nproducts[4]{sku,name,price,stock}:\n  KB-01,Keyboard,89,14\n  MS-02,Mouse,39.5,0\n  3001,USB cable,null,120\n  HD-10,Headset,129.9,on order\n</data>\n\nQuestion: Which products cannot be sold right now (no price, no stock, or stock not a number)?\n\nAnswer in TOON only (no prose, no code fences): blocked[N]{name}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<products:<[sku:string, name:string, price:number, stock:number]>>\n([\n  (\"KB-01\", \"Keyboard\", 89.0, 14),\n  (\"MS-02\", \"Mouse\", 39.5, 0),\n  (<number> 3001, \"USB cable\", null, 120),\n  (\"HD-10\", \"Headset\", 129.9, <string> \"on order\")\n])\n</data>\n\nQuestion: Which products cannot be sold right now (no price, no stock, or stock not a number)?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<blocked:<[name:string]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<products:<[sku:string, name:string, price:number, stock:number]>>\n([\n  (\"KB-01\", \"Keyboard\", 89.0, 14),\n  (\"MS-02\", \"Mouse\", 39.5, 0),\n  (<number> 3001, \"USB cable\", %null, 120),\n  (\"HD-10\", \"Headset\", 129.9, <string> \"on order\")\n])\n</data>\n\nQuestion: Which products cannot be sold right now (no price, no stock, or stock not a number)?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<blocked:<[name:string]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<products:<[sku:string,name:string,price:number,stock:number]>>([(\"KB-01\",\"Keyboard\",89.0,14),(\"MS-02\",\"Mouse\",39.5,0),(<number> 3001,\"USB cable\",null,120),(\"HD-10\",\"Headset\",129.9,<string> \"on order\")])\n</data>\n\nQuestion: Which products cannot be sold right now (no price, no stock, or stock not a number)?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<blocked:<[name:string]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<products:<[sku:string,name:string,price:number,stock:number]>>([(\"KB-01\",\"Keyboard\",89.0,14),(\"MS-02\",\"Mouse\",39.5,0),(<number> 3001,\"USB cable\",%null,120),(\"HD-10\",\"Headset\",129.9,<string> \"on order\")])\n</data>\n\nQuestion: Which products cannot be sold right now (no price, no stock, or stock not a number)?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<blocked:<[name:string]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 152
+   "none": 143
   },
   "toon": {
-   "none": 60
+   "none": 59
   },
   "akd": {
-   "none": 92
+   "none": 89
   },
   "akcd": {
-   "none": 76
+   "none": 74
   }
  },
  "expected_answers": {
@@ -80,8 +80,8 @@
   "toon": "blocked[3]{name}:\n  Mouse\n  USB cable\n  Headset"
  },
  "answer_tokens": {
-  "json": 44,
-  "akcd": 21,
-  "toon": 17
+  "json": 43,
+  "akcd": 17,
+  "toon": 13
  }
 }

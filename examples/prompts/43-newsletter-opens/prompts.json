@@ -10,28 +10,28 @@
  "question": "Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.",
  "tokens": {
   "json": {
-   "none": 421,
-   "comments": 458,
-   "attributes": 450,
-   "both": 487
+   "none": 392,
+   "comments": 429,
+   "attributes": 424,
+   "both": 461
   },
   "toon": {
-   "none": 276,
-   "comments": 313,
-   "attributes": 305,
-   "both": 342
+   "none": 277,
+   "comments": 314,
+   "attributes": 309,
+   "both": 346
   },
   "akd": {
-   "none": 400,
-   "comments": 425,
-   "attributes": 415,
-   "both": 437
+   "none": 397,
+   "comments": 421,
+   "attributes": 412,
+   "both": 433
   },
   "akcd": {
-   "none": 365,
-   "comments": 386,
-   "attributes": 375,
-   "both": 398
+   "none": 383,
+   "comments": 403,
+   "attributes": 393,
+   "both": 415
   }
  },
  "answer": {
@@ -82,42 +82,42 @@
    "both": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\nNotes about the data:\n- `campaigns.open`: open rate in per mille (312 = 31.2 %)\n- `campaigns.click`: click rate in per mille\n\nAttributes of the data:\n- `campaigns.open`: $unit=\"permille\"\n- `campaigns.click`: $unit=\"permille\"\n\n<data>\ncampaigns[10]{campaign,sent,open,click}:\n  NL-01,7826,211,15\n  NL-02,3718,257,68\n  NL-03,4459,126,87\n  NL-04,5217,154,65\n  NL-05,4581,138,69\n  NL-06,7185,176,22\n  NL-07,3224,245,50\n  NL-08,3464,176,23\n  NL-09,7457,308,83\n  NL-10,8220,128,77\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in TOON only (no prose, no code fences): good[N]{campaign,open_pct}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string, sent:number, open:number, click:number]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
-   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[\n  campaign:string,\n  sent:number,\n  open:number /* open rate in per mille (312 = 31.2 %) */,\n  click:number /* click rate in per mille */\n]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
-   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[\n  campaign:string,\n  sent:number,\n  open:number $unit=\"permille\",\n  click:number $unit=\"permille\"\n]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
-   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[\n  campaign:string,\n  sent:number,\n  open:number $unit=\"permille\" /* open rate in per mille (312 = 31.2 %) */,\n  click:number $unit=\"permille\" /* click rate in per mille */\n]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string, sent:number, open:number, click:number]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
+   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[\n  campaign:string,\n  sent:number,\n  open:number /* open rate in per mille (312 = 31.2 %) */,\n  click:number /* click rate in per mille */\n]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
+   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[\n  campaign:string,\n  sent:number,\n  open:number $unit=\"permille\",\n  click:number $unit=\"permille\"\n]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
+   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[\n  campaign:string,\n  sent:number,\n  open:number $unit=\"permille\" /* open rate in per mille (312 = 31.2 %) */,\n  click:number $unit=\"permille\" /* click rate in per mille */\n]>>\n([\n  (\"NL-01\", 7826, 211, 15),\n  (\"NL-02\", 3718, 257, 68),\n  (\"NL-03\", 4459, 126, 87),\n  (\"NL-04\", 5217, 154, 65),\n  (\"NL-05\", 4581, 138, 69),\n  (\"NL-06\", 7185, 176, 22),\n  (\"NL-07\", 3224, 245, 50),\n  (\"NL-08\", 3464, 176, 23),\n  (\"NL-09\", 7457, 308, 83),\n  (\"NL-10\", 8220, 128, 77)\n])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number,click:number]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
-   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number /* open rate in per mille (312 = 31.2 %) */,click:number /* click rate in per mille */]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
-   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number $unit=\"permille\",click:number $unit=\"permille\"]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
-   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number $unit=\"permille\" /* open rate in per mille (312 = 31.2 %) */,click:number $unit=\"permille\" /* click rate in per mille */]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number,click:number]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
+   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number /* open rate in per mille (312 = 31.2 %) */,click:number /* click rate in per mille */]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
+   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number $unit=\"permille\",click:number $unit=\"permille\"]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n",
+   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<campaigns:<[campaign:string,sent:number,open:number $unit=\"permille\" /* open rate in per mille (312 = 31.2 %) */,click:number $unit=\"permille\" /* click rate in per mille */]>>([(\"NL-01\",7826,211,15),(\"NL-02\",3718,257,68),(\"NL-03\",4459,126,87),(\"NL-04\",5217,154,65),(\"NL-05\",4581,138,69),(\"NL-06\",7185,176,22),(\"NL-07\",3224,245,50),(\"NL-08\",3464,176,23),(\"NL-09\",7457,308,83),(\"NL-10\",8220,128,77)])\n</data>\n\nQuestion: Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<good:<[campaign:string,open_pct:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 360,
-   "comments": 360,
-   "attributes": 360,
-   "both": 360
+   "none": 330,
+   "comments": 330,
+   "attributes": 330,
+   "both": 330
   },
   "toon": {
-   "none": 133,
-   "comments": 133,
-   "attributes": 133,
-   "both": 133
+   "none": 124,
+   "comments": 124,
+   "attributes": 124,
+   "both": 124
   },
   "akd": {
-   "none": 180,
-   "comments": 205,
-   "attributes": 195,
-   "both": 217
+   "none": 153,
+   "comments": 177,
+   "attributes": 168,
+   "both": 189
   },
   "akcd": {
-   "none": 139,
-   "comments": 160,
-   "attributes": 149,
-   "both": 172
+   "none": 132,
+   "comments": 152,
+   "attributes": 142,
+   "both": 164
   }
  },
  "expected_answers": {
@@ -126,8 +126,8 @@
   "toon": "good[2]{campaign,open_pct}:\n  NL-09,30.8\n  NL-02,25.7"
  },
  "answer_tokens": {
-  "json": 55,
-  "akcd": 31,
-  "toon": 27
+  "json": 53,
+  "akcd": 30,
+  "toon": 26
  }
 }

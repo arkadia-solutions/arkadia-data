@@ -19,9 +19,9 @@ describe('AK Data Primitives', () => {
     ['-50', -50, '<number>-50'],
     ['"hello"', 'hello', '<string>"hello"'],
     ['"hello world"', 'hello world', '<string>"hello world"'],
-    ['true', true, '<bool>true'],
-    ['false', false, '<bool>false'],
-    ['null', null, '<null>null'],
+    ['%true', true, '<bool>%true'],
+    ['%false', false, '<bool>%false'],
+    ['%null', null, '<null>%null'],
   ])('should decode and encode primitive: %s', (text, expectedVal, expectedEnc) => {
     // 1. DECODE
     // We pass an options object (assuming the latest signature: decode(text, { debug: false }))
@@ -53,7 +53,7 @@ describe('AK Data Primitives', () => {
   });
 
   it('should decode named record', () => {
-    const text = '{id: 1, name: "Test"}';
+    const text = '(id: 1, name: "Test")';
     const res = decode(text, { debug: false });
     expect(res.errors).toHaveLength(0);
 
@@ -82,16 +82,14 @@ describe('AK Data Primitives', () => {
     assertRoundtrip(node, '<_0:number,_1:string>(10,"Alice")', false);
   });
 
-  it('should decode raw string', () => {
-    const text = '{color: red, status: active}';
-    const res = decode(text, { debug: false });
+  it('reads a bare word in ( ) as a name and rejects it in a list', () => {
+    const res = decode('(color, status)', { debug: false });
     expect(res.errors).toHaveLength(0);
+    expect(res.node.dict()).toEqual({ color: null, status: null });
 
-    const node = res.node;
-    expect(node.fields.color.value).toBe('red');
-    expect(node.fields.status.value).toBe('active');
-
-    assertRoundtrip(node, '<color:string,status:string>("red","active")', false);
+    const list = decode('[red]');
+    expect(list.errors[0].message).toContain('quote strings');
+    expect(list.node.dict()).toEqual(['red']);
   });
 });
 
@@ -100,7 +98,7 @@ describe('String Escaping', () => {
     // Input: { text: "say \"hello\"" }
     // In-memory value: say "hello"
     // Note: In JS string literals, we need extra backslashes to represent a literal backslash.
-    const text = '{ text: "say \\"hello\\"" }';
+    const text = '( text: "say \\"hello\\"" )';
 
     const res = decode(text, { debug: false });
     expect(res.errors).toHaveLength(0);
@@ -118,7 +116,7 @@ describe('String Escaping', () => {
     // Input: { path: "C:\\Program Files" }
     // In-memory value: C:\Program Files
     // Note: "C:\\\\Program Files" in JS literal becomes C:\\Program Files in the string
-    const text = '{ path: "C:\\\\Program Files" }';
+    const text = '( path: "C:\\\\Program Files" )';
 
     const res = decode(text, { debug: false });
     expect(res.errors).toHaveLength(0);
@@ -151,13 +149,13 @@ describe('String Escaping', () => {
     is_user: bool
 >
 
-{
+(
   // $\`numbers of ids\`=4 //
-  $\`attr*\`=52  \`Is User?\`: true,
+  $\`attr*\`=52  \`Is User?\`: %true,
   \`ID of the user\`: "ID",
-    \`is - special?\`: false,
-    is_user: false
-}`;
+    \`is - special?\`: %false,
+    is_user: %false
+)`;
 
     // The expected output follows the AK Data rules:
     // - Metadata wrapped in // ... //
@@ -165,7 +163,7 @@ describe('String Escaping', () => {
     // - Booleans and Numbers as literals
     // - Identifiers escaped only if necessary
     const expected =
-      `@\`User ID+\`<///*Use backticks for Schema names and Attributes with spaces*/ $\`attributes*\`="32"// \`Is User?\`:bool,$\`Attribute Special*\` \`ID of the user\`:string,\`is - special?\`:bool,is_user:bool>(//$\`numbers of ids\`=4// $\`attr*\`=52 true,"ID",false,false)`.trim();
+      `@\`User ID+\`<///*Use backticks for Schema names and Attributes with spaces*/ $\`attributes*\`="32"// \`Is User?\`:bool,$\`Attribute Special*\` \`ID of the user\`:string,\`is - special?\`:bool,is_user:bool>(//$\`numbers of ids\`=4// $\`attr*\`=52 %true,"ID",%false,%false)`.trim();
 
     assertRoundtrip(text, expected, false);
   });

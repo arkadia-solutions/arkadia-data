@@ -847,7 +847,8 @@ pub fn commit(text: &str, data: &Value, info: &Info) -> Result<String, crate::Er
 /// with their own inline header (`<id:number>(4)`).
 pub fn value_akd(v: Option<&Value>) -> String {
     match v {
-        None | Some(Value::Null) => "null".to_string(),
+        None | Some(Value::Null) => "%null".to_string(),
+        Some(Value::Bool(b)) => format!("%{b}"),
         Some(v) if scalar(v) => json(v),
         Some(v) => encode(v, &EncodeOptions::compact()),
     }

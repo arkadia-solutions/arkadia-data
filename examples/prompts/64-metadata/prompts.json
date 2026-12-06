@@ -10,28 +10,28 @@
  "question": "What is the total monthly revenue (mrr) per plan? Highest first.",
  "tokens": {
   "json": {
-   "none": 205,
-   "comments": 224,
-   "attributes": 248,
-   "both": 267
+   "none": 185,
+   "comments": 204,
+   "attributes": 232,
+   "both": 251
   },
   "toon": {
-   "none": 196,
-   "comments": 215,
-   "attributes": 239,
-   "both": 258
+   "none": 195,
+   "comments": 214,
+   "attributes": 242,
+   "both": 261
   },
   "akd": {
-   "none": 293,
-   "comments": 310,
-   "attributes": 331,
-   "both": 343
+   "none": 311,
+   "comments": 328,
+   "attributes": 353,
+   "both": 365
   },
   "akcd": {
-   "none": 276,
-   "comments": 291,
-   "attributes": 310,
-   "both": 325
+   "none": 301,
+   "comments": 313,
+   "attributes": 338,
+   "both": 350
   }
  },
  "answer": {
@@ -85,41 +85,41 @@
    "both": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\nNotes about the data:\n- primary key\n- monthly revenue, EUR\n- trial ended\n\nAttributes of the data:\n- $source=\"crm\" $exported=\"2026-10-29\" #snapshot\n- $values=\"free|pro|team\"\n- #enterprise\n- #enterprise\n\n<data>\ncustomers[4]{id,name,plan,mrr}:\n  1,Acme,team,1200\n  2,Globex,pro,99\n  3,Initech,free,0\n  4,Umbrella,team,2400\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in TOON only (no prose, no code fences): mrr[N]{plan,mrr}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[id:number, name:string, plan:string, mrr:number]>>\n([\n  (1, \"Acme\", \"team\", 1200),\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0),\n  (4, \"Umbrella\", \"team\", 2400)\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
-   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[\n  id:number /* primary key */,\n  name:string,\n  plan:string,\n  mrr:number /* monthly revenue, EUR */\n]>>\n([\n  (1, \"Acme\", \"team\", 1200),\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0) /* trial ended */,\n  (4, \"Umbrella\", \"team\", 2400)\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
-   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot //\n<customers:<[\n  id:number,\n  name:string,\n  plan:string $values=\"free|pro|team\",\n  mrr:number\n]>>\n([\n  (1, \"Acme\", \"team\", 1200) #enterprise,\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0),\n  (4, \"Umbrella\", \"team\", 2400) #enterprise\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
-   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot //\n<customers:<[\n  id:number /* primary key */,\n  name:string,\n  plan:string $values=\"free|pro|team\",\n  mrr:number /* monthly revenue, EUR */\n]>>\n([\n  (1, \"Acme\", \"team\", 1200) #enterprise,\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0) /* trial ended */,\n  (4, \"Umbrella\", \"team\", 2400) #enterprise\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[id:number, name:string, plan:string, mrr:number]>>\n([\n  (1, \"Acme\", \"team\", 1200),\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0),\n  (4, \"Umbrella\", \"team\", 2400)\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
+   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[\n  id:number /* primary key */,\n  name:string,\n  plan:string,\n  mrr:number /* monthly revenue, EUR */\n]>>\n([\n  (1, \"Acme\", \"team\", 1200),\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0) /* trial ended */,\n  (4, \"Umbrella\", \"team\", 2400)\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
+   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot //\n<customers:<[\n  id:number,\n  name:string,\n  plan:string $values=\"free|pro|team\",\n  mrr:number\n]>>\n([\n  (1, \"Acme\", \"team\", 1200) #enterprise,\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0),\n  (4, \"Umbrella\", \"team\", 2400) #enterprise\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
+   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot //\n<customers:<[\n  id:number /* primary key */,\n  name:string,\n  plan:string $values=\"free|pro|team\",\n  mrr:number /* monthly revenue, EUR */\n]>>\n([\n  (1, \"Acme\", \"team\", 1200) #enterprise,\n  (2, \"Globex\", \"pro\", 99),\n  (3, \"Initech\", \"free\", 0) /* trial ended */,\n  (4, \"Umbrella\", \"team\", 2400) #enterprise\n])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[id:number,name:string,plan:string,mrr:number]>>([(1,\"Acme\",\"team\",1200),(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0),(4,\"Umbrella\",\"team\",2400)])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
-   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[id:number /* primary key */,name:string,plan:string,mrr:number /* monthly revenue, EUR */]>>([(1,\"Acme\",\"team\",1200),(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0) /* trial ended */,(4,\"Umbrella\",\"team\",2400)])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
-   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot // <customers:<[id:number,name:string,plan:string $values=\"free|pro|team\",mrr:number]>>([(1,\"Acme\",\"team\",1200) #enterprise,(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0),(4,\"Umbrella\",\"team\",2400) #enterprise])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
-   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot // <customers:<[id:number /* primary key */,name:string,plan:string $values=\"free|pro|team\",mrr:number /* monthly revenue, EUR */]>>([(1,\"Acme\",\"team\",1200) #enterprise,(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0) /* trial ended */,(4,\"Umbrella\",\"team\",2400) #enterprise])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[id:number,name:string,plan:string,mrr:number]>>([(1,\"Acme\",\"team\",1200),(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0),(4,\"Umbrella\",\"team\",2400)])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
+   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<customers:<[id:number /* primary key */,name:string,plan:string,mrr:number /* monthly revenue, EUR */]>>([(1,\"Acme\",\"team\",1200),(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0) /* trial ended */,(4,\"Umbrella\",\"team\",2400)])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
+   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot // <customers:<[id:number,name:string,plan:string $values=\"free|pro|team\",mrr:number]>>([(1,\"Acme\",\"team\",1200) #enterprise,(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0),(4,\"Umbrella\",\"team\",2400) #enterprise])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n",
+   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $source=\"crm\" $exported=\"2026-10-29\" #snapshot // <customers:<[id:number /* primary key */,name:string,plan:string $values=\"free|pro|team\",mrr:number /* monthly revenue, EUR */]>>([(1,\"Acme\",\"team\",1200) #enterprise,(2,\"Globex\",\"pro\",99),(3,\"Initech\",\"free\",0) /* trial ended */,(4,\"Umbrella\",\"team\",2400) #enterprise])\n</data>\n\nQuestion: What is the total monthly revenue (mrr) per plan? Highest first.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<mrr:<[plan:string,mrr:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 147,
-   "comments": 147,
-   "attributes": 147,
-   "both": 147
-  },
-  "toon": {
-   "none": 57,
-   "comments": 57,
-   "attributes": 57,
-   "both": 57
-  },
-  "akd": {
-   "none": 78,
-   "comments": 95,
-   "attributes": 117,
+   "none": 129,
+   "comments": 129,
+   "attributes": 129,
    "both": 129
   },
+  "toon": {
+   "none": 48,
+   "comments": 48,
+   "attributes": 48,
+   "both": 48
+  },
+  "akd": {
+   "none": 73,
+   "comments": 90,
+   "attributes": 115,
+   "both": 127
+  },
   "akcd": {
-   "none": 55,
-   "comments": 70,
-   "attributes": 90,
+   "none": 56,
+   "comments": 68,
+   "attributes": 93,
    "both": 105
   }
  },
@@ -129,8 +129,8 @@
   "toon": "mrr[2]{plan,mrr}:\n  team,3600\n  pro,99"
  },
  "answer_tokens": {
-  "json": 49,
-  "akcd": 23,
-  "toon": 20
+  "json": 42,
+  "akcd": 21,
+  "toon": 17
  }
 }

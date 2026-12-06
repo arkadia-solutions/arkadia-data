@@ -39,7 +39,7 @@ class Parser {
     while (this.i < this.s.length) {
       const c = this.s[this.i++];
       out += c;
-      if (c === '\\' && q === '"' && this.i < this.s.length) {
+      if (c === '\\' && this.i < this.s.length) {
         out += this.s[this.i++];
         continue;
       }

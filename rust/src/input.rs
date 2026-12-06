@@ -41,7 +41,7 @@ impl Kind {
 fn looks_like_data(arg: &str) -> bool {
     let t = arg.trim_start();
     t.starts_with("```")
-        || t.starts_with(['{', '[', '<', '(', '"', '@', '`', '$', '#'])
+        || t.starts_with(['{', '[', '<', '(', '"', '@', '`', '$', '#', '%'])
         || t.starts_with("//")
         || t.starts_with("/*")
         || matches!(t.trim(), "true" | "false" | "null")
@@ -57,6 +57,13 @@ fn stdin() -> Result<String> {
 }
 
 /// The text of one source and a name for messages.
+/// Marks an error as wrong usage (exit code 2), e.g. a file that is not there.
+pub const USAGE: &str = "\u{1}";
+
+pub fn usage(message: String) -> String {
+    format!("{USAGE}{message}")
+}
+
 pub fn source(arg: Option<&str>) -> Result<(String, String)> {
     let (name, raw) = match arg {
         None | Some("-") => ("stdin".to_string(), stdin()?),
@@ -66,9 +73,9 @@ pub fn source(arg: Option<&str>) -> Result<(String, String)> {
         ),
         Some(a) if looks_like_data(a) => ("text".to_string(), a.to_string()),
         Some(a) => {
-            return Err(format!(
+            return Err(usage(format!(
                 "cannot read {a}: no such file (text works too: ak-data '{{\"a\":1}}')"
-            ))
+            )))
         }
     };
     Ok((name, raw.trim_start_matches('\u{feff}').to_string()))
@@ -128,7 +135,9 @@ pub struct Parsed {
     pub value: Value,
     pub json: bool,
     /// Decode problems (AK-DATA read leniently).
-    pub errors: Vec<String>,
+    pub errors: Vec<akd::DecodeError>,
+    /// The text the error positions refer to (ANSI colours removed).
+    pub text: String,
 }
 
 /// Reads `text` as JSON or AK-DATA (`kind`).
@@ -140,22 +149,74 @@ pub fn parse(text: &str, kind: Kind) -> Result<Parsed> {
                 value,
                 json: true,
                 errors: vec![],
+                text: String::new(),
             })
             .map_err(|e| format!("not valid JSON: {e}")),
         Kind::Auto if json_ok().is_ok() => Ok(Parsed {
             value: json_ok().unwrap_or(Value::Null),
             json: true,
             errors: vec![],
+            text: String::new(),
         }),
         _ => {
             let d = akd::decode_lenient(text);
             Ok(Parsed {
                 value: d.value,
                 json: false,
-                errors: d.errors.iter().map(ToString::to_string).collect(),
+                errors: d.errors,
+                text: akd::strip_ansi(text),
             })
         }
     }
+}
+
+/// Decode errors for people: the message, its line and column, the line of
+/// text and a caret under the position (at most `limit` errors).
+///
+/// ```text
+/// line 1, col 23: Field 'b' is given twice
+///   <a:number,b:number>(b:1,b:2)
+///                           ^
+/// ```
+pub fn explain(text: &str, errors: &[akd::DecodeError], limit: usize) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::new();
+    for e in errors.iter().take(limit) {
+        let pos = e.position.min(chars.len());
+        let start = chars[..pos]
+            .iter()
+            .rposition(|&c| c == '\n')
+            .map_or(0, |i| i + 1);
+        let end = chars[pos..]
+            .iter()
+            .position(|&c| c == '\n')
+            .map_or(chars.len(), |i| pos + i);
+        let line_no = chars[..start].iter().filter(|&&c| c == '\n').count() + 1;
+        let col = pos - start;
+        // A long line: a window of 30 characters before and 40 after.
+        let from = col.saturating_sub(30);
+        let to = (col + 40).min(end - start);
+        let mut shown: String = chars[start + from..start + to].iter().collect();
+        let mut caret = col - from;
+        if from > 0 {
+            shown.insert(0, '…');
+            caret += 1;
+        }
+        if to < end - start {
+            shown.push('…');
+        }
+        out.push_str(&format!(
+            "line {line_no}, col {}: {}\n  {}\n  {}^\n",
+            col + 1,
+            e.message,
+            shown.replace('\t', " "),
+            " ".repeat(caret)
+        ));
+    }
+    if errors.len() > limit {
+        out.push_str(&format!("… and {} more\n", errors.len() - limit));
+    }
+    out
 }
 
 /// The two documents of `diff` / `merge` / `apply`: two arguments, or one
@@ -204,6 +265,17 @@ mod tests {
             looks_like_data("{\"a\":1}") && looks_like_data("```x```") && looks_like_data("42")
         );
         assert!(!looks_like_data("data.json") && !looks_like_data("/tmp/x.json"));
+    }
+
+    #[test]
+    fn explains_an_error_with_a_caret() {
+        let text = "<a:number,b:number>(b:1,b:2)";
+        let d = akd::decode_lenient(text);
+        let shown = explain(text, &d.errors, 3);
+        assert_eq!(
+            shown,
+            "line 1, col 25: Field 'b' is given twice\n  <a:number,b:number>(b:1,b:2)\n                          ^\n"
+        );
     }
 
     #[test]

@@ -49,17 +49,11 @@ def colorize(text: str) -> str:
     text = text.replace("(", BLUE + "(" + RESET)
     text = text.replace(")", BLUE + ")" + RESET)
 
-    # 6. Named-record braces: {}
-    text = text.replace("{", GREEN + "{" + RESET)
-    text = text.replace("}", GREEN + "}" + RESET)
-
     # 7. Numbers
     text = re.sub(r"\b\d+(\.\d+)?\b", lambda m: MAGENTA + m.group(0) + RESET, text)
 
-    # 8. true / false / null
-    text = re.sub(r"\btrue\b", BLUE + "true" + RESET, text)
-    text = re.sub(r"\bfalse\b", BLUE + "false" + RESET, text)
-    text = re.sub(r"\bnull\b", BLUE + "null" + RESET, text)
+    # 8. %true / %false / %null
+    text = re.sub(r"%(true|false|null)\b", lambda m: GREEN + m.group(0) + RESET, text)
 
     # 9. Comments /.../
     text = re.sub(r"/[^/]+/", lambda m: YELLOW + m.group(0) + RESET, text)

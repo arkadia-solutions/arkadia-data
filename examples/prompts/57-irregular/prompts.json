@@ -2,23 +2,23 @@
  "id": 57,
  "slug": "irregular",
  "title": "Irregular data: a record that does not fit the header",
- "description": "The third agent has temperature instead of max_steps, so it is written as <any> {key:value} with its own keys — still lossless.",
+ "description": "The third agent has temperature instead of max_steps: the header lists every field, and the record gives temperature by name (temperature:0.2) — still lossless.",
  "tags": [
   "feature"
  ],
  "question": "Which agent can use the most tools, and how many?",
  "tokens": {
   "json": {
-   "none": 213
+   "none": 205
   },
   "toon": {
    "none": 233
   },
   "akd": {
-   "none": 324
+   "none": 349
   },
   "akcd": {
-   "none": 304
+   "none": 327
   }
  },
  "answer": {
@@ -53,24 +53,24 @@
    "none": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\n<data>\nservice: workspace\nagents[3]:\n  - name: planner\n    tools[3]: search,files,calendar\n    max_steps: 12\n  - name: writer\n    tools[1]: files\n    max_steps: 6\n  - name: reviewer\n    tools[2]: files,search\n    temperature: 0.2\nlimits:\n  tokens: 120000\n  retries[3]: 1,5,30\nstorage: null\n</data>\n\nQuestion: Which agent can use the most tools, and how many?\n\nAnswer in TOON only (no prose, no code fences): agent[N]{name,tools}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<\n  service:string,\n  agents:<[name:string, tools:[string], max_steps:number]>,\n  limits:<tokens:number, retries:[number]>,\n  storage:null\n>\n(\n  \"workspace\",\n  [\n    (\"planner\", [\"search\", \"files\", \"calendar\"], 12),\n    (\"writer\", [\"files\"], 6),\n    <any> {name:\"reviewer\", tools:[\"files\", \"search\"], temperature:0.2}\n  ],\n  (120000, [1, 5, 30]),\n  null\n)\n</data>\n\nQuestion: Which agent can use the most tools, and how many?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<agent:<[name:string,tools:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<\n  service:string,\n  agents:<[name:string, tools:[string], max_steps:number, temperature:number]>,\n  limits:<tokens:number, retries:[number]>,\n  storage:null\n>\n(\n  \"workspace\",\n  [\n    (\"planner\", [\"search\", \"files\", \"calendar\"], 12),\n    (\"writer\", [\"files\"], 6),\n    (\"reviewer\", [\"files\", \"search\"], temperature:0.2)\n  ],\n  (120000, [1, 5, 30]),\n  %null\n)\n</data>\n\nQuestion: Which agent can use the most tools, and how many?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<agent:<[name:string,tools:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<service:string,agents:<[name:string,tools:[string],max_steps:number]>,limits:<tokens:number,retries:[number]>,storage:null>(\"workspace\",[(\"planner\",[\"search\",\"files\",\"calendar\"],12),(\"writer\",[\"files\"],6),<any> {name:\"reviewer\",tools:[\"files\",\"search\"],temperature:0.2}],(120000,[1,5,30]),null)\n</data>\n\nQuestion: Which agent can use the most tools, and how many?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<agent:<[name:string,tools:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<service:string,agents:<[name:string,tools:[string],max_steps:number,temperature:number]>,limits:<tokens:number,retries:[number]>,storage:null>(\"workspace\",[(\"planner\",[\"search\",\"files\",\"calendar\"],12),(\"writer\",[\"files\"],6),(\"reviewer\",[\"files\",\"search\"],temperature:0.2)],(120000,[1,5,30]),%null)\n</data>\n\nQuestion: Which agent can use the most tools, and how many?\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<agent:<[name:string,tools:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 161
+   "none": 152
   },
   "toon": {
-   "none": 99
+   "none": 89
   },
   "akd": {
-   "none": 113
+   "none": 114
   },
   "akcd": {
-   "none": 87
+   "none": 85
   }
  },
  "expected_answers": {
@@ -79,8 +79,8 @@
   "toon": "agent[1]{name,tools}:\n  planner,3"
  },
  "answer_tokens": {
-  "json": 27,
-  "akcd": 17,
-  "toon": 13
+  "json": 25,
+  "akcd": 16,
+  "toon": 12
  }
 }

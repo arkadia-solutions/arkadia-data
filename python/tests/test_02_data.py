@@ -36,7 +36,7 @@ def test_round_trip_consistency():
         {"id": 2, "active": False, "tags": ["c"]},
     ]
     expected = (
-        '<[id:number,active:bool,tags:[string]]>[(1,true,["a","b"]),(2,false,["c"])]'
+        '<[id:number,active:bool,tags:[string]]>[(1,%true,["a","b"]),(2,%false,["c"])]'
     )
 
     # 1. Encode

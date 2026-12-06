@@ -175,7 +175,10 @@ describe('AK List Handling', () => {
 
     const result = decode(akdText, { debug: false });
     const node = result.node;
-    expect(result.errors).toHaveLength(0);
+    // A type mismatch is reported; the value is kept as written.
+    expect(result.errors.map((e) => e.message)).toEqual([
+      'Type mismatch at test: header says string, value is a list',
+    ]);
 
     // The Encoder sees a List Node vs String Schema -> Mismatch -> Adds Tag
     const expected = '<test:string>(<[string]> ["a","b"])';
@@ -185,9 +188,9 @@ describe('AK List Handling', () => {
   it('should handle primitive list with implicit output', () => {
     const akdText = `
          <ab>
-        {
+        (
             ab:  ["a", "b", "c", 3]
-        }
+        )
         `;
 
     const result = decode(akdText, { debug: false });

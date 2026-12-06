@@ -1,5 +1,5 @@
 {
- "tokenizer": "o200k_base",
+ "tokenizer": "o200k_base (approx.)",
  "formats": {
   "json": "JSON",
   "toon": "TOON",
@@ -13,9 +13,9 @@
   "both"
  ],
  "definition_tokens": {
-  "akd": 148,
-  "akcd": 148,
-  "toon": 79,
+  "akd": 170,
+  "akcd": 170,
+  "toon": 87,
   "json": 0
  },
  "examples": [
@@ -30,28 +30,28 @@
    "question": "Among active employees, which 3 departments have the highest average salary? Give the department, the number of active employees and the average salary rounded to a whole number.",
    "tokens": {
     "json": {
-     "none": 2359,
-     "comments": 2393,
-     "attributes": 2402,
-     "both": 2436
+     "none": 2320,
+     "comments": 2360,
+     "attributes": 2367,
+     "both": 2407
     },
     "toon": {
-     "none": 1147,
-     "comments": 1181,
-     "attributes": 1190,
-     "both": 1224
+     "none": 1159,
+     "comments": 1199,
+     "attributes": 1206,
+     "both": 1246
     },
     "akd": {
-     "none": 1497,
-     "comments": 1518,
-     "attributes": 1526,
-     "both": 1548
+     "none": 1548,
+     "comments": 1570,
+     "attributes": 1578,
+     "both": 1601
     },
     "akcd": {
-     "none": 1221,
-     "comments": 1243,
-     "attributes": 1250,
-     "both": 1272
+     "none": 1276,
+     "comments": 1298,
+     "attributes": 1306,
+     "both": 1329
     }
    }
   },
@@ -64,16 +64,16 @@
    "question": "For orders with status paid, shipped or delivered, what is the number of orders and the total revenue (sum of total) per customer country? Sort by revenue, highest first.",
    "tokens": {
     "json": {
-     "none": 2968
+     "none": 2788
     },
     "toon": {
-     "none": 1691
+     "none": 1530
     },
     "akd": {
-     "none": 1739
+     "none": 1642
     },
     "akcd": {
-     "none": 1309
+     "none": 1281
     }
    }
   },
@@ -88,28 +88,28 @@
    "question": "For each service, count the ERROR and WARN events and give the average latency_ms of its ERROR events (rounded; null if none). Sort by ERROR count, highest first.",
    "tokens": {
     "json": {
-     "none": 3779,
-     "comments": 3811,
-     "attributes": 3807,
-     "both": 3839
+     "none": 3594,
+     "comments": 3630,
+     "attributes": 3625,
+     "both": 3661
     },
     "toon": {
-     "none": 1820,
-     "comments": 1852,
-     "attributes": 1848,
-     "both": 1880
+     "none": 1825,
+     "comments": 1861,
+     "attributes": 1856,
+     "both": 1892
     },
     "akd": {
-     "none": 2216,
-     "comments": 2233,
-     "attributes": 2228,
-     "both": 2246
+     "none": 2180,
+     "comments": 2199,
+     "attributes": 2194,
+     "both": 2214
     },
     "akcd": {
-     "none": 1853,
-     "comments": 1872,
-     "attributes": 1866,
-     "both": 1884
+     "none": 1879,
+     "comments": 1899,
+     "attributes": 1893,
+     "both": 1914
     }
    }
   },
@@ -124,28 +124,28 @@
    "question": "Which 3 results best answer 'how should agents manage memory'? Give the rank, the url and a one-sentence reason for each.",
    "tokens": {
     "json": {
-     "none": 1394,
-     "comments": 1408,
-     "attributes": 1414,
-     "both": 1428
+     "none": 1497,
+     "comments": 1511,
+     "attributes": 1518,
+     "both": 1532
     },
     "toon": {
-     "none": 988,
-     "comments": 1002,
-     "attributes": 1008,
-     "both": 1022
+     "none": 1089,
+     "comments": 1103,
+     "attributes": 1110,
+     "both": 1124
     },
     "akd": {
-     "none": 1311,
-     "comments": 1322,
-     "attributes": 1324,
-     "both": 1335
+     "none": 1432,
+     "comments": 1442,
+     "attributes": 1445,
+     "both": 1455
     },
     "akcd": {
-     "none": 1083,
-     "comments": 1094,
-     "attributes": 1096,
-     "both": 1106
+     "none": 1208,
+     "comments": 1218,
+     "attributes": 1221,
+     "both": 1231
     }
    }
   },
@@ -160,28 +160,28 @@
    "question": "Which 3 days had the highest revenue? Give the date, revenue, visits and signups.",
    "tokens": {
     "json": {
-     "none": 1600,
-     "comments": 1611,
-     "attributes": 1618,
-     "both": 1629
+     "none": 1372,
+     "comments": 1383,
+     "attributes": 1392,
+     "both": 1403
     },
     "toon": {
-     "none": 808,
-     "comments": 819,
-     "attributes": 826,
-     "both": 837
+     "none": 756,
+     "comments": 767,
+     "attributes": 776,
+     "both": 787
     },
     "akd": {
-     "none": 1025,
-     "comments": 1033,
-     "attributes": 1036,
-     "both": 1044
+     "none": 937,
+     "comments": 944,
+     "attributes": 949,
+     "both": 956
     },
     "akcd": {
-     "none": 875,
-     "comments": 883,
-     "attributes": 886,
-     "both": 893
+     "none": 873,
+     "comments": 880,
+     "attributes": 885,
+     "both": 892
     }
    }
   },
@@ -194,16 +194,16 @@
    "question": "List the repositories that are not archived, are written in Python or Rust and have more than 10,000 stars, sorted by stars (highest first). Include the license.",
    "tokens": {
     "json": {
-     "none": 2234
+     "none": 2175
     },
     "toon": {
-     "none": 1672
+     "none": 1517
     },
     "akd": {
-     "none": 1281
+     "none": 1312
     },
     "akcd": {
-     "none": 1078
+     "none": 1079
     }
    }
   },
@@ -216,16 +216,16 @@
    "question": "Which open tickets with priority high or urgent have no assignee? Sort them by created date, oldest first.",
    "tokens": {
     "json": {
-     "none": 1754
+     "none": 1765
     },
     "toon": {
-     "none": 843
+     "none": 828
     },
     "akd": {
-     "none": 1156
+     "none": 1173
     },
     "akcd": {
-     "none": 964
+     "none": 960
     }
    }
   },
@@ -240,28 +240,28 @@
    "question": "Which products have stock below their reorder_level? For each, suggest an order quantity that covers 30 days of sales: 30 × daily_sales − stock, rounded up.",
    "tokens": {
     "json": {
-     "none": 1655,
-     "comments": 1670,
-     "attributes": 1674,
-     "both": 1689
+     "none": 1597,
+     "comments": 1612,
+     "attributes": 1618,
+     "both": 1633
     },
     "toon": {
-     "none": 705,
-     "comments": 720,
-     "attributes": 724,
-     "both": 739
+     "none": 691,
+     "comments": 706,
+     "attributes": 712,
+     "both": 727
     },
     "akd": {
-     "none": 984,
-     "comments": 996,
-     "attributes": 995,
-     "both": 1007
+     "none": 934,
+     "comments": 945,
+     "attributes": 946,
+     "both": 957
     },
     "akcd": {
-     "none": 808,
-     "comments": 820,
-     "attributes": 819,
-     "both": 830
+     "none": 834,
+     "comments": 845,
+     "attributes": 846,
+     "both": 857
     }
    }
   },
@@ -276,28 +276,28 @@
    "question": "Working hours are 09:00–17:00. List every 1-hour slot starting on the full hour on Tue when Ada, Alan and Grace are all free (no event overlaps the slot).",
    "tokens": {
     "json": {
-     "none": 1299,
-     "comments": 1311,
-     "attributes": 1318,
-     "both": 1330
+     "none": 1304,
+     "comments": 1316,
+     "attributes": 1325,
+     "both": 1337
     },
     "toon": {
-     "none": 614,
-     "comments": 626,
-     "attributes": 633,
-     "both": 645
+     "none": 608,
+     "comments": 620,
+     "attributes": 629,
+     "both": 641
     },
     "akd": {
-     "none": 845,
-     "comments": 854,
-     "attributes": 856,
-     "both": 865
+     "none": 882,
+     "comments": 890,
+     "attributes": 894,
+     "both": 902
     },
     "akcd": {
-     "none": 704,
-     "comments": 713,
-     "attributes": 715,
-     "both": 723
+     "none": 744,
+     "comments": 752,
+     "attributes": 756,
+     "both": 764
     }
    }
   },
@@ -310,16 +310,16 @@
    "question": "Extract every order from these emails: the customer name, the product (as named in our catalogue: Keyboard, Monitor 27\", USB-C cable, Headset), the quantity and the delivery date as YYYY-MM-DD.",
    "tokens": {
     "json": {
-     "none": 349
+     "none": 364
     },
     "toon": {
-     "none": 352
+     "none": 375
     },
     "akd": {
-     "none": 473
+     "none": 514
     },
     "akcd": {
-     "none": 445
+     "none": 484
     }
    }
   },
@@ -335,28 +335,28 @@
    "question": "Which invoices are unpaid and overdue on 2026-10-20? Give the number and the gross amount in PLN.",
    "tokens": {
     "json": {
-     "none": 793,
-     "comments": 867,
-     "attributes": 872,
-     "both": 946
+     "none": 737,
+     "comments": 807,
+     "attributes": 818,
+     "both": 888
     },
     "toon": {
-     "none": 486,
-     "comments": 560,
-     "attributes": 565,
-     "both": 639
+     "none": 469,
+     "comments": 539,
+     "attributes": 550,
+     "both": 620
     },
     "akd": {
-     "none": 643,
-     "comments": 701,
-     "attributes": 697,
-     "both": 752
+     "none": 627,
+     "comments": 679,
+     "attributes": 681,
+     "both": 730
     },
     "akcd": {
-     "none": 578,
-     "comments": 631,
-     "attributes": 626,
-     "both": 681
+     "none": 577,
+     "comments": 624,
+     "attributes": 625,
+     "both": 675
     }
    }
   },
@@ -371,28 +371,28 @@
    "question": "Which flights are delayed by more than 30 minutes? Longest delay first.",
    "tokens": {
     "json": {
-     "none": 642,
-     "comments": 679,
-     "attributes": 692,
-     "both": 729
+     "none": 597,
+     "comments": 636,
+     "attributes": 649,
+     "both": 688
     },
     "toon": {
-     "none": 351,
-     "comments": 388,
-     "attributes": 401,
-     "both": 438
+     "none": 339,
+     "comments": 378,
+     "attributes": 391,
+     "both": 430
     },
     "akd": {
-     "none": 507,
-     "comments": 533,
-     "attributes": 539,
-     "both": 562
+     "none": 503,
+     "comments": 529,
+     "attributes": 535,
+     "both": 558
     },
     "akcd": {
-     "none": 447,
-     "comments": 469,
-     "attributes": 474,
-     "both": 497
+     "none": 445,
+     "comments": 467,
+     "attributes": 472,
+     "both": 496
     }
    }
   },
@@ -407,28 +407,28 @@
    "question": "What is the average math grade in each class, rounded to 2 decimals?",
    "tokens": {
     "json": {
-     "none": 633,
-     "comments": 678,
-     "attributes": 690,
-     "both": 735
+     "none": 574,
+     "comments": 626,
+     "attributes": 639,
+     "both": 691
     },
     "toon": {
-     "none": 325,
-     "comments": 370,
-     "attributes": 382,
-     "both": 427
+     "none": 320,
+     "comments": 372,
+     "attributes": 385,
+     "both": 437
     },
     "akd": {
-     "none": 483,
-     "comments": 516,
-     "attributes": 520,
-     "both": 550
+     "none": 464,
+     "comments": 497,
+     "attributes": 502,
+     "both": 532
     },
     "akcd": {
-     "none": 417,
-     "comments": 445,
-     "attributes": 448,
-     "both": 478
+     "none": 428,
+     "comments": 456,
+     "attributes": 460,
+     "both": 491
     }
    }
   },
@@ -444,28 +444,28 @@
    "question": "Which 3 coins rose the most in 24 hours? Give the change in percent.",
    "tokens": {
     "json": {
-     "none": 355,
-     "comments": 405,
-     "attributes": 395,
-     "both": 445
+     "none": 328,
+     "comments": 376,
+     "attributes": 371,
+     "both": 419
     },
     "toon": {
-     "none": 256,
-     "comments": 306,
-     "attributes": 296,
-     "both": 346
+     "none": 252,
+     "comments": 300,
+     "attributes": 295,
+     "both": 343
     },
     "akd": {
-     "none": 371,
-     "comments": 411,
-     "attributes": 391,
-     "both": 433
+     "none": 378,
+     "comments": 415,
+     "attributes": 400,
+     "both": 438
     },
     "akcd": {
-     "none": 345,
-     "comments": 382,
-     "attributes": 365,
-     "both": 403
+     "none": 356,
+     "comments": 390,
+     "attributes": 377,
+     "both": 413
     }
    }
   },
@@ -481,28 +481,28 @@
    "question": "On which days will the high stay below 10 °C? Give the high in °C, rounded to 1 decimal.",
    "tokens": {
     "json": {
-     "none": 300,
-     "comments": 348,
-     "attributes": 350,
-     "both": 398
+     "none": 272,
+     "comments": 327,
+     "attributes": 327,
+     "both": 382
     },
     "toon": {
-     "none": 224,
-     "comments": 272,
-     "attributes": 274,
-     "both": 322
+     "none": 226,
+     "comments": 281,
+     "attributes": 281,
+     "both": 336
     },
     "akd": {
-     "none": 336,
-     "comments": 369,
-     "attributes": 364,
-     "both": 395
+     "none": 340,
+     "comments": 375,
+     "attributes": 368,
+     "both": 400
     },
     "akcd": {
-     "none": 313,
-     "comments": 342,
-     "attributes": 336,
-     "both": 367
+     "none": 332,
+     "comments": 363,
+     "attributes": 355,
+     "both": 388
     }
    }
   },
@@ -518,28 +518,28 @@
    "question": "How much was spent in each category (money going out), in PLN? Most first.",
    "tokens": {
     "json": {
-     "none": 626,
-     "comments": 656,
-     "attributes": 673,
-     "both": 703
+     "none": 612,
+     "comments": 645,
+     "attributes": 661,
+     "both": 694
     },
     "toon": {
-     "none": 402,
-     "comments": 432,
-     "attributes": 449,
-     "both": 479
+     "none": 382,
+     "comments": 415,
+     "attributes": 431,
+     "both": 464
     },
     "akd": {
-     "none": 522,
-     "comments": 547,
-     "attributes": 558,
-     "both": 580
+     "none": 550,
+     "comments": 576,
+     "attributes": 586,
+     "both": 609
     },
     "akcd": {
-     "none": 473,
-     "comments": 495,
-     "attributes": 505,
-     "both": 527
+     "none": 486,
+     "comments": 509,
+     "attributes": 518,
+     "both": 542
     }
    }
   },
@@ -555,28 +555,28 @@
    "question": "Which hosts use more than 80 % CPU? Give the CPU in percent, highest first.",
    "tokens": {
     "json": {
-     "none": 550,
-     "comments": 593,
-     "attributes": 594,
-     "both": 637
+     "none": 503,
+     "comments": 545,
+     "attributes": 550,
+     "both": 592
     },
     "toon": {
-     "none": 308,
-     "comments": 351,
-     "attributes": 352,
-     "both": 395
+     "none": 303,
+     "comments": 345,
+     "attributes": 350,
+     "both": 392
     },
     "akd": {
-     "none": 453,
-     "comments": 488,
-     "attributes": 483,
-     "both": 515
+     "none": 445,
+     "comments": 477,
+     "attributes": 475,
+     "both": 504
     },
     "akcd": {
-     "none": 402,
-     "comments": 433,
-     "attributes": 427,
-     "both": 459
+     "none": 409,
+     "comments": 437,
+     "attributes": 434,
+     "both": 464
     }
    }
   },
@@ -591,28 +591,28 @@
    "question": "Which pages have an LCP worse than 2500 ms? Slowest first.",
    "tokens": {
     "json": {
-     "none": 427,
-     "comments": 480,
-     "attributes": 477,
-     "both": 530
+     "none": 372,
+     "comments": 423,
+     "attributes": 424,
+     "both": 475
     },
     "toon": {
-     "none": 279,
-     "comments": 332,
-     "attributes": 329,
-     "both": 382
+     "none": 273,
+     "comments": 324,
+     "attributes": 325,
+     "both": 376
     },
     "akd": {
-     "none": 406,
-     "comments": 449,
-     "attributes": 439,
-     "both": 478
+     "none": 386,
+     "comments": 426,
+     "attributes": 420,
+     "both": 456
     },
     "akcd": {
-     "none": 359,
-     "comments": 398,
-     "attributes": 387,
-     "both": 426
+     "none": 381,
+     "comments": 416,
+     "attributes": 410,
+     "both": 446
     }
    }
   },
@@ -628,28 +628,28 @@
    "question": "Which leads are in the proposal stage? Highest score first.",
    "tokens": {
     "json": {
-     "none": 697,
-     "comments": 740,
-     "attributes": 739,
-     "both": 782
+     "none": 654,
+     "comments": 696,
+     "attributes": 700,
+     "both": 742
     },
     "toon": {
-     "none": 363,
-     "comments": 406,
-     "attributes": 405,
-     "both": 448
+     "none": 345,
+     "comments": 387,
+     "attributes": 391,
+     "both": 433
     },
     "akd": {
-     "none": 530,
-     "comments": 556,
-     "attributes": 553,
-     "both": 581
+     "none": 513,
+     "comments": 538,
+     "attributes": 539,
+     "both": 566
     },
     "akcd": {
-     "none": 455,
-     "comments": 481,
-     "attributes": 478,
-     "both": 506
+     "none": 468,
+     "comments": 493,
+     "attributes": 494,
+     "both": 521
     }
    }
   },
@@ -665,28 +665,28 @@
    "question": "What is the total weight in kilograms per carrier? Heaviest first.",
    "tokens": {
     "json": {
-     "none": 522,
-     "comments": 538,
-     "attributes": 538,
-     "both": 554
+     "none": 481,
+     "comments": 498,
+     "attributes": 499,
+     "both": 516
     },
     "toon": {
-     "none": 311,
-     "comments": 327,
-     "attributes": 327,
-     "both": 343
+     "none": 301,
+     "comments": 318,
+     "attributes": 319,
+     "both": 336
     },
     "akd": {
-     "none": 448,
-     "comments": 454,
+     "none": 447,
+     "comments": 453,
      "attributes": 452,
-     "both": 462
+     "both": 461
     },
     "akcd": {
-     "none": 404,
-     "comments": 410,
-     "attributes": 408,
-     "both": 415
+     "none": 405,
+     "comments": 411,
+     "attributes": 409,
+     "both": 416
     }
    }
   },
@@ -701,28 +701,28 @@
    "question": "Which recipes contain no nuts of any kind and take at most 45 minutes?",
    "tokens": {
     "json": {
-     "none": 381,
-     "comments": 396,
-     "attributes": 419,
-     "both": 434
+     "none": 356,
+     "comments": 372,
+     "attributes": 394,
+     "both": 410
     },
     "toon": {
-     "none": 334,
-     "comments": 349,
-     "attributes": 372,
-     "both": 387
+     "none": 313,
+     "comments": 329,
+     "attributes": 351,
+     "both": 367
     },
     "akd": {
-     "none": 396,
-     "comments": 405,
-     "attributes": 408,
-     "both": 418
+     "none": 395,
+     "comments": 403,
+     "attributes": 405,
+     "both": 414
     },
     "akcd": {
-     "none": 369,
-     "comments": 374,
-     "attributes": 381,
-     "both": 387
+     "none": 361,
+     "comments": 366,
+     "attributes": 371,
+     "both": 377
     }
    }
   },
@@ -737,28 +737,28 @@
    "question": "Which film tagged drama has the highest rating? Give the title, year and rating.",
    "tokens": {
     "json": {
-     "none": 628,
-     "comments": 647,
-     "attributes": 651,
-     "both": 670
+     "none": 595,
+     "comments": 614,
+     "attributes": 619,
+     "both": 638
     },
     "toon": {
-     "none": 530,
-     "comments": 549,
-     "attributes": 553,
-     "both": 572
+     "none": 471,
+     "comments": 490,
+     "attributes": 495,
+     "both": 514
     },
     "akd": {
-     "none": 507,
-     "comments": 521,
-     "attributes": 524,
-     "both": 534
+     "none": 511,
+     "comments": 523,
+     "attributes": 526,
+     "both": 535
     },
     "akcd": {
-     "none": 465,
-     "comments": 474,
-     "attributes": 477,
-     "both": 487
+     "none": 469,
+     "comments": 477,
+     "attributes": 480,
+     "both": 489
     }
    }
   },
@@ -773,28 +773,28 @@
    "question": "Which 3 authors made the most commits? Ties alphabetically.",
    "tokens": {
     "json": {
-     "none": 828,
-     "comments": 841,
-     "attributes": 848,
-     "both": 861
+     "none": 795,
+     "comments": 807,
+     "attributes": 817,
+     "both": 829
     },
     "toon": {
-     "none": 465,
-     "comments": 478,
-     "attributes": 485,
-     "both": 498
+     "none": 448,
+     "comments": 460,
+     "attributes": 470,
+     "both": 482
     },
     "akd": {
-     "none": 617,
-     "comments": 627,
-     "attributes": 630,
-     "both": 640
+     "none": 609,
+     "comments": 617,
+     "attributes": 623,
+     "both": 631
     },
     "akcd": {
-     "none": 542,
-     "comments": 552,
-     "attributes": 555,
-     "both": 564
+     "none": 555,
+     "comments": 563,
+     "attributes": 569,
+     "both": 577
     }
    }
   },
@@ -809,28 +809,28 @@
    "question": "What is the revenue (nights × rate) per room type? Highest first.",
    "tokens": {
     "json": {
-     "none": 545,
-     "comments": 562,
-     "attributes": 567,
-     "both": 584
+     "none": 487,
+     "comments": 505,
+     "attributes": 510,
+     "both": 528
     },
     "toon": {
-     "none": 285,
-     "comments": 302,
-     "attributes": 307,
-     "both": 324
+     "none": 287,
+     "comments": 305,
+     "attributes": 310,
+     "both": 328
     },
     "akd": {
-     "none": 433,
-     "comments": 444,
-     "attributes": 448,
-     "both": 455
+     "none": 429,
+     "comments": 440,
+     "attributes": 443,
+     "both": 450
     },
     "akcd": {
-     "none": 382,
-     "comments": 389,
-     "attributes": 392,
-     "both": 400
+     "none": 393,
+     "comments": 400,
+     "attributes": 402,
+     "both": 410
     }
    }
   },
@@ -846,28 +846,28 @@
    "question": "How many days of approved leave does each person have? Most first.",
    "tokens": {
     "json": {
-     "none": 578,
-     "comments": 607,
-     "attributes": 612,
+     "none": 563,
+     "comments": 598,
+     "attributes": 606,
      "both": 641
     },
     "toon": {
-     "none": 303,
-     "comments": 332,
-     "attributes": 337,
-     "both": 366
+     "none": 312,
+     "comments": 347,
+     "attributes": 355,
+     "both": 390
     },
     "akd": {
-     "none": 462,
-     "comments": 481,
-     "attributes": 484,
-     "both": 500
+     "none": 472,
+     "comments": 493,
+     "attributes": 498,
+     "both": 516
     },
     "akcd": {
-     "none": 408,
-     "comments": 423,
-     "attributes": 425,
-     "both": 442
+     "none": 433,
+     "comments": 450,
+     "attributes": 454,
+     "both": 473
     }
    }
   },
@@ -883,28 +883,28 @@
    "question": "Which devices have a battery below 3.3 V? Give the voltage in volts, lowest first.",
    "tokens": {
     "json": {
-     "none": 589,
-     "comments": 620,
-     "attributes": 618,
-     "both": 649
+     "none": 532,
+     "comments": 561,
+     "attributes": 560,
+     "both": 589
     },
     "toon": {
-     "none": 324,
-     "comments": 355,
-     "attributes": 353,
-     "both": 384
+     "none": 318,
+     "comments": 347,
+     "attributes": 346,
+     "both": 375
     },
     "akd": {
-     "none": 465,
-     "comments": 484,
-     "attributes": 480,
-     "both": 496
+     "none": 474,
+     "comments": 491,
+     "attributes": 487,
+     "both": 501
     },
     "akcd": {
-     "none": 413,
-     "comments": 429,
-     "attributes": 424,
-     "both": 441
+     "none": 424,
+     "comments": 437,
+     "attributes": 432,
+     "both": 447
     }
    }
   },
@@ -920,28 +920,28 @@
    "question": "Which endpoints have a p95 latency above 200 ms? Give it in ms (1 decimal), slowest first.",
    "tokens": {
     "json": {
-     "none": 376,
-     "comments": 408,
-     "attributes": 412,
-     "both": 444
+     "none": 358,
+     "comments": 392,
+     "attributes": 397,
+     "both": 431
     },
     "toon": {
-     "none": 269,
-     "comments": 301,
-     "attributes": 305,
-     "both": 337
+     "none": 273,
+     "comments": 307,
+     "attributes": 312,
+     "both": 346
     },
     "akd": {
-     "none": 382,
-     "comments": 399,
-     "attributes": 401,
-     "both": 415
+     "none": 390,
+     "comments": 408,
+     "attributes": 410,
+     "both": 425
     },
     "akcd": {
-     "none": 356,
-     "comments": 370,
-     "attributes": 371,
-     "both": 386
+     "none": 376,
+     "comments": 391,
+     "attributes": 392,
+     "both": 408
     }
    }
   },
@@ -957,28 +957,28 @@
    "question": "Which vegan dishes cost less than 25 PLN? Give the price in PLN.",
    "tokens": {
     "json": {
-     "none": 332,
-     "comments": 360,
-     "attributes": 371,
-     "both": 399
+     "none": 305,
+     "comments": 332,
+     "attributes": 344,
+     "both": 371
     },
     "toon": {
-     "none": 319,
-     "comments": 347,
-     "attributes": 358,
-     "both": 386
+     "none": 291,
+     "comments": 318,
+     "attributes": 330,
+     "both": 357
     },
     "akd": {
-     "none": 355,
-     "comments": 380,
+     "none": 357,
+     "comments": 378,
      "attributes": 381,
-     "both": 407
+     "both": 403
     },
     "akcd": {
-     "none": 343,
-     "comments": 364,
-     "attributes": 369,
-     "both": 390
+     "none": 337,
+     "comments": 355,
+     "attributes": 361,
+     "both": 380
     }
    }
   },
@@ -991,16 +991,16 @@
    "question": "Which loans are overdue on 2026-10-15? Oldest due date first.",
    "tokens": {
     "json": {
-     "none": 393
+     "none": 377
     },
     "toon": {
-     "none": 293
+     "none": 279
     },
     "akd": {
-     "none": 409
+     "none": 417
     },
     "akcd": {
-     "none": 385
+     "none": 393
     }
    }
   },
@@ -1015,28 +1015,28 @@
    "question": "Which cars have driven more than 15,000 km since the last service? Most first; give the distance.",
    "tokens": {
     "json": {
-     "none": 566,
-     "comments": 595,
-     "attributes": 595,
-     "both": 624
+     "none": 496,
+     "comments": 525,
+     "attributes": 526,
+     "both": 555
     },
     "toon": {
-     "none": 341,
-     "comments": 370,
-     "attributes": 370,
-     "both": 399
+     "none": 316,
+     "comments": 345,
+     "attributes": 346,
+     "both": 375
     },
     "akd": {
-     "none": 474,
-     "comments": 489,
-     "attributes": 487,
-     "both": 499
+     "none": 452,
+     "comments": 467,
+     "attributes": 465,
+     "both": 477
     },
     "akcd": {
-     "none": 430,
-     "comments": 442,
-     "attributes": 439,
-     "both": 452
+     "none": 422,
+     "comments": 433,
+     "attributes": 430,
+     "both": 443
     }
    }
   },
@@ -1052,28 +1052,28 @@
    "question": "What is the cart total in PLN after the per-item discounts?",
    "tokens": {
     "json": {
-     "none": 220,
-     "comments": 256,
-     "attributes": 250,
-     "both": 286
+     "none": 207,
+     "comments": 244,
+     "attributes": 239,
+     "both": 276
     },
     "toon": {
-     "none": 208,
-     "comments": 244,
-     "attributes": 238,
-     "both": 274
+     "none": 215,
+     "comments": 252,
+     "attributes": 247,
+     "both": 284
     },
     "akd": {
-     "none": 320,
-     "comments": 345,
-     "attributes": 337,
-     "both": 357
+     "none": 336,
+     "comments": 359,
+     "attributes": 350,
+     "both": 369
     },
     "akcd": {
-     "none": 298,
-     "comments": 317,
-     "attributes": 308,
-     "both": 329
+     "none": 324,
+     "comments": 342,
+     "attributes": 332,
+     "both": 352
     }
    }
   },
@@ -1089,28 +1089,28 @@
    "question": "For each statement, what percent of answers agree (agree or strongly agree)? Round to whole percent.",
    "tokens": {
     "json": {
-     "none": 414,
-     "comments": 438,
-     "attributes": 452,
-     "both": 476
+     "none": 354,
+     "comments": 380,
+     "attributes": 396,
+     "both": 422
     },
     "toon": {
      "none": 340,
-     "comments": 364,
-     "attributes": 378,
-     "both": 402
+     "comments": 366,
+     "attributes": 382,
+     "both": 408
     },
     "akd": {
-     "none": 448,
-     "comments": 466,
-     "attributes": 479,
-     "both": 494
+     "none": 421,
+     "comments": 438,
+     "attributes": 451,
+     "both": 466
     },
     "akcd": {
-     "none": 389,
-     "comments": 405,
-     "attributes": 417,
-     "both": 433
+     "none": 416,
+     "comments": 432,
+     "attributes": 444,
+     "both": 460
     }
    }
   },
@@ -1125,28 +1125,28 @@
    "question": "Which team scored the most goals in these matches, and how many?",
    "tokens": {
     "json": {
-     "none": 499,
-     "comments": 516,
-     "attributes": 499,
-     "both": 516
+     "none": 427,
+     "comments": 445,
+     "attributes": 427,
+     "both": 445
     },
     "toon": {
-     "none": 431,
-     "comments": 448,
-     "attributes": 431,
-     "both": 448
+     "none": 357,
+     "comments": 375,
+     "attributes": 357,
+     "both": 375
     },
     "akd": {
-     "none": 426,
-     "comments": 439,
-     "attributes": 426,
-     "both": 439
+     "none": 402,
+     "comments": 414,
+     "attributes": 402,
+     "both": 414
     },
     "akcd": {
-     "none": 384,
-     "comments": 394,
-     "attributes": 384,
-     "both": 394
+     "none": 371,
+     "comments": 381,
+     "attributes": 371,
+     "both": 381
     }
    }
   },
@@ -1162,28 +1162,28 @@
    "question": "What is the total energy per day in kWh (2 decimals)?",
    "tokens": {
     "json": {
-     "none": 554,
-     "comments": 584,
-     "attributes": 586,
-     "both": 616
+     "none": 506,
+     "comments": 538,
+     "attributes": 541,
+     "both": 573
     },
     "toon": {
-     "none": 364,
-     "comments": 394,
-     "attributes": 396,
-     "both": 426
+     "none": 342,
+     "comments": 374,
+     "attributes": 377,
+     "both": 409
     },
     "akd": {
-     "none": 479,
-     "comments": 504,
-     "attributes": 496,
-     "both": 522
+     "none": 472,
+     "comments": 497,
+     "attributes": 491,
+     "both": 516
     },
     "akcd": {
-     "none": 436,
-     "comments": 458,
-     "attributes": 453,
-     "both": 475
+     "none": 446,
+     "comments": 468,
+     "attributes": 464,
+     "both": 487
     }
    }
   },
@@ -1198,16 +1198,16 @@
    "question": "Which remote jobs pay at least 20,000 at the top of the range? Highest first.",
    "tokens": {
     "json": {
-     "none": 500,
-     "comments": 525,
-     "attributes": 545,
-     "both": 570
+     "none": 464,
+     "comments": 491,
+     "attributes": 512,
+     "both": 539
     },
     "toon": {
      "none": 300,
-     "comments": 325,
-     "attributes": 345,
-     "both": 370
+     "comments": 327,
+     "attributes": 348,
+     "both": 375
     },
     "akd": {
      "none": 442,
@@ -1216,10 +1216,10 @@
      "both": 486
     },
     "akcd": {
-     "none": 406,
-     "comments": 417,
-     "attributes": 434,
-     "both": 445
+     "none": 418,
+     "comments": 428,
+     "attributes": 446,
+     "both": 456
     }
    }
   },
@@ -1232,16 +1232,16 @@
    "question": "Which issues are open and labelled bug?",
    "tokens": {
     "json": {
-     "none": 648
+     "none": 633
     },
     "toon": {
-     "none": 542
+     "none": 481
     },
     "akd": {
-     "none": 476
+     "none": 512
     },
     "akcd": {
-     "none": 422
+     "none": 435
     }
    }
   },
@@ -1257,28 +1257,28 @@
    "question": "Which tickets have breached their SLA, and by how many hours?",
    "tokens": {
     "json": {
-     "none": 528,
-     "comments": 580,
-     "attributes": 571,
-     "both": 623
+     "none": 498,
+     "comments": 547,
+     "attributes": 546,
+     "both": 595
     },
     "toon": {
-     "none": 291,
-     "comments": 343,
-     "attributes": 334,
-     "both": 386
+     "none": 303,
+     "comments": 352,
+     "attributes": 351,
+     "both": 400
     },
     "akd": {
-     "none": 440,
-     "comments": 479,
-     "attributes": 468,
-     "both": 505
+     "none": 449,
+     "comments": 484,
+     "attributes": 480,
+     "both": 513
     },
     "akcd": {
-     "none": 396,
-     "comments": 432,
-     "attributes": 420,
-     "both": 458
+     "none": 407,
+     "comments": 439,
+     "attributes": 434,
+     "both": 468
     }
    }
   },
@@ -1293,28 +1293,28 @@
    "question": "How much is 500 EUR in each currency (2 decimals)?",
    "tokens": {
     "json": {
-     "none": 193,
-     "comments": 211,
-     "attributes": 210,
-     "both": 228
+     "none": 178,
+     "comments": 197,
+     "attributes": 198,
+     "both": 217
     },
     "toon": {
-     "none": 199,
-     "comments": 217,
-     "attributes": 216,
-     "both": 234
+     "none": 202,
+     "comments": 221,
+     "attributes": 222,
+     "both": 241
     },
     "akd": {
-     "none": 301,
-     "comments": 316,
-     "attributes": 310,
-     "both": 325
+     "none": 320,
+     "comments": 335,
+     "attributes": 331,
+     "both": 346
     },
     "akcd": {
-     "none": 287,
-     "comments": 302,
-     "attributes": 296,
-     "both": 310
+     "none": 309,
+     "comments": 324,
+     "attributes": 320,
+     "both": 335
     }
    }
   },
@@ -1330,28 +1330,28 @@
    "question": "What is the average star rating of verified purchases only (2 decimals)?",
    "tokens": {
     "json": {
-     "none": 430,
-     "comments": 502,
-     "attributes": 502,
-     "both": 574
+     "none": 406,
+     "comments": 488,
+     "attributes": 485,
+     "both": 567
     },
     "toon": {
-     "none": 274,
-     "comments": 346,
-     "attributes": 346,
-     "both": 418
+     "none": 266,
+     "comments": 348,
+     "attributes": 345,
+     "both": 427
     },
     "akd": {
-     "none": 391,
-     "comments": 421,
-     "attributes": 414,
-     "both": 444
+     "none": 404,
+     "comments": 444,
+     "attributes": 433,
+     "both": 473
     },
     "akcd": {
-     "none": 353,
-     "comments": 384,
-     "attributes": 371,
-     "both": 403
+     "none": 369,
+     "comments": 409,
+     "attributes": 398,
+     "both": 434
     }
    }
   },
@@ -1366,28 +1366,28 @@
    "question": "Which rooms seat at least 8 people and have a projector?",
    "tokens": {
     "json": {
-     "none": 301,
-     "comments": 318,
-     "attributes": 316,
-     "both": 333
+     "none": 285,
+     "comments": 302,
+     "attributes": 301,
+     "both": 318
     },
     "toon": {
-     "none": 296,
-     "comments": 313,
-     "attributes": 311,
-     "both": 328
+     "none": 279,
+     "comments": 296,
+     "attributes": 295,
+     "both": 312
     },
     "akd": {
-     "none": 328,
-     "comments": 335,
-     "attributes": 332,
-     "both": 338
+     "none": 343,
+     "comments": 349,
+     "attributes": 346,
+     "both": 352
     },
     "akcd": {
-     "none": 313,
-     "comments": 320,
-     "attributes": 317,
-     "both": 323
+     "none": 328,
+     "comments": 335,
+     "attributes": 331,
+     "both": 338
     }
    }
   },
@@ -1402,28 +1402,28 @@
    "question": "What is the profit or loss of each PLN position (qty × (last − avg), 2 decimals)?",
    "tokens": {
     "json": {
-     "none": 300,
-     "comments": 327,
-     "attributes": 300,
-     "both": 327
+     "none": 274,
+     "comments": 305,
+     "attributes": 274,
+     "both": 305
     },
     "toon": {
      "none": 236,
-     "comments": 263,
+     "comments": 267,
      "attributes": 236,
-     "both": 263
+     "both": 267
     },
     "akd": {
-     "none": 351,
-     "comments": 369,
-     "attributes": 351,
-     "both": 369
+     "none": 357,
+     "comments": 375,
+     "attributes": 357,
+     "both": 375
     },
     "akcd": {
-     "none": 331,
-     "comments": 344,
-     "attributes": 331,
-     "both": 344
+     "none": 353,
+     "comments": 365,
+     "attributes": 353,
+     "both": 365
     }
    }
   },
@@ -1439,28 +1439,28 @@
    "question": "How many spots are free on each level?",
    "tokens": {
     "json": {
-     "none": 580,
-     "comments": 599,
-     "attributes": 602,
-     "both": 621
+     "none": 545,
+     "comments": 563,
+     "attributes": 569,
+     "both": 587
     },
     "toon": {
-     "none": 321,
-     "comments": 340,
-     "attributes": 343,
-     "both": 362
+     "none": 331,
+     "comments": 349,
+     "attributes": 355,
+     "both": 373
     },
     "akd": {
-     "none": 476,
-     "comments": 485,
-     "attributes": 486,
-     "both": 499
+     "none": 483,
+     "comments": 491,
+     "attributes": 495,
+     "both": 506
     },
     "akcd": {
-     "none": 427,
-     "comments": 436,
-     "attributes": 437,
-     "both": 447
+     "none": 435,
+     "comments": 443,
+     "attributes": 446,
+     "both": 455
     }
    }
   },
@@ -1476,28 +1476,28 @@
    "question": "Which campaigns have an open rate above 25 %? Give the rate in percent, highest first.",
    "tokens": {
     "json": {
-     "none": 421,
-     "comments": 458,
-     "attributes": 450,
-     "both": 487
+     "none": 392,
+     "comments": 429,
+     "attributes": 424,
+     "both": 461
     },
     "toon": {
-     "none": 276,
-     "comments": 313,
-     "attributes": 305,
-     "both": 342
+     "none": 277,
+     "comments": 314,
+     "attributes": 309,
+     "both": 346
     },
     "akd": {
-     "none": 400,
-     "comments": 425,
-     "attributes": 415,
-     "both": 437
+     "none": 397,
+     "comments": 421,
+     "attributes": 412,
+     "both": 433
     },
     "akcd": {
-     "none": 365,
-     "comments": 386,
-     "attributes": 375,
-     "both": 398
+     "none": 383,
+     "comments": 403,
+     "attributes": 393,
+     "both": 415
     }
    }
   },
@@ -1512,28 +1512,28 @@
    "question": "Which records have a TTL below 300 seconds?",
    "tokens": {
     "json": {
-     "none": 290,
-     "comments": 307,
-     "attributes": 317,
-     "both": 334
+     "none": 277,
+     "comments": 294,
+     "attributes": 306,
+     "both": 323
     },
     "toon": {
-     "none": 228,
-     "comments": 245,
-     "attributes": 255,
-     "both": 272
+     "none": 235,
+     "comments": 252,
+     "attributes": 264,
+     "both": 281
     },
     "akd": {
-     "none": 342,
-     "comments": 353,
-     "attributes": 355,
-     "both": 367
+     "none": 361,
+     "comments": 372,
+     "attributes": 376,
+     "both": 387
     },
     "akcd": {
-     "none": 320,
-     "comments": 327,
-     "attributes": 333,
-     "both": 341
+     "none": 343,
+     "comments": 350,
+     "attributes": 357,
+     "both": 365
     }
    }
   },
@@ -1549,28 +1549,28 @@
    "question": "How many hours were logged per project (2 decimals)? Most first.",
    "tokens": {
     "json": {
-     "none": 521,
-     "comments": 537,
-     "attributes": 537,
-     "both": 553
+     "none": 479,
+     "comments": 495,
+     "attributes": 496,
+     "both": 512
     },
     "toon": {
-     "none": 280,
-     "comments": 296,
-     "attributes": 296,
-     "both": 312
+     "none": 265,
+     "comments": 281,
+     "attributes": 282,
+     "both": 298
     },
     "akd": {
      "none": 417,
      "comments": 426,
-     "attributes": 421,
+     "attributes": 422,
      "both": 431
     },
     "akcd": {
-     "none": 368,
-     "comments": 374,
-     "attributes": 372,
-     "both": 379
+     "none": 369,
+     "comments": 375,
+     "attributes": 373,
+     "both": 380
     }
    }
   },
@@ -1586,28 +1586,28 @@
    "question": "How many runs failed on each branch? Most first.",
    "tokens": {
     "json": {
-     "none": 668,
-     "comments": 700,
-     "attributes": 705,
-     "both": 737
+     "none": 610,
+     "comments": 642,
+     "attributes": 649,
+     "both": 681
     },
     "toon": {
-     "none": 356,
-     "comments": 388,
-     "attributes": 393,
-     "both": 425
+     "none": 344,
+     "comments": 376,
+     "attributes": 383,
+     "both": 415
     },
     "akd": {
-     "none": 495,
-     "comments": 516,
-     "attributes": 519,
-     "both": 537
+     "none": 498,
+     "comments": 518,
+     "attributes": 522,
+     "both": 539
     },
     "akcd": {
-     "none": 410,
-     "comments": 427,
-     "attributes": 429,
-     "both": 448
+     "none": 450,
+     "comments": 465,
+     "attributes": 469,
+     "both": 486
     }
    }
   },
@@ -1623,28 +1623,28 @@
    "question": "Which 3 foods give the most protein per portion? Give grams of protein (1 decimal).",
    "tokens": {
     "json": {
-     "none": 241,
-     "comments": 271,
-     "attributes": 274,
-     "both": 304
+     "none": 216,
+     "comments": 245,
+     "attributes": 250,
+     "both": 279
     },
     "toon": {
-     "none": 206,
-     "comments": 236,
-     "attributes": 239,
-     "both": 269
+     "none": 204,
+     "comments": 233,
+     "attributes": 238,
+     "both": 267
     },
     "akd": {
-     "none": 317,
-     "comments": 334,
-     "attributes": 335,
-     "both": 350
+     "none": 322,
+     "comments": 338,
+     "attributes": 340,
+     "both": 354
     },
     "akcd": {
-     "none": 304,
-     "comments": 318,
-     "attributes": 318,
-     "both": 334
+     "none": 316,
+     "comments": 329,
+     "attributes": 330,
+     "both": 345
     }
    }
   },
@@ -1660,28 +1660,28 @@
    "question": "Which real orders (not tests) were refunded, and how much was each in euros?",
    "tokens": {
     "json": {
-     "none": 684,
-     "comments": 797,
-     "attributes": 776,
-     "both": 889
+     "none": 617,
+     "comments": 727,
+     "attributes": 716,
+     "both": 826
     },
     "toon": {
-     "none": 377,
-     "comments": 490,
-     "attributes": 469,
-     "both": 582
+     "none": 363,
+     "comments": 473,
+     "attributes": 462,
+     "both": 572
     },
     "akd": {
-     "none": 534,
-     "comments": 618,
-     "attributes": 587,
-     "both": 665
+     "none": 507,
+     "comments": 586,
+     "attributes": 564,
+     "both": 637
     },
     "akcd": {
-     "none": 469,
-     "comments": 547,
-     "attributes": 516,
-     "both": 593
+     "none": 471,
+     "comments": 546,
+     "attributes": 522,
+     "both": 597
     }
    }
   },
@@ -1697,28 +1697,28 @@
    "question": "Which room was the warmest, using only valid readings? Give the sensor, the room and the temperature in °C.",
    "tokens": {
     "json": {
-     "none": 614,
-     "comments": 717,
-     "attributes": 716,
-     "both": 819
+     "none": 593,
+     "comments": 704,
+     "attributes": 703,
+     "both": 814
     },
     "toon": {
-     "none": 414,
-     "comments": 517,
-     "attributes": 516,
-     "both": 619
+     "none": 424,
+     "comments": 535,
+     "attributes": 534,
+     "both": 645
     },
     "akd": {
-     "none": 552,
-     "comments": 626,
-     "attributes": 607,
-     "both": 676
+     "none": 559,
+     "comments": 636,
+     "attributes": 616,
+     "both": 687
     },
     "akcd": {
-     "none": 507,
-     "comments": 576,
-     "attributes": 556,
-     "both": 625
+     "none": 535,
+     "comments": 607,
+     "attributes": 584,
+     "both": 658
     }
    }
   },
@@ -1734,28 +1734,28 @@
    "question": "List the senior people who are employees (not contractors) with their yearly salary in PLN.",
    "tokens": {
     "json": {
-     "none": 558,
-     "comments": 652,
-     "attributes": 677,
-     "both": 771
+     "none": 504,
+     "comments": 604,
+     "attributes": 626,
+     "both": 726
     },
     "toon": {
-     "none": 316,
-     "comments": 410,
-     "attributes": 435,
-     "both": 529
+     "none": 300,
+     "comments": 400,
+     "attributes": 422,
+     "both": 522
     },
     "akd": {
-     "none": 453,
-     "comments": 523,
-     "attributes": 532,
-     "both": 597
+     "none": 450,
+     "comments": 524,
+     "attributes": 529,
+     "both": 598
     },
     "akcd": {
-     "none": 385,
-     "comments": 452,
-     "attributes": 458,
-     "both": 525
+     "none": 408,
+     "comments": 476,
+     "attributes": 481,
+     "both": 550
     }
    }
   },
@@ -1771,28 +1771,28 @@
    "question": "Which items must be reordered and how many pieces are missing to reach the reorder level?",
    "tokens": {
     "json": {
-     "none": 478,
-     "comments": 552,
-     "attributes": 563,
-     "both": 637
+     "none": 441,
+     "comments": 520,
+     "attributes": 529,
+     "both": 608
     },
     "toon": {
      "none": 283,
-     "comments": 357,
-     "attributes": 368,
-     "both": 442
+     "comments": 362,
+     "attributes": 371,
+     "both": 450
     },
     "akd": {
      "none": 419,
-     "comments": 471,
+     "comments": 473,
      "attributes": 466,
-     "both": 513
+     "both": 515
     },
     "akcd": {
-     "none": 374,
-     "comments": 423,
-     "attributes": 417,
-     "both": 464
+     "none": 389,
+     "comments": 441,
+     "attributes": 431,
+     "both": 483
     }
    }
   },
@@ -1807,16 +1807,16 @@
    "question": "Which active users are admins?",
    "tokens": {
     "json": {
-     "none": 271
+     "none": 266
     },
     "toon": {
-     "none": 217
+     "none": 232
     },
     "akd": {
-     "none": 328
+     "none": 364
     },
     "akcd": {
-     "none": 306
+     "none": 340
     }
    }
   },
@@ -1831,16 +1831,16 @@
    "question": "What is the total (qty × price) of every paid order?",
    "tokens": {
     "json": {
-     "none": 383
+     "none": 366
     },
     "toon": {
-     "none": 329
+     "none": 315
     },
     "akd": {
-     "none": 389
+     "none": 404
     },
     "akcd": {
-     "none": 362
+     "none": 385
     }
    }
   },
@@ -1855,16 +1855,16 @@
    "question": "Which results have a score of at least 0.9?",
    "tokens": {
     "json": {
-     "none": 239
+     "none": 238
     },
     "toon": {
-     "none": 227
+     "none": 242
     },
     "akd": {
-     "none": 338
+     "none": 374
     },
     "akcd": {
-     "none": 311
+     "none": 352
     }
    }
   },
@@ -1879,16 +1879,16 @@
    "question": "Which day had the most signups, and what was the revenue that day?",
    "tokens": {
     "json": {
-     "none": 386
+     "none": 335
     },
     "toon": {
-     "none": 284
+     "none": 276
     },
     "akd": {
-     "none": 404
+     "none": 409
     },
     "akcd": {
-     "none": 374
+     "none": 393
     }
    }
   },
@@ -1903,16 +1903,16 @@
    "question": "How many errors does each service have? Most errors first.",
    "tokens": {
     "json": {
-     "none": 419
+     "none": 404
     },
     "toon": {
-     "none": 289
+     "none": 292
     },
     "akd": {
-     "none": 407
+     "none": 426
     },
     "akcd": {
-     "none": 371
+     "none": 392
     }
    }
   },
@@ -1920,23 +1920,23 @@
    "id": 57,
    "slug": "irregular",
    "title": "Irregular data: a record that does not fit the header",
-   "description": "The third agent has temperature instead of max_steps, so it is written as <any> {key:value} with its own keys — still lossless.",
+   "description": "The third agent has temperature instead of max_steps: the header lists every field, and the record gives temperature by name (temperature:0.2) — still lossless.",
    "tags": [
     "feature"
    ],
    "question": "Which agent can use the most tools, and how many?",
    "tokens": {
     "json": {
-     "none": 213
+     "none": 205
     },
     "toon": {
      "none": 233
     },
     "akd": {
-     "none": 324
+     "none": 349
     },
     "akcd": {
-     "none": 304
+     "none": 327
     }
    }
   },
@@ -1951,16 +1951,16 @@
    "question": "Which products cannot be sold right now (no price, no stock, or stock not a number)?",
    "tokens": {
     "json": {
-     "none": 206
+     "none": 199
     },
     "toon": {
-     "none": 200
+     "none": 210
     },
     "akd": {
-     "none": 308
+     "none": 329
     },
     "akcd": {
-     "none": 298
+     "none": 322
     }
    }
   },
@@ -1975,16 +1975,16 @@
    "question": "Which repositories that are not archived have the topic rust? Most stars first.",
    "tokens": {
     "json": {
-     "none": 276
+     "none": 271
     },
     "toon": {
-     "none": 281
+     "none": 279
     },
     "akd": {
-     "none": 325
+     "none": 354
     },
     "akcd": {
-     "none": 315
+     "none": 335
     }
    }
   },
@@ -1999,16 +1999,16 @@
    "question": "Which two cities are farthest apart, and how far?",
    "tokens": {
     "json": {
-     "none": 187
+     "none": 161
     },
     "toon": {
-     "none": 216
+     "none": 217
     },
     "akd": {
-     "none": 310
+     "none": 318
     },
     "akcd": {
-     "none": 285
+     "none": 307
     }
    }
   },
@@ -2023,16 +2023,16 @@
    "question": "Which urgent tickets have nobody assigned?",
    "tokens": {
     "json": {
-     "none": 278
+     "none": 276
     },
     "toon": {
-     "none": 285
+     "none": 272
     },
     "akd": {
-     "none": 333
+     "none": 365
     },
     "akcd": {
-     "none": 313
+     "none": 340
     }
    }
   },
@@ -2047,16 +2047,16 @@
    "question": "Which users do not have 2FA enabled?",
    "tokens": {
     "json": {
-     "none": 190
+     "none": 194
     },
     "toon": {
-     "none": 201
+     "none": 212
     },
     "akd": {
-     "none": 300
+     "none": 330
     },
     "akcd": {
-     "none": 296
+     "none": 319
     }
    }
   },
@@ -2072,28 +2072,28 @@
    "question": "How many people are in the team, including the lead? Give the team name too.",
    "tokens": {
     "json": {
-     "none": 197,
-     "comments": 213,
-     "attributes": 197,
-     "both": 213
+     "none": 198,
+     "comments": 215,
+     "attributes": 198,
+     "both": 215
     },
     "toon": {
-     "none": 214,
-     "comments": 230,
-     "attributes": 214,
-     "both": 230
+     "none": 221,
+     "comments": 238,
+     "attributes": 221,
+     "both": 238
     },
     "akd": {
-     "none": 312,
-     "comments": 324,
-     "attributes": 312,
-     "both": 324
+     "none": 343,
+     "comments": 355,
+     "attributes": 343,
+     "both": 355
     },
     "akcd": {
-     "none": 296,
-     "comments": 308,
-     "attributes": 296,
-     "both": 308
+     "none": 327,
+     "comments": 339,
+     "attributes": 327,
+     "both": 339
     }
    }
   },
@@ -2109,28 +2109,28 @@
    "question": "What is the total monthly revenue (mrr) per plan? Highest first.",
    "tokens": {
     "json": {
-     "none": 205,
-     "comments": 224,
-     "attributes": 248,
-     "both": 267
+     "none": 185,
+     "comments": 204,
+     "attributes": 232,
+     "both": 251
     },
     "toon": {
-     "none": 196,
-     "comments": 215,
-     "attributes": 239,
-     "both": 258
+     "none": 195,
+     "comments": 214,
+     "attributes": 242,
+     "both": 261
     },
     "akd": {
-     "none": 293,
-     "comments": 310,
-     "attributes": 331,
-     "both": 343
+     "none": 311,
+     "comments": 328,
+     "attributes": 353,
+     "both": 365
     },
     "akcd": {
-     "none": 276,
-     "comments": 291,
-     "attributes": 310,
-     "both": 325
+     "none": 301,
+     "comments": 313,
+     "attributes": 338,
+     "both": 350
     }
    }
   },
@@ -2146,28 +2146,28 @@
    "question": "Which products are verified and not discontinued? Give the sku and the price in EUR.",
    "tokens": {
     "json": {
-     "none": 231,
-     "comments": 278,
-     "attributes": 303,
-     "both": 350
+     "none": 232,
+     "comments": 283,
+     "attributes": 313,
+     "both": 364
     },
     "toon": {
      "none": 252,
-     "comments": 299,
-     "attributes": 324,
-     "both": 371
+     "comments": 303,
+     "attributes": 333,
+     "both": 384
     },
     "akd": {
-     "none": 317,
-     "comments": 366,
-     "attributes": 374,
-     "both": 417
+     "none": 345,
+     "comments": 397,
+     "attributes": 410,
+     "both": 456
     },
     "akcd": {
-     "none": 308,
-     "comments": 351,
-     "attributes": 358,
-     "both": 401
+     "none": 334,
+     "comments": 378,
+     "attributes": 392,
+     "both": 437
     }
    }
   },
@@ -2182,16 +2182,16 @@
    "question": "Which full hours (start on the hour, 60 minutes) are free for everyone?",
    "tokens": {
     "json": {
-     "none": 243
+     "none": 244
     },
     "toon": {
-     "none": 282
+     "none": 288
     },
     "akd": {
-     "none": 335
+     "none": 359
     },
     "akcd": {
-     "none": 324
+     "none": 344
     }
    }
   }

@@ -10,28 +10,28 @@
  "question": "Which vegan dishes cost less than 25 PLN? Give the price in PLN.",
  "tokens": {
   "json": {
-   "none": 332,
-   "comments": 360,
-   "attributes": 371,
-   "both": 399
+   "none": 305,
+   "comments": 332,
+   "attributes": 344,
+   "both": 371
   },
   "toon": {
-   "none": 319,
-   "comments": 347,
-   "attributes": 358,
-   "both": 386
+   "none": 291,
+   "comments": 318,
+   "attributes": 330,
+   "both": 357
   },
   "akd": {
-   "none": 355,
-   "comments": 380,
+   "none": 357,
+   "comments": 378,
    "attributes": 381,
-   "both": 407
+   "both": 403
   },
   "akcd": {
-   "none": 343,
-   "comments": 364,
-   "attributes": 369,
-   "both": 390
+   "none": 337,
+   "comments": 355,
+   "attributes": 361,
+   "both": 380
   }
  },
  "answer": {
@@ -90,42 +90,42 @@
    "both": "The data below is in TOON.\n\nTOON (Token-Oriented Object Notation) — how to read it:\n- Indentation shows nesting; \"key: value\" is a field.\n- key[N]{f1,f2,...}: is followed by N rows of comma-separated values in field order.\n- key[N]: a,b,c is a list of N values; \"- \" starts an item of a list of objects.\n\nNotes about the data:\n- Autumn menu.\n- `menu.price`: price in grosze (1990 = 19.90 PLN)\n\nAttributes of the data:\n- document: $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\"\n- `menu.price`: $unit=\"grosze\"\n\n<data>\nmenu[8]:\n  - dish: Hummus plate\n    price: 2400\n    tags[2]: vegan,gluten-free\n  - dish: Pierogi ruskie\n    price: 3200\n    tags[1]: vegetarian\n  - dish: Falafel wrap\n    price: 1900\n    tags[1]: vegan\n  - dish: Beef burger\n    price: 4200\n    tags: []\n  - dish: Lentil soup\n    price: 1600\n    tags[2]: vegan,gluten-free\n  - dish: Caesar salad\n    price: 2900\n    tags: []\n  - dish: Tofu curry\n    price: 3100\n    tags[1]: vegan\n  - dish: Fries\n    price: 1200\n    tags[1]: vegan\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in TOON only (no prose, no code fences): vegan[N]{dish,pln}: followed by one row per item.\n"
   },
   "akd": {
-   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<menu:<[dish:string, price:number, tags:[string]]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
-   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Autumn menu. */\n<menu:<[\n  dish:string,\n  price:number /* price in grosze (1990 = 19.90 PLN) */,\n  tags:[string]\n]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
-   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" //\n<menu:<[dish:string, price:number $unit=\"grosze\", tags:[string]]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
-   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" //\n/* Autumn menu. */\n<menu:<[\n  dish:string,\n  price:number $unit=\"grosze\" /* price in grosze (1990 = 19.90 PLN) */,\n  tags:[string]\n]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n"
+   "none": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<menu:<[dish:string, price:number, tags:[string]]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
+   "comments": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Autumn menu. */\n<menu:<[\n  dish:string,\n  price:number /* price in grosze (1990 = 19.90 PLN) */,\n  tags:[string]\n]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
+   "attributes": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" //\n<menu:<[dish:string, price:number $unit=\"grosze\", tags:[string]]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
+   "both": "The data below is in AK-DATA.\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" //\n/* Autumn menu. */\n<menu:<[\n  dish:string,\n  price:number $unit=\"grosze\" /* price in grosze (1990 = 19.90 PLN) */,\n  tags:[string]\n]>>\n([\n  (\"Hummus plate\", 2400, [\"vegan\", \"gluten-free\"]),\n  (\"Pierogi ruskie\", 3200, [\"vegetarian\"]),\n  (\"Falafel wrap\", 1900, [\"vegan\"]),\n  (\"Beef burger\", 4200, []),\n  (\"Lentil soup\", 1600, [\"vegan\", \"gluten-free\"]),\n  (\"Caesar salad\", 2900, []),\n  (\"Tofu curry\", 3100, [\"vegan\"]),\n  (\"Fries\", 1200, [\"vegan\"])\n])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n"
   },
   "akcd": {
-   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<menu:<[dish:string,price:number,tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
-   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Autumn menu. */ <menu:<[dish:string,price:number /* price in grosze (1990 = 19.90 PLN) */,tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
-   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" // <menu:<[dish:string,price:number $unit=\"grosze\",tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
-   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\n{key:value} is a record with names; <type> or <any> before a value overrides the header type.\nStrings are quoted; numbers, true, false, null as in JSON; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" // /* Autumn menu. */ <menu:<[dish:string,price:number $unit=\"grosze\" /* price in grosze (1990 = 19.90 PLN) */,tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n"
+   "none": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n<menu:<[dish:string,price:number,tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
+   "comments": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n/* Autumn menu. */ <menu:<[dish:string,price:number /* price in grosze (1990 = 19.90 PLN) */,tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
+   "attributes": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" // <menu:<[dish:string,price:number $unit=\"grosze\",tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n",
+   "both": "The data below is in AK-DATA (compact, single-line form).\n\nAK-DATA (Arkadia Data Format): <a:type,b:type> is a header; (v1,v2) is a record whose values follow the header order.\n<[a:type,...]>[(...),(...)] is a list of records sharing that header; headers nest, e.g. items:<[sku:string,qty:number]>.\nIn ( ), name:value gives a field by name and the next values follow it; (,v) skips a field; <type> before a value overrides its type.\nStrings are quoted; numbers as in JSON; constants are %true, %false, %null; /*...*/, $attr, #tag are metadata, not data.\nA record with fewer values than its header has only the first fields; //$size=N// before list items is their count.\n\n<data>\n// $restaurant=\"Bistro 42\" $valid_from=\"2026-10-01\" // /* Autumn menu. */ <menu:<[dish:string,price:number $unit=\"grosze\" /* price in grosze (1990 = 19.90 PLN) */,tags:[string]]>>([(\"Hummus plate\",2400,[\"vegan\",\"gluten-free\"]),(\"Pierogi ruskie\",3200,[\"vegetarian\"]),(\"Falafel wrap\",1900,[\"vegan\"]),(\"Beef burger\",4200,[]),(\"Lentil soup\",1600,[\"vegan\",\"gluten-free\"]),(\"Caesar salad\",2900,[]),(\"Tofu curry\",3100,[\"vegan\"]),(\"Fries\",1200,[\"vegan\"])])\n</data>\n\nQuestion: Which vegan dishes cost less than 25 PLN? Give the price in PLN.\n\nAnswer in AK-DATA only (no prose, no code fences), with exactly this header and one record per item:\n<vegan:<[dish:string,pln:number]>>\n"
   }
  },
  "data_tokens": {
   "json": {
-   "none": 274,
-   "comments": 274,
-   "attributes": 274,
-   "both": 274
+   "none": 249,
+   "comments": 249,
+   "attributes": 249,
+   "both": 249
   },
   "toon": {
-   "none": 180,
-   "comments": 180,
-   "attributes": 180,
-   "both": 180
+   "none": 144,
+   "comments": 144,
+   "attributes": 144,
+   "both": 144
   },
   "akd": {
-   "none": 138,
-   "comments": 162,
-   "attributes": 165,
-   "both": 191
+   "none": 119,
+   "comments": 140,
+   "attributes": 143,
+   "both": 165
   },
   "akcd": {
-   "none": 120,
-   "comments": 140,
-   "attributes": 147,
-   "both": 168
+   "none": 92,
+   "comments": 110,
+   "attributes": 116,
+   "both": 135
   }
  },
  "expected_answers": {
@@ -134,8 +134,8 @@
   "toon": "vegan[4]{dish,pln}:\n  Hummus plate,24\n  Falafel wrap,19\n  Lentil soup,16\n  Fries,12"
  },
  "answer_tokens": {
-  "json": 103,
-  "akcd": 51,
-  "toon": 37
+  "json": 84,
+  "akcd": 39,
+  "toon": 27
  }
 }

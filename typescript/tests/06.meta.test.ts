@@ -50,7 +50,7 @@ describe('AK Data Metadata (Meta)', () => {
         [
         // /*meta for list*/ $attr=4 //
         /*item1*/ $attr5 (3 $attr6),
-        /*item2*/ {a:5},
+        /*item2*/ (a:5),
         ]
         `;
 
@@ -107,7 +107,7 @@ describe('AK Data Metadata (Meta)', () => {
     schema.tags = ['myTag'];
 
     const node = new Node(schema, { value: null });
-    const expected = '<///*comment1*/ /*comment2*/ $key="value" $count=10 #myTag// any>(null)';
+    const expected = '<///*comment1*/ /*comment2*/ $key="value" $count=10 #myTag// any>(%null)';
 
     assertRoundtrip(node, expected, false);
   });
@@ -144,7 +144,7 @@ describe('AK Data Metadata (Meta)', () => {
     expect(decodedTextClean).not.toContain('//');
 
     const expected =
-      '<///*comment1*/ /*comment2*/ $key="value" $count=10 $isActive #myTag #urgent// any>(null)';
+      '<///*comment1*/ /*comment2*/ $key="value" $count=10 $isActive #myTag #urgent// any>(%null)';
     assertRoundtrip(originalNode, expected, false);
   });
 

@@ -37,12 +37,19 @@ def run_slug(report: Dict[str, Any]) -> str:
 
 
 # The format hint as earlier versions sent it (before the sentence about
-# shorter records and $size), so older runs are rebuilt exactly.
+# shorter records and $size; before AK-DATA 0.4), so older runs are rebuilt
+# exactly.
 LEGACY_HINTS = [
     "Data is in AK-Data format: <field:type,...> is a header; (v1,v2) is a "
     "record whose values follow the header order; {key:value} is a named "
     "record; [..] is a list; <[...]> describes every record in the list; "
     "<type> before a value overrides its type.",
+    # AK-DATA 0.3 (before %true / name:value)
+    "Data is in AK-Data format: <field:type,...> is a header; (v1,v2) is a "
+    "record whose values follow the header order; {key:value} is a named "
+    "record; [..] is a list; <[...]> describes every record in the list; "
+    "<type> before a value overrides its type; a record with fewer values has "
+    "only the first fields; //$size=N// is the number of items in a list.",
 ]
 
 

@@ -116,6 +116,32 @@ pub fn decode(text: &str) -> Result<Value, Error> {
     }
 }
 
+/// The document encoded again from its data, keeping its own header: the
+/// text before the root value (comments, `@Type<…>` declarations, the root
+/// header with every field, used or not) and after it (the history) stays as
+/// written; the value is written as the encoder writes it under that header —
+/// positional values, names for values out of order, `<type>` for another
+/// type. Comments inside the value are left out. Errors as [`decode`].
+///
+/// ```
+/// let text = arkadia_data::canonical_keep_header("@A<a:number,b:number,c:number>(c:2, b:1)").unwrap();
+/// assert_eq!(text, "@A<a:number,b:number,c:number>(c:2,b:1)");
+/// ```
+pub fn canonical_keep_header(text: &str) -> Result<String, Error> {
+    let value = decode(text)?;
+    let parts = decoder::parts(text);
+    // No header: the value stays self-describing (names, no header added).
+    let open = encoder::Sch::Prim("any");
+    let schema = parts.schema.as_ref().unwrap_or(&open);
+    let body = encoder::encode_under(&value, schema, &EncodeOptions::compact());
+    Ok(format!("{}{body}{}", parts.before.trim_end(), parts.after))
+}
+
+/// The text without ANSI colour codes — what error positions refer to.
+pub fn strip_ansi(text: &str) -> String {
+    decoder::strip_ansi(text)
+}
+
 /// Decodes AK-DATA, recovering from errors: the value plus the error list.
 pub fn decode_lenient(text: &str) -> Decoded {
     decoder::decode(text)

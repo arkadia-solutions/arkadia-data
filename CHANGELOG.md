@@ -5,6 +5,107 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
+AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
+0.3 is reported as an error by the 0.4 decoders (the format is still in beta:
+there is no migration tool).
+
+### Changed — format
+* **One record form `( … )`.** `{key:value}` is gone. A slot in a record is a
+  value (the next field of the header), `name:value` (that field; positional
+  values continue after it), a name alone (that field is null) or empty (that
+  field is absent): `<a,b,c>(b:5,32)` is b=5, c=32; `(1,,3)` and `(1,c:3)` are
+  a=1, c=3; `(a,5,32)` is a=null, b=5, c=32. A name the header does not have
+  adds a field; a record without a header is `(id:1,name:"Ada")`, `()` is `{}`.
+* **Constants start with `%`**: `%true`, `%false`, `%null`. The first
+  character of a slot decides what it is — `"` string, digit or `-` number,
+  `%` constant, `(` `[` `<` `@` structure, a letter / `_` / backtick a name —
+  so a reader (or a model) never has to guess.
+* Backtick names take escapes (`` \` `` and `\\`), so every key except the empty
+  one can be written in a header; the empty key is ``` `` ```.
+* Bare words are no longer values (0.3 read `(Ada)` as the string "Ada").
+* `%null` (and `null` of 0.3) under a record or list type decodes to null; it
+  gave `{}` / `[]` before.
+
+### Changed — `ak-data` exit codes (behaviour change, #10)
+* A decode error is an error by default in every command that reads AK-DATA
+  (conversion with `-c`, `-t`, `-o`; `diff`, `merge`, `apply`, `history`):
+  the problems on stderr, each with a caret, **nothing on stdout, exit 1**.
+  Scripts that relied on exit 0 with best-effort output: add `--lenient`.
+  `--strict` is accepted and does nothing (it is the default) — it goes in 0.5.
+* Exit codes: `0` ok, `1` invalid input or a failed command, `2` wrong usage —
+  an unknown command, an unknown flag (they were ignored before), an unknown
+  `info` section, a file that is not there.
+
+### Changed — types are checked when reading (#13)
+* A value must have the type its header declares, at every level: a number
+  under `number`, a string under `string` / `binary`, `%true` / `%false` under
+  `bool`, a record under a record header, a list under a list type. `%null`
+  fits every type; `any` and fields without a type take anything; a value with
+  its own type (`<string> "12"`, `<any> (…)`, `@Type(…)`) is not checked.
+* A mismatch is a decode error in all three libraries — `Type mismatch at
+  o[1].t: header says number, value is string "x"` with its position —
+  so `loads` raises and `ak-data` exits 1; `decode` / `--lenient` keep the
+  value as written. Encoders never write one (they tag such values with
+  `<type>`); a 5 000-document fuzz decodes every encoder output without errors.
+* `python/data/*.ak-data` samples rebuilt from their JSON: their hand-written
+  text did not match their headers (and read back as other data).
+
+### Changed — `ak-data` help
+* `ak-data --help`: `diff`, `merge`, `apply` and `history` are under CHANGES;
+  `read` is no longer listed (`ak-data FILE` does the same; `ak-data read`
+  still works); `--sizes` is shown without `[=n]` (`--sizes=10` in the
+  description); QUICK EXAMPLES show text passed directly
+  (`ak-data '<a:number>(232)'`) as well as through `echo … |`.
+* `ak-data prompt` without `--question` shows example commands to run.
+
+### Changed — encoders
+* Lists of records: one header with every field, in the order the fields are
+  first seen (not by frequency); a value out of header order is written with
+  its name, a missing field is left out. Records keep their own key order, so
+  a round trip gives the same JSON text, not only equal data (#16):
+  `[{"a":1,"b":2},{"b":3}]` → `<[a:number,b:number]>[(1,2),(b:3)]`.
+* `<any> {…}` for records that did not fit the header is gone: such records
+  are written under the header with names. A list whose records share no field
+  has no record header: `[(a:1),(b:2)]`.
+* Prompt-output templates use `( name: type )`. `HINT` and `FORMAT_DEFINITION`
+  describe 0.4.
+
+### Added
+* `ak-data data.json --prompt-output` prints a prompt to paste for a model:
+  answer in AK-DATA only, the format definition, the header to start with, the
+  shape to fill and — for short data — the data itself as a filled answer.
+  `--no-definition` leaves the definition out; `--no-instructions` gives only
+  the shape (the old output). The same text from the libraries: Rust
+  `prompt::answer_prompt`, Python `answer_prompt` (`output_instructions` is
+  now an alias), npm `answerPrompt`; pinned by shared vectors.
+* `ak-data FILE.akd --keep-type` encodes AK-DATA again under the document's
+  own header: every field (used or not) and every `@Type` stays, the value is
+  written as the encoder writes it (positional, names for values out of order,
+  `<type>` for another type). Comments around the value and the history stay;
+  comments inside the value are left out. `--canonical` builds the header from
+  the data instead. Libraries: `canonical_keep_header` (Rust, Python),
+  `canonicalKeepHeader` (npm), checked by shared conformance vectors.
+* Shared conformance vectors for decoding and errors (message and position)
+  (`tests/fixtures/conformance.json`, identical in the three packages); round
+  trips are compared with key order.
+
+### Fixed
+* An empty slot in a positional record shifted the following values: `(,3)`
+  gave `{"a":3}` in all three decoders (#12). Empty slots are counted.
+* A field named like a type (`null`, `string`, `bool` …; `any` in a list
+  header) written without a type was read as that type, so the record lost
+  its fields — e.g. `[{"string":{}}]`. Such names are written in backticks
+  (`` <`null`> ``) and a name in backticks is never a type. Found by a
+  differential fuzz of the three encoders (5 000 random documents: same text
+  in Rust, Python and npm, lossless with key order).
+* `ak-data` printed made-up data (e.g. a field `_2`) for invalid input and
+  exited 0 (#10, #11). Invalid AK-DATA is now an error in every command that
+  reads it (read, diff, merge, apply, history): every problem with its line,
+  column and a caret, exit code 1, nothing on stdout. `--lenient` prints the
+  partial result and says so (#14). See "exit codes" above.
+
 ## [0.3.1] - 2026-11-03
 
 ### Added
