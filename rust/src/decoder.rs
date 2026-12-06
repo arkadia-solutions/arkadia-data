@@ -208,6 +208,10 @@ pub(crate) struct Decoder {
     named: Vec<(String, SRef)>,
     /// Where the parser is (`a.b[2]`): for messages.
     path: Vec<String>,
+    /// The root header and where the root value starts and ends (characters
+    /// of the text without ANSI codes), for `header_of`.
+    root: Option<SRef>,
+    value_span: (usize, usize),
 }
 
 /// Removes ANSI colour codes (`ESC [ … m`).
@@ -242,6 +246,8 @@ pub fn decode(text: &str) -> Decoded {
         errors: Vec::new(),
         named: Vec::new(),
         path: Vec::new(),
+        root: None,
+        value_span: (0, 0),
     };
     let value = d.run();
     Decoded {
@@ -351,11 +357,15 @@ impl Decoder {
         if let Some(s) = &root_schema {
             self.push(s.clone());
         }
+        self.root = root_schema.clone();
+        self.parse_meta();
+        let start = self.i;
         let mut root = if self.eof() {
             self.create_node(None)
         } else {
             self.parse_node()
         };
+        self.value_span = (start, self.i);
         if let Some(s) = root_schema {
             self.pop();
             if is_any(&root.schema) {
@@ -1300,5 +1310,69 @@ impl Decoder {
         }
         self.error(format!("Invalid number format: {raw}"));
         Value::Number(0.into())
+    }
+}
+
+/// The parts of a document around its root value: the text before it (meta,
+/// `@Type<…>` declarations, the root header), the text after it (e.g. the
+/// history), and the root header as an encoder schema.
+pub(crate) struct Parts {
+    pub before: String,
+    pub after: String,
+    pub schema: Option<crate::encoder::Sch>,
+}
+
+/// Splits a document at its root value (see [`Parts`]).
+pub(crate) fn parts(text: &str) -> Parts {
+    let clean = strip_ansi(text);
+    let mut d = Decoder {
+        text: clean.chars().collect(),
+        i: 0,
+        schemas: Vec::new(),
+        errors: Vec::new(),
+        named: Vec::new(),
+        path: Vec::new(),
+        root: None,
+        value_span: (0, 0),
+    };
+    d.run();
+    let (a, b) = d.value_span;
+    let chars = &d.text;
+    Parts {
+        before: chars[..a.min(chars.len())].iter().collect(),
+        after: chars[b.min(chars.len())..].iter().collect(),
+        schema: d.root.as_ref().map(|s| to_encoder(s, 0)),
+    }
+}
+
+/// A decoded header as the encoder's schema (named types resolved; a type
+/// that refers to itself stops at `any` after a few levels).
+fn to_encoder(s: &SRef, depth: usize) -> crate::encoder::Sch {
+    use crate::encoder::Sch;
+    use std::rc::Rc as R;
+    if depth > 32 {
+        return Sch::Prim("any");
+    }
+    let b = s.borrow();
+    match b.kind {
+        K::Any => Sch::Prim("any"),
+        K::Prim => Sch::Prim(match b.type_name.as_str() {
+            "string" | "binary" => "string",
+            "number" => "number",
+            "bool" => "bool",
+            "null" => "null",
+            _ => "any",
+        }),
+        K::List => Sch::List(R::new(
+            b.element
+                .as_ref()
+                .map_or(Sch::Prim("any"), |e| to_encoder(e, depth + 1)),
+        )),
+        K::Record => Sch::Record(
+            b.fields
+                .iter()
+                .map(|f| (f.borrow().name.clone(), R::new(to_encoder(f, depth + 1))))
+                .collect(),
+        ),
     }
 }

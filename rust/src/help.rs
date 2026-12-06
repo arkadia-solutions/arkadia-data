@@ -741,6 +741,10 @@ fn read_options(out: &mut String) {
                 "Encode AK-DATA input again (what encoders write)",
             ),
             opt(
+                "--keep-type",
+                "Encode AK-DATA input again under its own header: every field and @Type kept",
+            ),
+            opt(
                 "--lenient",
                 "Print the partial result of invalid AK-DATA (default: error, no output)",
             ),

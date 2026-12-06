@@ -125,3 +125,63 @@ fn wrong_usage_is_exit_2() {
         assert!(out.stdout.is_empty(), "{args:?}");
     }
 }
+
+/// Every flag that a help page shows is accepted (an unknown flag is exit 2).
+#[test]
+fn every_documented_flag_is_known() {
+    let mut flags = std::collections::BTreeSet::new();
+    for cmd in [
+        "", "read", "diff", "merge", "apply", "history", "migrate", "prompt", "example", "info",
+    ] {
+        let args: Vec<&str> = if cmd.is_empty() {
+            vec!["--help"]
+        } else {
+            vec![cmd, "--help"]
+        };
+        let help = String::from_utf8_lossy(&run(&args, "").stdout).to_string();
+        for word in help.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-')) {
+            if let Some(name) = word.strip_prefix("--") {
+                if !name.is_empty() && !name.starts_with('-') {
+                    flags.insert(name.to_string());
+                }
+            }
+        }
+    }
+    assert!(
+        flags.contains("canonical") && flags.contains("lenient"),
+        "{flags:?}"
+    );
+    for flag in &flags {
+        let out = run(&[&format!("--{flag}=1"), "--help"], "");
+        assert_ne!(
+            out.status.code(),
+            Some(2),
+            "--{flag}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+#[test]
+fn keep_type_encodes_again_under_the_documents_header() {
+    let out = run(
+        &["--keep-type", "-c"],
+        "@A<a:number,b:number,c:number>(c:2, b:1)",
+    );
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).trim(),
+        "@A<a:number,b:number,c:number>(c:2,b:1)"
+    );
+    // Comments and the history around the value stay; unused fields stay.
+    let out = run(
+        &["--keep-type", "-c"],
+        "/* hi */ <x:number,unused:string>(x:5) // $v=1 //",
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).trim(),
+        "/* hi */ <x:number,unused:string>(5) // $v=1 //"
+    );
+    // JSON has no header to keep: wrong usage.
+    assert_eq!(run(&["--keep-type"], r#"{"a":1}"#).status.code(), Some(2));
+}

@@ -259,6 +259,7 @@ ak-data data.json -c --sizes=4 -o data.akd          # the prompt form, to a file
 | `ak-data history FILE` | who changed what and when, like `git log` |
 | `ak-data migrate FILE… [-w]` | AK-DATA 0.3 text → 0.4 (`-w`: rewrite the files) |
 | `ak-data prompt [file]` | a copy-paste prompt for ChatGPT / Gemini / Claude |
+| `ak-data FILE.akd --keep-type` | encode the data again under the file's own header (all fields and `@Type`s kept); `--canonical` builds the header from the data |
 | `ak-data DATA.json --prompt-output` | a prompt to paste for a model: answer in AK-DATA shaped like this data (`--no-instructions`: only the shape) |
 | `ak-data example` | the 66 bundled examples (`--prompt`: with a prompt for AI) |
 | `ak-data info` | the complete format definition, every example decoded |

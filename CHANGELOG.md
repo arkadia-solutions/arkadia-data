@@ -72,6 +72,12 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
   the shape (the old output). The same text from the libraries: Rust
   `prompt::answer_prompt`, Python `answer_prompt` (`output_instructions` is
   now an alias), npm `answerPrompt`; pinned by shared vectors.
+* `ak-data FILE.akd --keep-type` encodes AK-DATA again under the document's
+  own header: every field (used or not) and every `@Type` stays, the value is
+  written as the encoder writes it (positional, names for values out of order,
+  `<type>` for another type). Comments around the value and the history stay;
+  comments inside the value are left out. `--canonical` builds the header from
+  the data instead. Rust: `canonical_keep_header`.
 * `migrate` in all three libraries and `ak-data migrate FILE… [-w]`.
 * Shared conformance vectors for decoding, errors (message and position) and
   migration (`tests/fixtures/conformance.json`, identical in the three

@@ -349,6 +349,14 @@ pub(crate) struct Encoder<'o> {
     o: &'o EncodeOptions,
 }
 
+/// The value alone (no header) as it is written under `schema`: values in the
+/// header's order positionally, the others by name, `<type>` where a value
+/// differs from its field.
+pub(crate) fn encode_under(value: &Value, schema: &Sch, options: &EncodeOptions) -> String {
+    let node = parse(value);
+    Encoder { o: options }.value(&node, Some(schema))
+}
+
 /// Encodes a JSON value as AK-DATA.
 pub fn encode(value: &Value, options: &EncodeOptions) -> String {
     let node = parse(value);

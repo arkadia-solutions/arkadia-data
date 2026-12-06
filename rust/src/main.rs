@@ -67,6 +67,7 @@ const KNOWN_FLAGS: &[&str] = &[
     "answer",
     "answer-name",
     "attributes",
+    "canonical",
     "author",
     "change",
     "changes",
@@ -91,6 +92,7 @@ const KNOWN_FLAGS: &[&str] = &[
     "indent",
     "info",
     "input",
+    "keep-type",
     "json",
     "latest",
     "lenient",
@@ -489,7 +491,17 @@ fn cmd_read(args: &Args) -> Result<()> {
             ]
             .iter()
             .any(|o| args.has(o));
-            let source = if json_in || encoder_option {
+            let source = if args.has("keep-type") {
+                // Encoded again under the document's own header (every field
+                // and @Type kept); comments inside the value are left out.
+                if json_in {
+                    return Err(input::usage(
+                        "--keep-type needs AK-DATA input: it keeps the document's header"
+                            .to_string(),
+                    ));
+                }
+                akd::canonical_keep_header(raw).map_err(|e| e.to_string())?
+            } else if json_in || encoder_option {
                 let compact = akd::encode_with(
                     &value,
                     &EncodeOptions {
