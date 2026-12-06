@@ -50,6 +50,21 @@ fn error_vectors() {
 }
 
 #[test]
+fn keep_type_vectors() {
+    for case in corpus()["keep_type"].as_array().unwrap() {
+        let (from, to) = (case["from"].as_str().unwrap(), case["to"].as_str().unwrap());
+        assert_eq!(arkadia_data::canonical_keep_header(from).unwrap(), to);
+        // Encoding again changes nothing, and the data stays the same.
+        assert_eq!(arkadia_data::canonical_keep_header(to).unwrap(), to);
+        assert_eq!(
+            arkadia_data::decode(to).unwrap(),
+            arkadia_data::decode(from).unwrap()
+        );
+    }
+    assert!(arkadia_data::canonical_keep_header("<a:number>(\"x\")").is_err());
+}
+
+#[test]
 fn migrate_vectors() {
     for case in corpus()["migrate"].as_array().unwrap() {
         let (from, to) = (case["from"].as_str().unwrap(), case["to"].as_str().unwrap());

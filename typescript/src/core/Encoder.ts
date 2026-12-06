@@ -217,6 +217,16 @@ export class Encoder {
       return true;
     }
 
+    // A binary field holds its text as a string: no tag needed.
+    if (
+      nodeSchema.isPrimitive &&
+      nodeSchema.typeName === 'string' &&
+      expectedSchema.isPrimitive &&
+      expectedSchema.typeName === 'binary'
+    ) {
+      return true;
+    }
+
     // Check general kind
     if (nodeSchema.kind !== expectedSchema.kind) return false;
 
@@ -450,6 +460,15 @@ export class Encoder {
     const sep = this.config.compact ? ',' : ', ';
     const items = node.elements.map((el) => this.elementValue(el, element));
     return `[${this.metaWrapped(node)}${items.join(sep)}]`;
+  }
+
+  /**
+   * The value alone (no header) as it is written under `schema`: values in the
+   * header's order positionally, the others by name, <type> where a value
+   * differs from its field. `null`: self-describing (names, no header).
+   */
+  public encodeUnder(node: Node, schema: Schema | null): string {
+    return this.value(node, schema);
   }
 
   /**

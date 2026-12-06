@@ -1338,10 +1338,24 @@ pub(crate) fn parts(text: &str) -> Parts {
     d.run();
     let (a, b) = d.value_span;
     let chars = &d.text;
+    let before: String = chars[..a.min(chars.len())].iter().collect();
+    // Decoding a value adds the fields it names to its header; the header as
+    // written comes from decoding the text before the value alone.
+    let mut h = Decoder {
+        text: before.chars().collect(),
+        i: 0,
+        schemas: Vec::new(),
+        errors: Vec::new(),
+        named: Vec::new(),
+        path: Vec::new(),
+        root: None,
+        value_span: (0, 0),
+    };
+    h.run();
     Parts {
-        before: chars[..a.min(chars.len())].iter().collect(),
         after: chars[b.min(chars.len())..].iter().collect(),
-        schema: d.root.as_ref().map(|s| to_encoder(s, 0)),
+        schema: h.root.as_ref().map(|s| to_encoder(s, 0)),
+        before,
     }
 }
 

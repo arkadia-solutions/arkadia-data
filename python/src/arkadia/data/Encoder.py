@@ -121,6 +121,14 @@ class Encoder:
         # Final Assembly: Meta -> Schema -> Data
         return f"{schema_prefix}{data}"
 
+    def encode_under(self, node: Node, schema: Optional[Schema]) -> str:
+        """
+        The value alone (no header) as it is written under `schema`: values in
+        the header's order positionally, the others by name, <type> where a
+        value differs from its field.
+        """
+        return self._value(node, schema)
+
     def encode_schema(
         self, schema: Schema, indent: int = 2, include_meta: bool = True
     ) -> str:
@@ -276,6 +284,15 @@ class Encoder:
             node_schema.is_primitive
             and node_schema.type_name == "null"
             and expected_schema.is_primitive
+        ):
+            return True
+
+        # A binary field holds its text as a string: no tag needed.
+        if (
+            node_schema.is_primitive
+            and node_schema.type_name == "string"
+            and expected_schema.is_primitive
+            and expected_schema.type_name == "binary"
         ):
             return True
 

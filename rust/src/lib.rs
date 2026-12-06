@@ -132,16 +132,10 @@ pub fn decode(text: &str) -> Result<Value, Error> {
 pub fn canonical_keep_header(text: &str) -> Result<String, Error> {
     let value = decode(text)?;
     let parts = decoder::parts(text);
-    let body = match &parts.schema {
-        Some(schema) => encoder::encode_under(&value, schema, &EncodeOptions::compact()),
-        None => encode_with(
-            &value,
-            &EncodeOptions {
-                include_schema: false,
-                ..EncodeOptions::compact()
-            },
-        ),
-    };
+    // No header: the value stays self-describing (names, no header added).
+    let open = encoder::Sch::Prim("any");
+    let schema = parts.schema.as_ref().unwrap_or(&open);
+    let body = encoder::encode_under(&value, schema, &EncodeOptions::compact());
     Ok(format!("{}{body}{}", parts.before.trim_end(), parts.after))
 }
 

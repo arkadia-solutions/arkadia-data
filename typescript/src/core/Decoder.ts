@@ -96,8 +96,12 @@ export class Decoder {
   };
   private static MAX_ERRORS = 50;
 
-  private text: string;
+  /** The text being decoded (ANSI codes removed when asked). */
+  public readonly text: string;
   private debug: boolean;
+  /** The root header, and where the root value starts and ends in `text`. */
+  public rootSchema: Schema | null = null;
+  public valueSpan: [number, number] = [0, 0];
 
   // Cursor State
   private i: number = 0;
@@ -173,12 +177,16 @@ export class Decoder {
     }
 
     // 3. Parse Root Node
+    this.rootSchema = rootSchemaContext;
+    this.parseMeta();
+    const valueStart = this.i;
     let rootNode: Node;
     if (this.eof()) {
       rootNode = this.createNode(null);
     } else {
       rootNode = this.parseNode();
     }
+    this.valueSpan = [valueStart, this.i];
 
     // 4. Cleanup Context
     if (rootSchemaContext) {

@@ -77,7 +77,8 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
   written as the encoder writes it (positional, names for values out of order,
   `<type>` for another type). Comments around the value and the history stay;
   comments inside the value are left out. `--canonical` builds the header from
-  the data instead. Rust: `canonical_keep_header`.
+  the data instead. Libraries: `canonical_keep_header` (Rust, Python),
+  `canonicalKeepHeader` (npm), checked by shared conformance vectors.
 * `migrate` in all three libraries and `ak-data migrate FILE… [-w]`.
 * Shared conformance vectors for decoding, errors (message and position) and
   migration (`tests/fixtures/conformance.json`, identical in the three

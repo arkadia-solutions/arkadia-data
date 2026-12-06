@@ -93,3 +93,35 @@ def dump(obj: Any, fp: IO[str], **kwargs: Any) -> None:
 
 def load(fp: IO[str], **kwargs: Any) -> Any:
     return loads(fp.read(), **kwargs)
+
+
+def canonical_keep_header(text: str) -> str:
+    """
+    The document encoded again from its data, keeping its own header: the
+    text before the root value (comments, @Type<…> declarations, the root
+    header with every field, used or not) and after it (the history) stays as
+    written; the value is written as the encoder writes it under that header —
+    positional values, names for values out of order, <type> for another
+    type. Comments inside the value are left out. Raises AKDataError.
+
+        canonical_keep_header("@A<a:number,b:number,c:number>(c:2, b:1)")
+        # '@A<a:number,b:number,c:number>(c:2,b:1)'
+    """
+    from .Decoder import Decoder
+    from .Encoder import Encoder
+    from .parse import parse
+
+    decoder = Decoder(text, "", remove_ansi_colors=True)
+    result = decoder.decode()
+    if result.errors:
+        raise AKDataError(result.errors, text)
+    value = result.node.dict()
+    config = {"compact": True, "escape_new_lines": True, "include_comments": False}
+    start, end = decoder.value_span
+    # Decoding a value adds the fields it names to its header; the header as
+    # written comes from decoding the text before the value alone.
+    header = Decoder(decoder.text[:start])
+    header.decode()
+    # No header: the value stays self-describing (names, no header added).
+    body = Encoder(config).encode_under(parse(value), header.root_schema)
+    return decoder.text[:start].rstrip() + body + decoder.text[end:]

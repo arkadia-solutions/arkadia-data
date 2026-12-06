@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { answerPrompt, decode, encode, migrate } from '../src/index';
+import {
+  AKDataError,
+  answerPrompt,
+  canonicalKeepHeader,
+  decode,
+  encode,
+  migrate,
+} from '../src/index';
 import corpus from './fixtures/conformance.json';
 
 // Shared vectors (tests/fixtures/conformance.json, the same in Rust and Python).
@@ -37,6 +44,23 @@ describe('error vectors', () => {
       expect([first.message, first.position]).toEqual([c.error, c.position]);
     });
   }
+});
+
+describe('keep type vectors', () => {
+  for (const c of corpus.keep_type) {
+    it(c.from, () => {
+      const out = canonicalKeepHeader(c.from);
+      expect(out).toBe(c.to);
+      // Encoding again changes nothing, and the data stays the same.
+      expect(canonicalKeepHeader(out)).toBe(out);
+      expect(JSON.stringify(decode(out).node.dict())).toBe(
+        JSON.stringify(decode(c.from).node.dict()),
+      );
+    });
+  }
+  it('a type mismatch throws', () => {
+    expect(() => canonicalKeepHeader('<a:number>("x")')).toThrow(AKDataError);
+  });
 });
 
 describe('migrate vectors', () => {

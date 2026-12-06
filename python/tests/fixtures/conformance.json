@@ -746,5 +746,47 @@
       "width": 40,
       "text": "Answer in AK-DATA only: no prose, no code fences.\n\nStart the answer with exactly this header:\n<text:string,rows:<[n:string]>>\n\nThen the values, in the order of the header. The shape to fill (a type stands where a value goes; a record followed by \"repeat\" is written once per item):\n(\n  text: string,\n  rows: [\n    (n: string),\n    ... /* repeat pattern for additional items */\n  ]\n)\n\nA filled answer looks like this (values by position, no names):\n<text:string,rows:<[n:string]>>(\"long\",[(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")])\n\nRules: strings in double quotes; numbers without units or thousands separators; %true, %false, %null (%null for an unknown value); a value of another type than its field is written <type> value, e.g. <string> \"n/a\".\n"
     }
+  ],
+  "keep_type": [
+    {
+      "from": "@A<a:number,b:number,c:number>(b:1,2)",
+      "to": "@A<a:number,b:number,c:number>(b:1,2)"
+    },
+    {
+      "from": "@A<a:number,b:number,c:number>(c:2, b:1)",
+      "to": "@A<a:number,b:number,c:number>(c:2,b:1)"
+    },
+    {
+      "from": "/* hi */ <x:number,unused:string,y:[number]>(y:[1,2] /* in */, x:5) // $v=1 //",
+      "to": "/* hi */ <x:number,unused:string,y:[number]>(y:[1,2],x:5) // $v=1 //"
+    },
+    {
+      "from": "@U<id:number,name:string>\n<team:string,lead:@U,members:[@U]>\n(\"core\",(name:\"Ada\"),[(2,\"Alan\"),(id:3)])",
+      "to": "@U<id:number,name:string>\n<team:string,lead:@U,members:[@U]>(\"core\",(name:\"Ada\"),[(2,\"Alan\"),(3)])"
+    },
+    {
+      "from": "<x:number,y:string>(<string> \"1\", \"b\")",
+      "to": "<x:number,y:string>(<string> \"1\",\"b\")"
+    },
+    {
+      "from": "(a:1,b:\"x\\ny\")",
+      "to": "(a:1,b:\"x\\ny\")"
+    },
+    {
+      "from": "<a:string>(\"zażółć\", extra:[1,(q:%null)])",
+      "to": "<a:string>(\"zażółć\",extra:[1,(q:%null)])"
+    },
+    {
+      "from": "<[a:number,b:number,c:bool]>[(1),(c:%true),(b:2,a:3,z:4)]",
+      "to": "<[a:number,b:number,c:bool]>[(1),(c:%true),(b:2,a:3,z:4)]"
+    },
+    {
+      "from": "<a:binary>(\"QQ==\")",
+      "to": "<a:binary>(\"QQ==\")"
+    },
+    {
+      "from": "[1, 2]",
+      "to": "[1,2]"
+    }
   ]
 }

@@ -211,6 +211,7 @@ akd.loads(text) == data       # True
 akd.loads_any(model_reply)    # a model reply in JSON or AK-DATA
 akd.to_prompt(data)           # the format definition + <data>…</data>
 akd.answer_prompt(example)    # a prompt: answer in AK-DATA shaped like example
+akd.canonical_keep_header(text)  # encode again under the text's own header (--keep-type)
 ```
 
 ```ts

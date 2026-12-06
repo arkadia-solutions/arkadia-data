@@ -34,6 +34,22 @@ def test_error_vectors():
         assert (first.message, first.position) == (case["error"], case["position"])
 
 
+def test_keep_type_vectors():
+    for case in CORPUS["keep_type"]:
+        out = ak.canonical_keep_header(case["from"])
+        assert out == case["to"]
+        # Encoding again changes nothing, and the data stays the same.
+        assert ak.canonical_keep_header(out) == out
+        assert json.dumps(decode(out).node.dict()) == json.dumps(
+            decode(case["from"]).node.dict()
+        )
+    try:
+        ak.canonical_keep_header('<a:number>("x")')
+        raise AssertionError("expected AKDataError")
+    except ak.AKDataError:
+        pass
+
+
 def test_migrate_vectors():
     for case in CORPUS["migrate"]:
         assert ak.migrate(case["from"]) == case["to"]

@@ -18,7 +18,15 @@ header names each field once and records follow by position.
 """
 
 from . import diff
-from .api import AKDataError, dump, dumps, load, loads, loads_any
+from .api import (
+    AKDataError,
+    canonical_keep_header,
+    dump,
+    dumps,
+    load,
+    loads,
+    loads_any,
+)
 from .colorize import colorize
 from .decode import decode
 from .encode import encode
@@ -51,6 +59,7 @@ __all__ = [
     "load",
     "loads_any",
     "AKDataError",
+    "canonical_keep_header",
     "to_prompt",
     "answer_prompt",
     "output_instructions",

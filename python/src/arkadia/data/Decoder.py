@@ -157,6 +157,10 @@ class Decoder:
         self._path: list[str] = []  # where the parser is (a.b[2]): for messages
         self.warnings: list[DecodeWarning] = []
         self.named_schemas: Dict[str, Schema] = {}
+        # The root header and where the root value starts and ends in
+        # self.text (for canonical_keep_header).
+        self.root_schema: Optional[Schema] = None
+        self.value_span: tuple[int, int] = (0, 0)
 
     # =========================================================
     # ENTRY
@@ -208,6 +212,9 @@ class Decoder:
             self._push_schema(root_schema_context)
 
         # 3. Parse Root Node
+        self.root_schema = root_schema_context
+        self._parse_meta()
+        value_start = self.i
         if self._eof():
             root_node = self._create_node(None)
         elif (
@@ -230,6 +237,8 @@ class Decoder:
         else:
             # Note: The cursor is now looking at the data (e.g. '(' or '{').
             root_node = self._parse_node()
+
+        self.value_span = (value_start, self.i)
 
         # 4. Cleanup Context
         if root_schema_context is not None:
