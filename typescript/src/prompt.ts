@@ -150,3 +150,43 @@ export function buildPrompt(
   if (options.answer) parts.push(answerInstruction(fmt, options.answer));
   return `${parts.join('\n\n')}\n`;
 }
+
+/** The example data is shown as a filled answer up to this length (characters). */
+const EXAMPLE_LIMIT = 600;
+
+/**
+ * Instructions for a model to answer in AK-DATA shaped like `example`, ready to
+ * paste after a question (the same text as `ak-data FILE --prompt-output` and
+ * Python `answer_prompt`): what to write, the format definition (optional), the
+ * header to start with, the shape to fill — types where the values go, one
+ * record per item — and, when it is short, the example itself as a filled
+ * answer.
+ */
+export function answerPrompt(
+  example: unknown,
+  options: { definition?: boolean; width?: number } = {},
+): string {
+  const template = (includeSchema: boolean) =>
+    encode(example, { compact: true, escapeNewLines: true, promptOutput: true, includeSchema });
+  const full = template(true);
+  const body = template(false);
+  const header = (body && full.endsWith(body) ? full.slice(0, -body.length) : full).trim();
+  const shape = pretty(body, options.width ?? 80);
+  const parts = ['Answer in AK-DATA only: no prose, no code fences.'];
+  if (options.definition !== false) parts.push(FORMAT_DEFINITION);
+  if (header) parts.push(`Start the answer with exactly this header:\n${header}`);
+  parts.push(
+    'Then the values, in the order of the header. The shape to fill (a type stands where a ' +
+      `value goes; a record followed by "repeat" is written once per item):\n${shape}`,
+  );
+  const filled = encode(example, { compact: true, escapeNewLines: true });
+  if ([...filled].length <= EXAMPLE_LIMIT) {
+    parts.push(`A filled answer looks like this (values by position, no names):\n${filled}`);
+  }
+  parts.push(
+    'Rules: strings in double quotes; numbers without units or thousands separators; ' +
+      '%true, %false, %null (%null for an unknown value); a value of another type than its ' +
+      'field is written <type> value, e.g. <string> "n/a".',
+  );
+  return `${parts.join('\n\n')}\n`;
+}

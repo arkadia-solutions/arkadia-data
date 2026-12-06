@@ -38,3 +38,11 @@ def test_migrate_vectors():
     for case in CORPUS["migrate"]:
         assert ak.migrate(case["from"]) == case["to"]
         assert ak.migrate(case["to"]) == case["to"]
+
+
+def test_answer_prompt_vectors():
+    for case in CORPUS["answer_prompt"]:
+        text = ak.answer_prompt(
+            case["example"], definition=case["definition"], width=case["width"]
+        )
+        assert text == case["text"]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decode, encode, migrate } from '../src/index';
+import { answerPrompt, decode, encode, migrate } from '../src/index';
 import corpus from './fixtures/conformance.json';
 
 // Shared vectors (tests/fixtures/conformance.json, the same in Rust and Python).
@@ -44,6 +44,14 @@ describe('migrate vectors', () => {
     it(c.from, () => {
       expect(migrate(c.from)).toBe(c.to);
       expect(migrate(c.to)).toBe(c.to);
+    });
+  }
+});
+
+describe('answer prompt vectors', () => {
+  for (const [i, c] of corpus.answer_prompt.entries()) {
+    it(`prompt ${i}`, () => {
+      expect(answerPrompt(c.example, { definition: c.definition, width: c.width })).toBe(c.text);
     });
   }
 });

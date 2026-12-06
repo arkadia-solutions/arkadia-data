@@ -48,6 +48,7 @@ import {
   loadsAny,
   toPrompt,
   buildPrompt,
+  answerPrompt,
   estimateTokens,
   FORMAT_DEFINITION,
 } from '@arkadia/data';
@@ -56,6 +57,7 @@ dumps(data); // compact; dumps(data, { indent: 2 }) readable
 loads(text); // throws AKDataError on invalid input
 loadsAny(modelReply); // JSON or AK-DATA, with or without ``` fences
 toPrompt(data); // one-line hint + <data>…</data>
+answerPrompt(example); // prompt: answer in AK-DATA shaped like example (= ak-data --prompt-output)
 buildPrompt(data, 'Which user is newest?', 'ak-data-compact', {
   answer: {
     name: 'result',

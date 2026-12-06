@@ -724,7 +724,18 @@ fn read_options(out: &mut String) {
             ),
             opt("--no-types", "Header without primitive types"),
             opt("--no-schema", "Leave out the header"),
-            opt("--prompt-output", "Structural template for model output"),
+            opt(
+                "--prompt-output",
+                "A prompt to paste for a model: answer in AK-DATA shaped like this data (instructions, format definition, header, shape)",
+            ),
+            opt(
+                "--no-instructions",
+                "With --prompt-output: only the shape (header and template)",
+            ),
+            opt(
+                "--no-definition",
+                "With --prompt-output: without the format definition",
+            ),
             opt(
                 "--canonical",
                 "Encode AK-DATA input again (what encoders write)",

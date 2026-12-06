@@ -43,6 +43,7 @@ akd.loads_any(reply)         # model reply in JSON or AK-DATA, with or without `
 akd.to_prompt(data)          # one-line hint + <data>…</data>
 akd.FORMAT_DEFINITION        # ~120-token definition to paste into a chat model
 akd.answer_instruction("<result:<[name:string,total:number]>>")
+akd.answer_prompt(example)   # prompt: answer in AK-DATA shaped like example (= ak-data --prompt-output)
 akd.count_tokens(text)       # exact with tiktoken, approximate otherwise
 ```
 

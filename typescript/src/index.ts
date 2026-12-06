@@ -139,6 +139,7 @@ export { compact, pretty, stripMeta } from './layout';
 export { migrate } from './migrate';
 export type { AnswerShape, PromptFormat, PromptOptions } from './prompt';
 export {
+  answerPrompt,
   buildPrompt,
   encodeAs,
   FORMAT_DEFINITION,

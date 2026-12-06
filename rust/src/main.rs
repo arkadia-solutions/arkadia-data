@@ -104,6 +104,7 @@ const KNOWN_FLAGS: &[&str] = &[
     "no-comments",
     "no-definition",
     "no-history",
+    "no-instructions",
     "no-schema",
     "no-types",
     "notes",
@@ -471,6 +472,12 @@ fn cmd_read(args: &Args) -> Result<()> {
             } else {
                 text
             }
+        }
+        // A prompt for a model: instructions, header and the shape to fill.
+        "akd" | "ak-data" | "akdata"
+            if args.has("prompt-output") && !args.has("no-instructions") =>
+        {
+            akd::prompt::answer_prompt(&value, !args.has("no-definition"), args.number("width", 80))
         }
         "akd" | "ak-data" | "akdata" | "akd-compact" | "ak-data-compact" | "akcd" => {
             let encoder_option = [

@@ -210,6 +210,7 @@ text = akd.dumps(data)        # <users:<[id:number,name:string]>>([(1,"Ada"),(2,
 akd.loads(text) == data       # True
 akd.loads_any(model_reply)    # a model reply in JSON or AK-DATA
 akd.to_prompt(data)           # the format definition + <data>…</data>
+akd.answer_prompt(example)    # a prompt: answer in AK-DATA shaped like example
 ```
 
 ```ts
@@ -258,6 +259,7 @@ ak-data data.json -c --sizes=4 -o data.akd          # the prompt form, to a file
 | `ak-data history FILE` | who changed what and when, like `git log` |
 | `ak-data migrate FILE… [-w]` | AK-DATA 0.3 text → 0.4 (`-w`: rewrite the files) |
 | `ak-data prompt [file]` | a copy-paste prompt for ChatGPT / Gemini / Claude |
+| `ak-data DATA.json --prompt-output` | a prompt to paste for a model: answer in AK-DATA shaped like this data (`--no-instructions`: only the shape) |
 | `ak-data example` | the 66 bundled examples (`--prompt`: with a prompt for AI) |
 | `ak-data info` | the complete format definition, every example decoded |
 

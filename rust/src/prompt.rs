@@ -273,3 +273,76 @@ pub fn to_prompt(data: &Value, hint: bool, label: &str) -> String {
         block
     }
 }
+
+/// Instructions for a model to answer in AK-DATA shaped like `example`, ready
+/// to paste after a question (`ak-data example.json --prompt-output`): what to
+/// write, the format definition (optional), the header to start with and the
+/// shape to fill — types where the values go, one record per item — and, when
+/// it is short, the example itself as a filled answer.
+pub fn answer_prompt(example: &Value, definition: bool, width: usize) -> String {
+    /// The example data is shown filled in up to this length (characters).
+    const EXAMPLE_LIMIT: usize = 600;
+    let template = |include_schema| {
+        encode(
+            example,
+            &EncodeOptions {
+                prompt_output: true,
+                include_schema,
+                ..EncodeOptions::compact()
+            },
+        )
+    };
+    let full = template(true);
+    let body = template(false);
+    let header = full
+        .strip_suffix(body.as_str())
+        .unwrap_or(&full)
+        .trim()
+        .to_string();
+    let shape = crate::layout::pretty(&body, width);
+    let mut parts = vec!["Answer in AK-DATA only: no prose, no code fences.".to_string()];
+    if definition {
+        parts.push(FORMAT_DEFINITION.to_string());
+    }
+    if !header.is_empty() {
+        parts.push(format!(
+            "Start the answer with exactly this header:\n{header}"
+        ));
+    }
+    parts.push(format!(
+        "Then the values, in the order of the header. The shape to fill (a type stands where a value goes; a record followed by \"repeat\" is written once per item):\n{shape}"
+    ));
+    // The example data itself, when it is short: how a filled answer looks
+    // (values by position, no names).
+    let filled = encode(example, &EncodeOptions::compact());
+    if filled.chars().count() <= EXAMPLE_LIMIT {
+        parts.push(format!(
+            "A filled answer looks like this (values by position, no names):\n{filled}"
+        ));
+    }
+    parts.push(
+        "Rules: strings in double quotes; numbers without units or thousands separators; %true, %false, %null (%null for an unknown value); a value of another type than its field is written <type> value, e.g. <string> \"n/a\"."
+            .to_string(),
+    );
+    parts.join("\n\n") + "\n"
+}
+
+#[cfg(test)]
+mod answer_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn answer_prompt_has_instructions_header_and_shape() {
+        let p = answer_prompt(&json!({"items": [{"sku": "KB", "qty": 2}]}), true, 80);
+        assert!(p.starts_with("Answer in AK-DATA only"));
+        assert!(p.contains(FORMAT_DEFINITION));
+        assert!(p.contains("this header:\n<items:<[sku:string,qty:number]>>\n"));
+        assert!(p.contains("(sku: string, qty: number)"));
+        assert!(p.contains("repeat pattern"));
+        assert!(p.contains("looks like this (values by position, no names):\n<items:<[sku:string,qty:number]>>([(\"KB\",2)])\n"));
+        let short = answer_prompt(&json!({"a": 1}), false, 80);
+        assert!(!short.contains(FORMAT_DEFINITION));
+        assert!(short.contains("<a:number>"));
+    }
+}

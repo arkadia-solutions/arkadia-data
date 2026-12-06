@@ -62,14 +62,60 @@ def to_prompt(
     return "\n".join(parts)
 
 
-def output_instructions(example: Any) -> str:
+# The example data is shown as a filled answer up to this length (characters).
+EXAMPLE_LIMIT = 600
+
+
+def answer_prompt(example: Any, *, definition: bool = True, width: int = 80) -> str:
     """
-    Instructions asking a model to answer in AK-Data, with the expected
-    shape rendered as a prompt template (types and field order).
+    Instructions for a model to answer in AK-DATA shaped like ``example``,
+    ready to paste after a question (the same text as ``ak-data FILE
+    --prompt-output`` and npm ``answerPrompt``): what to write, the format
+    definition (optional), the header to start with, the shape to fill — types
+    where the values go, one record per item — and, when it is short, the
+    example itself as a filled answer.
     """
-    template = _encode(example, {"prompt_output": True})
-    return (
-        "Answer only with AK-Data in this shape: replace each type with its "
-        "value, keep the field names, quote strings, repeat list items as "
-        "needed.\n" + template
+    from .api import dumps
+    from .layout import pretty
+
+    def template(include_schema: bool) -> str:
+        return _encode(
+            example,
+            {
+                "compact": True,
+                "escape_new_lines": True,
+                "prompt_output": True,
+                "include_schema": include_schema,
+            },
+        )
+
+    full = template(True)
+    body = template(False)
+    header = (full[: -len(body)] if body and full.endswith(body) else full).strip()
+    shape = pretty(body, width)
+    parts = ["Answer in AK-DATA only: no prose, no code fences."]
+    if definition:
+        parts.append(FORMAT_DEFINITION)
+    if header:
+        parts.append(f"Start the answer with exactly this header:\n{header}")
+    parts.append(
+        "Then the values, in the order of the header. The shape to fill (a type "
+        'stands where a value goes; a record followed by "repeat" is written once '
+        f"per item):\n{shape}"
     )
+    filled = dumps(example)
+    if len(filled) <= EXAMPLE_LIMIT:
+        parts.append(
+            "A filled answer looks like this (values by position, no names):\n" + filled
+        )
+    parts.append(
+        "Rules: strings in double quotes; numbers without units or thousands "
+        "separators; %true, %false, %null (%null for an unknown value); a value of "
+        'another type than its field is written <type> value, e.g. <string> "n/a".'
+    )
+    return "\n\n".join(parts) + "\n"
+
+
+def output_instructions(example: Any) -> str:
+    """Older name of :func:`answer_prompt` (kept for compatibility)."""
+    return answer_prompt(example)

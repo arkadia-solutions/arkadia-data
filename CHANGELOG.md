@@ -65,6 +65,13 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
   describe 0.4.
 
 ### Added
+* `ak-data data.json --prompt-output` prints a prompt to paste for a model:
+  answer in AK-DATA only, the format definition, the header to start with, the
+  shape to fill and — for short data — the data itself as a filled answer.
+  `--no-definition` leaves the definition out; `--no-instructions` gives only
+  the shape (the old output). The same text from the libraries: Rust
+  `prompt::answer_prompt`, Python `answer_prompt` (`output_instructions` is
+  now an alias), npm `answerPrompt`; pinned by shared vectors.
 * `migrate` in all three libraries and `ak-data migrate FILE… [-w]`.
 * Shared conformance vectors for decoding, errors (message and position) and
   migration (`tests/fixtures/conformance.json`, identical in the three

@@ -30,6 +30,7 @@ from .prompt import (
     HINT,
     TOON_DEFINITION,
     answer_instruction,
+    answer_prompt,
     output_instructions,
     to_prompt,
 )
@@ -51,6 +52,7 @@ __all__ = [
     "loads_any",
     "AKDataError",
     "to_prompt",
+    "answer_prompt",
     "output_instructions",
     "HINT",
     "FORMAT_DEFINITION",

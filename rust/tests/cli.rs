@@ -73,6 +73,22 @@ fn names_and_empty_slots_are_valid() {
 }
 
 #[test]
+fn prompt_output_is_a_prompt_to_paste() {
+    let data = r#"{"items":[{"sku":"KB","qty":2}]}"#;
+    let out = run(&["--prompt-output"], data);
+    assert_eq!(out.status.code(), Some(0));
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.starts_with("Answer in AK-DATA only"), "{text}");
+    assert!(text.contains("AK-DATA (Arkadia Data Format)"));
+    assert!(text.contains("exactly this header:\n<items:<[sku:string,qty:number]>>"));
+    assert!(text.contains(r#"<items:<[sku:string,qty:number]>>([("KB",2)])"#));
+    let short = run(&["--prompt-output", "--no-definition"], data);
+    assert!(!String::from_utf8_lossy(&short.stdout).contains("Arkadia Data Format"));
+    let shape = run(&["--prompt-output", "--no-instructions"], data);
+    assert!(String::from_utf8_lossy(&shape.stdout).starts_with("<items:"));
+}
+
+#[test]
 fn migrate_rewrites_0_3_text() {
     let out = run(&["migrate"], "{id:1,ok:true,tags:[x]}");
     assert_eq!(out.status.code(), Some(0));

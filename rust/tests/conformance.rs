@@ -57,3 +57,15 @@ fn migrate_vectors() {
         assert_eq!(arkadia_data::migrate(to), to);
     }
 }
+
+#[test]
+fn answer_prompt_vectors() {
+    for case in corpus()["answer_prompt"].as_array().unwrap() {
+        let text = arkadia_data::prompt::answer_prompt(
+            &case["example"],
+            case["definition"].as_bool().unwrap(),
+            case["width"].as_u64().unwrap() as usize,
+        );
+        assert_eq!(text, case["text"].as_str().unwrap());
+    }
+}
