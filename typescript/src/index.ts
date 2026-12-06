@@ -168,7 +168,6 @@ export function toPrompt(
 /** diff / merge / apply / history: `diff.diff(a, b)`, `diff.apply(a, changes)`, `diff.commit(text, data, info)`. */
 export * as diff from './diff';
 export { compact, pretty, stripMeta } from './layout';
-export { migrate } from './migrate';
 export type { AnswerShape, PromptFormat, PromptOptions } from './prompt';
 export {
   answerPrompt,

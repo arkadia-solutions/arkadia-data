@@ -33,14 +33,12 @@ mod encoder;
 pub mod examples;
 pub mod gallery;
 pub mod layout;
-pub mod migrate;
 pub mod prompt;
 mod tokens;
 pub mod toon;
 
 pub use decoder::{DecodeError, Decoded};
 pub use encoder::EncodeOptions;
-pub use migrate::migrate;
 pub use prompt::{
     assemble_prompt, build_prompt, encode_as, prompt_payload, to_prompt, Answer, Format,
     FORMAT_DEFINITION, HINT, PROMPT_WIDTH, TOON_DEFINITION,

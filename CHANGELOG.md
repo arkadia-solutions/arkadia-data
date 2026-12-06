@@ -8,8 +8,8 @@ All notable changes to this project will be documented in this file.
 ## [0.4.0] - 2026-12-05
 
 AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
-0.3 is reported as an error by the 0.4 decoders; `ak-data migrate` (Python
-`arkadia.data.migrate`, npm `migrate`) rewrites it.
+0.3 is reported as an error by the 0.4 decoders (the format is still in beta:
+there is no migration tool).
 
 ### Changed — format
 * **One record form `( … )`.** `{key:value}` is gone. A slot in a record is a
@@ -52,6 +52,14 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
 * `python/data/*.ak-data` samples rebuilt from their JSON: their hand-written
   text did not match their headers (and read back as other data).
 
+### Changed — `ak-data` help
+* `ak-data --help`: `diff`, `merge`, `apply` and `history` are under CHANGES;
+  `read` is no longer listed (`ak-data FILE` does the same; `ak-data read`
+  still works); `--sizes` is shown without `[=n]` (`--sizes=10` in the
+  description); QUICK EXAMPLES show text passed directly
+  (`ak-data '<a:number>(232)'`) as well as through `echo … |`.
+* `ak-data prompt` without `--question` shows example commands to run.
+
 ### Changed — encoders
 * Lists of records: one header with every field, in the order the fields are
   first seen (not by frequency); a value out of header order is written with
@@ -79,10 +87,9 @@ AK-DATA 0.4 changes the data syntax (headers are unchanged). Text written by
   comments inside the value are left out. `--canonical` builds the header from
   the data instead. Libraries: `canonical_keep_header` (Rust, Python),
   `canonicalKeepHeader` (npm), checked by shared conformance vectors.
-* `migrate` in all three libraries and `ak-data migrate FILE… [-w]`.
-* Shared conformance vectors for decoding, errors (message and position) and
-  migration (`tests/fixtures/conformance.json`, identical in the three
-  packages); round trips are compared with key order.
+* Shared conformance vectors for decoding and errors (message and position)
+  (`tests/fixtures/conformance.json`, identical in the three packages); round
+  trips are compared with key order.
 
 ### Fixed
 * An empty slot in a positional record shifted the following values: `(,3)`

@@ -89,16 +89,6 @@ fn prompt_output_is_a_prompt_to_paste() {
 }
 
 #[test]
-fn migrate_rewrites_0_3_text() {
-    let out = run(&["migrate"], "{id:1,ok:true,tags:[x]}");
-    assert_eq!(out.status.code(), Some(0));
-    assert_eq!(
-        String::from_utf8_lossy(&out.stdout).trim(),
-        r#"(id:1,ok:%true,tags:["x"])"#
-    );
-}
-
-#[test]
 fn strict_is_still_accepted() {
     let out = run(&["-t", "json-min", "--strict"], "<a:number>(1");
     assert_eq!(out.status.code(), Some(1));
@@ -117,7 +107,7 @@ fn wrong_usage_is_exit_2() {
         vec!["no-such-file.akd"],
         vec!["read", "no-such-file.akd"],
         vec!["diff", "no-such-file.akd", "(a:1)"],
-        vec!["migrate", "no-such-file.akd", "-w"],
+        vec!["migrate", "old.akd"],
         vec!["info", "no-such-section"],
     ] {
         let out = run(&args, "<a:number>(1)");
@@ -131,7 +121,7 @@ fn wrong_usage_is_exit_2() {
 fn every_documented_flag_is_known() {
     let mut flags = std::collections::BTreeSet::new();
     for cmd in [
-        "", "read", "diff", "merge", "apply", "history", "migrate", "prompt", "example", "info",
+        "", "diff", "merge", "apply", "history", "prompt", "example", "info",
     ] {
         let args: Vec<&str> = if cmd.is_empty() {
             vec!["--help"]

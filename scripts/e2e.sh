@@ -65,7 +65,6 @@ expect "ak-data diff (stdin)"  "$(echo '{"a":1} {"a":2}' | "$bin" diff --paths)"
 expect "ak-data (b:3)"         "$("$bin" '<a:number,b:number>(b:3)' -t json-min)" '{"b":3}'
 expect "ak-data (,3)"          "$("$bin" '<a:number,b:number>(,3)' -t json-min)"  '{"b":3}'
 expect "invalid: no output"    "$("$bin" '<a:number>(true)' -t json-min 2>/dev/null; echo "exit $?")" "exit 1"
-expect "ak-data migrate"       "$("$bin" migrate '{a:true}')"                 "(a:%true)"
 expect "ak-data prompt -e 3"   "$("$bin" prompt -e 3 -f ak-data-compact)"     "<data>"
 expect "ak-data prompt --list" "$("$bin" prompt --list)"                      "66 bundled examples"
 expect "ak-data prompt --meta" "$("$bin" prompt -e 11 --attributes --comments)" '$unit="grosze"'

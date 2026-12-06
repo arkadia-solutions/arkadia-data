@@ -258,7 +258,6 @@ ak-data data.json -c --sizes=4 -o data.akd          # the prompt form, to a file
 | `ak-data merge OLD NEW` | join a newer document and record the change |
 | `ak-data apply DATA PATCH` | apply a patch or history entries (`-R`: undo) |
 | `ak-data history FILE` | who changed what and when, like `git log` |
-| `ak-data migrate FILE… [-w]` | AK-DATA 0.3 text → 0.4 (`-w`: rewrite the files) |
 | `ak-data prompt [file]` | a copy-paste prompt for ChatGPT / Gemini / Claude |
 | `ak-data FILE.akd --keep-type` | encode the data again under the file's own header (all fields and `@Type`s kept); `--canonical` builds the header from the data |
 | `ak-data DATA.json --prompt-output` | a prompt to paste for a model: answer in AK-DATA shaped like this data (`--no-instructions`: only the shape) |
@@ -341,7 +340,7 @@ states its own type (`<string> "x"`); `%null` fits every type.
 - One record form: `( … )` takes values by position, by name (`(b:3)`, `(1,c:3)`) or with empty slots (`(,3)`); `{ … }` is gone.
 - Constants are `%true`, `%false`, `%null`; the first character always says what follows.
 - Round trips keep the key order of every record.
-- Invalid input is an error with a caret (`--lenient` for the partial result); `ak-data migrate` rewrites 0.3 text.
+- Invalid input is an error with a caret (`--lenient` for the partial result); text in the 0.3 form is reported as an error.
 
 ## What's New in 0.3
 

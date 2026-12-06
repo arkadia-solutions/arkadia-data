@@ -65,15 +65,6 @@ fn keep_type_vectors() {
 }
 
 #[test]
-fn migrate_vectors() {
-    for case in corpus()["migrate"].as_array().unwrap() {
-        let (from, to) = (case["from"].as_str().unwrap(), case["to"].as_str().unwrap());
-        assert_eq!(arkadia_data::migrate(from), to);
-        assert_eq!(arkadia_data::migrate(to), to);
-    }
-}
-
-#[test]
 fn answer_prompt_vectors() {
     for case in corpus()["answer_prompt"].as_array().unwrap() {
         let text = arkadia_data::prompt::answer_prompt(

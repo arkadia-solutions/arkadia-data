@@ -31,7 +31,6 @@ pub fn screen(topic: Option<&str>) -> String {
     let mut out = String::new();
     ui::set_column(26);
     match topic {
-        Some("read" | "r" | "cat") => read(&mut out),
         Some("prompt") => prompt(&mut out),
         Some("example" | "examples" | "ex") => example(&mut out),
         Some("info" | "spec") => info(&mut out),
@@ -39,7 +38,6 @@ pub fn screen(topic: Option<&str>) -> String {
         Some("merge") => merge(&mut out),
         Some("apply") => apply(&mut out),
         Some("history" | "log") => history(&mut out),
-        Some("migrate") => migrate(&mut out),
         _ => main(&mut out),
     }
     out
@@ -63,9 +61,20 @@ fn main(out: &mut String) {
         "Commands",
         &[
             opt(
-                "read",
-                "[READ] The default: show as AK-DATA, or convert with -t",
+                "prompt",
+                "[PROMPT] Copy-paste prompt for ChatGPT / Gemini / Claude",
             ),
+            opt(
+                "example",
+                "[EXAMPLE] The bundled examples (--prompt: with an AI prompt)",
+            ),
+            opt("info", "[INFO] The complete format definition, coloured"),
+        ],
+    );
+    ui::options(
+        out,
+        "Changes",
+        &[
             opt(
                 "diff",
                 "[DIFF] The changes between two documents as a patch (--info: for people)",
@@ -79,19 +88,6 @@ fn main(out: &mut String) {
                 "history",
                 "[HISTORY] Who changed what and when (like git log)",
             ),
-            opt(
-                "migrate",
-                "[MIGRATE] AK-DATA 0.3 text → 0.4 (-w: rewrite files)",
-            ),
-            opt(
-                "prompt",
-                "[PROMPT] Copy-paste prompt for ChatGPT / Gemini / Claude",
-            ),
-            opt(
-                "example",
-                "[EXAMPLE] The bundled examples (--prompt: with an AI prompt)",
-            ),
-            opt("info", "[INFO] The complete format definition, coloured"),
         ],
     );
     read_options(out);
@@ -99,6 +95,8 @@ fn main(out: &mut String) {
     live(
         out,
         &[
+            r#"ak-data '<a:number>(232)'"#,
+            r#"ak-data '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}]}' -c"#,
             r#"echo '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}]}' | ak-data -c"#,
             r#"echo '<a:number,tags:[string]>(1,["x"])' | ak-data -t json-min"#,
             r#"echo '{"a":1,"b":2} {"a":1,"b":3}' | ak-data diff -c"#,
@@ -143,37 +141,6 @@ fn main(out: &mut String) {
     ui::note(
         out,
         "Libraries: cargo add arkadia-data · pip install arkadia-data · npm install @arkadia/data",
-    );
-}
-
-fn read(out: &mut String) {
-    ui::banner(
-        out,
-        "Arkadia Data Tool · Read",
-        ui::GREEN,
-        "The default command (ak-data FILE = ak-data read FILE). Reads JSON or AK-DATA — a file, the text itself or stdin — and shows it as AK-DATA: laid out and coloured, or on one line with -c. -t converts to JSON or TOON, -o writes a file. AK-DATA input is laid out as it is, so comments, attributes and the history ($changes) stay; JSON input, or an encoder option, encodes the data.",
-        &meta()[..1],
-    );
-    ui::usage(out, "ak-data [read]", "", "[file | text | -] [flags]");
-    live(
-        out,
-        &[
-            r#"echo '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}]}' | ak-data read -c"#,
-            r#"ak-data '{"id":7,"tags":["new","sale"]}'"#,
-            r#"echo '<a:number,b:[string]>(1,["x","y"])' | ak-data -t json-min"#,
-            r#"echo '{"users":[{"id":1,"name":"Ada"}]}' | ak-data -t toon"#,
-        ],
-    );
-    read_options(out);
-    ui::examples(
-        out,
-        &[
-            ("ak-data data.json", "# readable AK-DATA"),
-            ("ak-data data.json -c -o data.akd", "# one line, to a file"),
-            ("ak-data data.akd -t json -o data.json", "# back to JSON"),
-            ("ak-data '<a:number>(1)' -t json", "# text"),
-            ("curl -s api/x | ak-data -c", "# from a pipe"),
-        ],
     );
 }
 
@@ -614,42 +581,6 @@ fn history(out: &mut String) {
 
 /// `QUICK EXAMPLES:` — small commands with text input and their real output
 /// (run with this binary when the help is shown, so they are always right).
-fn migrate(out: &mut String) {
-    ui::banner(
-        out,
-        "Arkadia Data Tool · Migrate",
-        ui::YELLOW,
-        "Rewrites AK-DATA 0.3 text as 0.4: {key:value} becomes (key:value), true / false / null become %true / %false / %null, and unquoted strings get quotes. Headers, comments, metadata and the layout stay as they are; name:value in ( ) is already 0.4 and stays.",
-        &meta()[..1],
-    );
-    ui::usage(out, "ak-data migrate", "", "[flags] [file … | text | -]");
-    live(
-        out,
-        &[
-            r#"ak-data migrate '<[id:number,ok:bool]>[(1,true),(2,null)]'"#,
-            r#"ak-data migrate '{id:1,"e-mail":"a@x",tags:[new]}'"#,
-        ],
-    );
-    ui::options(
-        out,
-        "Options",
-        &[
-            opt(
-                "-w, --write",
-                "Rewrite the files in place (only when the result is valid)",
-            ),
-            opt("-o, --output <file>", "Write the result to a file"),
-        ],
-    );
-    ui::examples(
-        out,
-        &[
-            ("ak-data migrate old.akd", "# the 0.4 text on stdout"),
-            ("ak-data migrate docs/*.akd -w", "# rewrite files in place"),
-        ],
-    );
-}
-
 fn live(out: &mut String, commands: &[&str]) {
     out.push_str(&format!("{}\n", ui::paint(ui::YELLOW, "QUICK EXAMPLES:")));
     for cmd in commands {
@@ -719,8 +650,8 @@ fn read_options(out: &mut String) {
                 "Drop $attributes, #tags, // … // blocks and the history",
             ),
             opt(
-                "--sizes[=n]",
-                "$size=N on lists (of n+ items): models need not count",
+                "--sizes",
+                "$size=N on every list, models need not count (--sizes=10: lists of 10+ items)",
             ),
             opt("--no-types", "Header without primitive types"),
             opt("--no-schema", "Leave out the header"),

@@ -606,7 +606,7 @@ tag        = "#" ident"##,
         ui::CYAN,
     );
     d.p("A slot is a name when it starts with a letter, ``_`` or a backtick, and a value otherwise — one character decides. Whitespace is allowed between all tokens. Decoding is error-tolerant: the libraries collect every problem with its position and still read the rest (``loads`` raises on them, ``decode`` returns them). ``ak-data`` stops on any of them and shows each with a caret; ``--lenient`` prints the partial result.");
-    d.p("AK-DATA 0.3 text (``{key:value}``, bare ``true``/``false``/``null``, unquoted strings) is reported as an error; ``ak-data migrate`` rewrites it.");
+    d.p("Text in the 0.3 form (``{key:value}``, bare ``true``/``false``/``null``, unquoted strings) is reported as an error.");
 }
 
 fn writing(d: &mut Doc) {
@@ -665,7 +665,7 @@ fn writing(d: &mut Doc) {
 
 fn tools(d: &mut Doc) {
     d.block(
-        "ak-data data.json [-c]            any file or text → AK-DATA (laid out / one line)\nak-data data.akd -t json          → JSON / JSON min / TOON (-i: read as json / akd)\nak-data migrate old.akd [-w]      AK-DATA 0.3 → 0.4 (-w: rewrite the file)\nak-data diff old.json new.json    what changed, with context\nak-data merge data.akd new.json   join + record the change ($changes)\nak-data apply data.akd patch.akd  apply a change, with or without history\nak-data history data.akd          who changed what and when\nak-data prompt data.json -q \"…\"   copy-paste prompt for a chat model\nak-data example [--prompt]        a random example (with a prompt)\nak-data info [section]            this definition",
+        "ak-data data.json [-c]            any file or text → AK-DATA (laid out / one line)\nak-data data.akd -t json          → JSON / JSON min / TOON (-i: read as json / akd)\nak-data diff old.json new.json    what changed, with context\nak-data merge data.akd new.json   join + record the change ($changes)\nak-data apply data.akd patch.akd  apply a change, with or without history\nak-data history data.akd          who changed what and when\nak-data prompt data.json -q \"…\"   copy-paste prompt for a chat model\nak-data example [--prompt]        a random example (with a prompt)\nak-data info [section]            this definition",
         ui::GREEN,
     );
     d.block(

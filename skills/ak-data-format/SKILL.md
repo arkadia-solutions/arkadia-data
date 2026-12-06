@@ -138,7 +138,7 @@ ignore comments and attributes, models read them. When a value cannot be
 understood from the data alone — a status code, a unit, a test record —
 add it: `st:number /* 1 new, 2 paid, 4 refunded */`, `amt:number $unit="EUR cents"`,
 `(…) #test`. For a long list another model will read, `//$size=N//` right
-after `[` saves it counting (`ak-data read data.json -c --sizes=10`). Do not add metadata
+after `[` saves it counting (`ak-data data.json -c --sizes=10`). Do not add metadata
 when you were given a header to fill exactly.
 
 **Step 6. Check before sending** (see §5).
@@ -265,8 +265,8 @@ Answer in AK-DATA only (no prose, no code fences), with exactly this header and 
 Parse the reply with a tolerant reader that accepts AK-DATA or JSON and strips
 code fences: `akd.loads_any(reply)` (Python `arkadia.data`), `loadsAny(reply)`
 (npm `@arkadia/data`), `arkadia_data::loads_any(&reply)` (Rust). Validate a
-file with `ak-data read answer.akd -t json` (invalid text: an error with a caret,
-exit 1). Text in the old 0.3 form (`{…}`, bare `true`): `ak-data migrate`. Answers in AK-DATA are typically
+file with `ak-data answer.akd -t json` (invalid text: an error with a caret,
+exit 1). Text in the old 0.3 form (`{…}`, bare `true`) is an error. Answers in AK-DATA are typically
 40–60% fewer output tokens than the same JSON.
 
 ## 7. When to use it
@@ -276,6 +276,6 @@ exit 1). Text in the old 0.3 form (`{…}`, bare `true`): `ak-data migrate`. Ans
   reads.
 - Keep JSON for programs and APIs that expect JSON, and for one small
   irregular object (minified JSON is as small).
-- Tools, if installed (`ak-data-install` skill): `ak-data read data.json -c`,
-  `ak-data read data.akd -t json`, `ak-data diff old.json new.json`,
+- Tools, if installed (`ak-data-install` skill): `ak-data data.json -c`,
+  `ak-data data.akd -t json`, `ak-data diff old.json new.json`,
   `ak-data example --prompt`, `ak-data info`.

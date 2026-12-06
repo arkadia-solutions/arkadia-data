@@ -444,8 +444,8 @@ by the reference decoder; the line after `→` is the JSON it means.
     problem with its position and still read the rest (loads raises on
     them, decode returns them). ak-data stops on any of them and shows each
     with a caret; --lenient prints the partial result.
-    AK-DATA 0.3 text ({key:value}, bare true / false / null, unquoted
-    strings) is reported as an error; ak-data migrate rewrites it.
+    Text in the 0.3 form ({key:value}, bare true / false / null, unquoted
+    strings) is reported as an error.
 
 13. WRITING AK-DATA (FOR PEOPLE AND MODELS)  ak-data info writing
     ────────────────────────────────────────────────────────────────────────
@@ -508,7 +508,6 @@ by the reference decoder; the line after `→` is the JSON it means.
 
       ak-data data.json [-c]            any file or text → AK-DATA (laid out / one line)
       ak-data data.akd -t json          → JSON / JSON min / TOON (-i: read as json / akd)
-      ak-data migrate old.akd [-w]      AK-DATA 0.3 → 0.4 (-w: rewrite the file)
       ak-data diff old.json new.json    what changed, with context
       ak-data merge data.akd new.json   join + record the change ($changes)
       ak-data apply data.akd patch.akd  apply a change, with or without history

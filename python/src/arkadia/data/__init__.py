@@ -30,7 +30,6 @@ from .api import (
 from .colorize import colorize
 from .decode import decode
 from .encode import encode
-from .migrate import migrate
 from .Node import Node
 from .parse import parse
 from .prompt import (
@@ -70,6 +69,5 @@ __all__ = [
     "count_tokens",
     "get_tokenizer",
     "diff",
-    "migrate",
 ]
 __version__ = "0.4.0"

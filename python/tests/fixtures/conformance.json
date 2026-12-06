@@ -655,32 +655,6 @@
       "position": 11
     }
   ],
-  "migrate": [
-    {
-      "from": "{id:1,ok:true,\"x y\":null,\"\":0}",
-      "to": "(id:1,ok:%true,`x y`:%null,``:0)"
-    },
-    {
-      "from": "<a:number>(Ada, null)",
-      "to": "<a:number>(\"Ada\", %null)"
-    },
-    {
-      "from": "<[x]>[<any> {a:[true,{b:false}]}]",
-      "to": "<[x]>[<any> (a:[%true,(b:%false)])]"
-    },
-    {
-      "from": "<n:number>(3) // $changes=<[a:null]>[(null)] //",
-      "to": "<n:number>(3) // $changes=<[a:null]>[(%null)] //"
-    },
-    {
-      "from": "/* {not data} true */ <a:bool>(true)",
-      "to": "/* {not data} true */ <a:bool>(%true)"
-    },
-    {
-      "from": "<a:number,b:number>(b:3)",
-      "to": "<a:number,b:number>(b:3)"
-    }
-  ],
   "answer_prompt": [
     {
       "example": {
